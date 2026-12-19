@@ -1,0 +1,134 @@
+.tm {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font: 15px/1.5 var(--sans);
+  overflow-wrap: anywhere;
+}
+.tm [hidden] { display: none; }
+.tm-stage {
+  background: var(--harbor);
+  color: var(--paper);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: var(--space);
+  height: 72svh;
+  min-height: 360px;
+  padding: calc(2 * var(--space)) 0;
+}
+.tm svg {
+  display: block;
+  grid-row: 2;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+.tm [data-layer="water"] { fill: var(--harbor); }
+.tm [data-layer="land"] { fill: var(--paper); }
+.tm [data-layer="filled"] { fill: var(--patina); }
+.tm [data-layer="sites"] { fill: var(--patina); stroke: var(--paper); stroke-width: 2; }
+.tm[data-year]:not([data-year="today"]) [data-layer="sites"] { display: none; }
+.tm[data-pick][data-year="today"] :is([data-layer="filled"], [data-layer="sites"]) {
+  cursor: pointer;
+  pointer-events: fill;
+}
+.tm [data-layer="1775"] {
+  stroke: var(--gold);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  fill: var(--gold);
+}
+.tm [data-layer="districts"], .tm [data-layer="streets"] {
+  fill: none;
+  stroke: var(--ink);
+  stroke-opacity: .24;
+  stroke-width: 1.5;
+}
+.tm [data-layer="districts"] { stroke-dasharray: 3 6; }
+.tm [data-layer="walks"] {
+  fill: none;
+  stroke: var(--brick);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tm [data-layer="pins"], .tm .tm-point {
+  fill: var(--brick);
+  stroke: var(--paper);
+  stroke-width: 1.75;
+}
+.tm .tm-point { stroke-width: 4; }
+.tm:not([data-year="today"]) .tm-point { display: none; }
+.tm-years, .tm-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space);
+}
+.tm-years { grid-row: 1; }
+.tm-years button, .tm select {
+  color: var(--paper);
+  background: var(--harbor);
+  border: 1px solid var(--paper);
+  border-radius: 2em;
+  font: inherit;
+  min-height: 44px;
+  padding: var(--space) calc(2 * var(--space));
+  cursor: pointer;
+}
+.tm-years [aria-pressed="true"], .tm select {
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--ink);
+}
+.tm :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.tm-years button:focus-visible { outline-color: var(--paper); }
+.tm-legend {
+  grid-row: 3;
+  font-size: 13px;
+  column-gap: calc(2 * var(--space));
+}
+.tm-legend span::before {
+  display: inline-block;
+  content: "";
+  width: 1em;
+  height: .7em;
+  margin-right: .4em;
+  background: var(--patina);
+  border: 1px solid var(--paper);
+}
+.tm-legend .tm-old::before { background: var(--gold); height: 2px; }
+.tm-legend .tm-walk::before { background: var(--brick); height: 2px; }
+.tm[data-year]:not([data-year="today"]) :is(.tm-picker, .tm-legend) { visibility: hidden; }
+.tm figcaption, .tm-picker, .tm details {
+  text-align: center;
+  margin-inline: auto;
+  max-width: 65ch;
+  padding: var(--space) calc(2 * var(--space));
+}
+.tm figcaption { font: 13px/1.5 var(--sans); }
+.tm figcaption strong { display: block; font: 19px/1.4 var(--serif); }
+.tm-scope { display: block; }
+.tm a { color: var(--brick); text-decoration: underline; }
+.tm summary { cursor: pointer; padding: var(--space); }
+.tm ul { text-align: start; }
+.tm select { max-width: 100%; margin-block: var(--space); }
+.tm-picker:not([hidden]) + details { display: none; }
+.tm [role="status"] { font: 19px/1.55 var(--serif); }
+.tm [role="status"]:not(:empty)::before {
+  display: block;
+  content: attr(aria-label);
+  font: 13px/1.5 var(--sans);
+}
+.tm[data-mode="mini"] { max-width: 320px; }
+.tm[data-mode="mini"] .tm-stage { height: 320px; min-height: 0; }
+.tm[data-mode="hero"] { width: 100vw; margin-inline: calc(50% - 50vw); }
+.tm[data-mode="hero"] .tm-stage { height: calc(100svh - var(--top, 60px)); }
+@media (prefers-reduced-motion: no-preference) {
+  .tm[data-scrub] .tm-stage { position: sticky; top: var(--top, 60px); }
+  .tm[data-scrub] figcaption { margin-top: 80svh; }
+}

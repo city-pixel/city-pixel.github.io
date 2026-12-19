@@ -1,0 +1,64 @@
+.findit, .findit-hunt {
+  margin-inline: auto;
+  max-width: 66ch;
+  color: var(--ink);
+  font: 18px/1.55 var(--serif);
+  overflow-wrap: anywhere;
+}
+.findit-slot { grid-column: 1 / -1; }
+.findit + .findit { margin-top: calc(8 * var(--space)); }
+.findit p, .findit-hunt p { margin: 0 0 var(--space); }
+.findit figure { margin: 0; }
+.findit-target, .findit-frame { position: relative; }
+.findit-frame { overflow: hidden; aspect-ratio: 4 / 3; background: var(--paper); }
+.findit-frame img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.findit-frame[data-fit="cover"] img { object-fit: cover; }
+.findit figcaption, .findit .cr {
+  color: var(--ink);
+  font: 13px/1.5 var(--sans);
+  padding-top: var(--space);
+}
+.findit a { color: inherit; }
+.findit button, .findit summary, .findit-hunt summary {
+  color: var(--brick);
+  font: 600 15px/1.5 var(--sans);
+  min-height: 44px;
+  padding: calc(1.5 * var(--space)) 0;
+  cursor: pointer;
+}
+.findit button { background: none; border: 0; text-align: start; }
+.findit button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  cursor: crosshair;
+}
+.findit :focus-visible, .findit-hunt :focus-visible, .findit button:focus-visible::after {
+  outline: 3px solid var(--brick);
+  outline-offset: 3px;
+}
+.findit-dot, .findit-ring {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--ink);
+  pointer-events: none;
+}
+.findit-ring {
+  width: 48px;
+  height: 48px;
+  border: 3px solid var(--brick);
+}
+.findit-dot { width: 10px; height: 10px; background: var(--brick); }
+.findit-hunt ol { padding-inline-start: calc(3 * var(--space)); }
+.findit-hunt li { margin-block: calc(3 * var(--space)); break-inside: avoid; }
+
+@media (min-width: 700px) {
+  .findit, .findit-hunt { font-size: 19px; }
+  .findit + .findit { margin-top: calc(12 * var(--space)); }
+}
+@media print {
+  .findit button, .findit summary, .findit-dot, .findit-ring,
+  .findit-hunt details, .findit-hunt summary { display: none; }
+}

@@ -1,0 +1,39 @@
+
+.ag-gallery { overflow-wrap:anywhere }
+.ag-gallery nav { display:flex; flex-wrap:wrap; gap:.5rem 1.5rem; margin-bottom:1rem }
+.ag-gallery section { margin:3rem 0 }
+.ag-gallery figure { margin:0 }
+.ag-gallery figcaption { margin-top:.6rem; font-size:.9rem; line-height:1.45; color:var(--ink2,#545a5e) }
+.ag-gallery small { display:block; font-size:.82rem }
+.ag-gallery b { color:var(--ink,#14191c) }
+.ag-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,16rem),1fr)); gap:2rem 1.5rem }
+.ag-grid img { display:block; width:100%; aspect-ratio:4/3; object-fit:contain;
+  background:var(--stone,#f3efe8); border-radius:.75rem; margin-bottom:.65rem }
+.ag-pair { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center;
+  gap:clamp(1rem,5vw,5rem); border-top:1px solid var(--line,#e4ded3); padding:2rem 0 }
+.ag-place h3 { font-size:clamp(1.6rem,3vw,2.5rem) }
+.ag-place h4 { margin:1.5rem 0 .25rem }
+.ag-place p { max-width:36em }
+.ag-locator { max-width:19rem }
+.ag-locator div { position:relative; aspect-ratio:20/11; overflow:hidden; border-radius:.75rem }
+.ag-locator img { position:absolute; max-width:none }
+.ag-locator div::after { content:""; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  width:.85rem; height:.85rem; border-radius:50%; background:#b3311e; border:3px solid white; box-shadow:0 1px 4px #0008 }
+.ag-frame { position:relative; border-radius:.75rem; overflow:hidden; background:#14191c }
+.ag-frame img { display:block; width:100%; aspect-ratio:3/4; object-fit:contain }
+.ag-frame + figcaption { display:grid; grid-template-columns:1fr 1fr; gap:1rem }
+.ag-ready { user-select:none }
+.ag-ready img:first-child { position:absolute; inset:0; height:100%; background:#14191c;
+  clip-path:inset(0 calc(100% - var(--split)) 0 0) }
+.ag-ready span { position:absolute; top:0; bottom:0; left:var(--split); width:3px;
+  transform:translateX(-50%); background:white; box-shadow:0 0 5px #0009 }
+.ag-ready span::after { content:"↔"; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  display:grid; place-items:center; background:white; color:#14191c; width:2.75rem; height:2.75rem;
+  font-size:1.4rem; border-radius:50%; box-shadow:0 1px 6px #0005 }
+.ag-ready input { position:absolute; inset:0; margin:0; width:100%; height:100%; opacity:0;
+  cursor:ew-resize; touch-action:pan-y; direction:ltr }
+.ag-ready:focus-within { outline:3px solid var(--brick,#b3311e); outline-offset:3px }
+@media (max-width:44rem) {
+  .ag-pair { grid-template-columns:1fr }
+  .ag-frame + figcaption { grid-template-columns:1fr; gap:.5rem }
+}

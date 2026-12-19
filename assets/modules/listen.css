@@ -1,0 +1,110 @@
+[data-amb="listen"] {
+  margin-block: calc(8 * var(--space));
+  color: var(--ink);
+  font: 15px/1.45 var(--sans);
+  overflow-wrap: anywhere;
+}
+[data-amb="listen"] [hidden] { display: none; }
+.radio-stage {
+  display: grid;
+  grid-template-rows: minmax(50vh, 1fr) auto;
+  min-height: 100vh;
+  min-height: 100svh;
+  background: var(--harbor);
+  color: var(--paper);
+}
+.radio-screen { position: relative; background: var(--paper); }
+.radio-screen:empty { display: none; }
+.radio-stage:has(.radio-screen:empty) { grid-template-rows: auto; min-height: 0; }
+.radio-screen figure {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  margin: 0;
+  background: var(--paper);
+}
+.radio-screen img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.radio-screen img[data-fit="contain"] { object-fit: contain; }
+.radio-screen figcaption {
+  margin: 0;
+  padding: var(--space) calc(3 * var(--space));
+  font: 13px/1.45 var(--sans);
+  color: var(--ink);
+  /* A long caption scrolls inside its own box, so the picture keeps its room. */
+  max-height: 6.5em;
+  overflow: auto;
+}
+.radio-screen .cr { color: var(--harbor); font-size: inherit; }
+.radio-panel {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  text-align: center;
+  gap: calc(2 * var(--space));
+  padding: calc(3 * var(--space));
+}
+.radio-panel h2, .radio-panel h3 {
+  margin: 0;
+  font: bold 24px/1.15 var(--serif);
+}
+.radio-panel:lang(zh) :is(h2, h3) { font-family: var(--sans); }
+.radio-now h3 { margin-block: var(--space); }
+.radio-now a { color: inherit; text-underline-offset: 3px; }
+.radio-buttons, .radio-moods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space);
+  justify-content: center;
+  align-items: center;
+}
+.radio-panel button {
+  cursor: pointer;
+  color: inherit;
+  background: var(--harbor);
+  border: 1px solid var(--paper);
+  border-radius: 3em;
+  padding: var(--space) calc(1.5 * var(--space));
+  min-height: 44px;
+  font: 600 15px/1.25 var(--sans);
+}
+.radio-panel [data-toggle] {
+  min-width: 7em;
+  min-height: 64px;
+  background: var(--brick);
+}
+.radio-panel button[aria-pressed="true"] { background: var(--paper); color: var(--harbor); }
+.radio-panel button:disabled { cursor: default; border-style: dashed; font-weight: 400; }
+.radio-panel button:enabled:hover { text-decoration: underline; }
+.radio-panel [role="status"]:empty { display: none; }
+[data-amb="listen"] :focus-visible {
+  outline: 3px solid var(--brick);
+  outline-offset: 3px;
+}
+.radio-panel :focus-visible { outline-color: var(--paper); }
+[data-amb="listen"] details {
+  margin: calc(3 * var(--space)) auto 0;
+  padding-inline: calc(3 * var(--space));
+  max-width: 68ch;
+}
+[data-amb="listen"] summary { cursor: pointer; color: var(--brick); }
+[data-amb="listen"] ul { list-style: none; padding: 0; }
+[data-amb="listen"] li { margin-top: calc(2 * var(--space)); }
+[data-amb="listen"] li a { display: block; color: var(--brick); }
+@media (min-width: 900px) {
+  [data-amb="listen"] { margin-block: calc(12 * var(--space)); }
+  .radio-panel { grid-template-columns: 1fr auto 1fr; }
+  .radio-panel h2, .radio-panel h3 { font-size: 30px; }
+  .radio-moods, .radio-panel [role="status"] { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .radio-fade { animation: radio-in 400ms cubic-bezier(.2,.7,.2,1); }
+}
+@keyframes radio-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* R337: the hook line under the place name (Leo stopped on a card that was only a name) */
+.radio-now .radio-hook { font: 400 clamp(18px, 1.5vw, 21px)/1.4 var(--serif, Georgia, serif); margin: 0 0 12px; max-width: 30em; }

@@ -1,0 +1,182 @@
+[data-amb="story_stage"] {
+  background: var(--paper);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  font: 18px/1.55 var(--serif);
+}
+[data-amb="story_stage"]:lang(zh-Hans) {
+  font: 18px/1.75 var(--sans);
+}
+.ss-rail audio {
+  display: block;
+  width: min(100%, 28rem);
+  margin: 0 auto;
+  accent-color: var(--brick);
+}
+[data-amb="story_stage"] figure {
+  margin: 0;
+  background: var(--paper);
+}
+[data-amb="story_stage"] img {
+  display: block;
+  width: 100%;
+  height: 40vh;
+  object-fit: cover;
+}
+[data-amb="story_stage"] [data-fit="contain"] img {
+  object-fit: contain;
+}
+[data-amb="story_stage"] figcaption {
+  margin: 0;
+  padding: var(--space, 8px) calc(3 * var(--space, 8px));
+  font: 13px/1.4 var(--sans);
+  color: var(--ink);
+}
+[data-amb="story_stage"] .credit {
+  display: block;
+  color: var(--harbor);
+}
+[data-amb="story_stage"] a {
+  color: inherit;
+  text-underline-offset: 0.16em;
+}
+[data-amb="story_stage"] :focus-visible {
+  outline: 2px solid var(--brick);
+  outline-offset: 3px;
+}
+.ss-moments section {
+  padding-block: calc(4 * var(--space, 8px));
+}
+.ss-moments figure {
+  margin-block-end: calc(4 * var(--space, 8px));
+}
+.ss-moments p {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 66ch;
+  margin: 0 auto;
+  padding-inline: calc(9 * var(--space, 8px)) calc(3 * var(--space, 8px));
+}
+.ss-moments p + p {
+  margin-block-start: calc(3 * var(--space, 8px));
+}
+.ss-moments .who {
+  position: absolute;
+  left: calc(2 * var(--space, 8px));
+  top: 0.3em;
+  color: var(--brick);
+  font: 650 15px/1.3 var(--sans);
+}
+.ss-moments [data-dan] .who {
+  color: var(--harbor);
+}
+.ss-moments p[aria-current] {
+  color: var(--harbor);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+.ss-moments .at-spot {
+  scroll-margin-block-start: 52vh;
+  padding-left: var(--space, 8px);
+  border-left: 2px solid var(--brick);
+}
+.ss-moments .at-spot:first-child,
+.ss-moments .who + .at-spot {
+  margin-left: calc(-1 * var(--space, 8px) - 2px);
+}
+.ss-moments .at-spot:is(:hover, :focus-visible)::after {
+  content: attr(data-note);
+  position: absolute;
+  left: calc(8 * var(--space, 8px));
+  bottom: 100%;
+  white-space: nowrap;
+  padding: 0.25em 0.5em;
+  font: 13px/1.4 var(--sans);
+  color: var(--paper);
+  background: var(--harbor);
+}
+
+/* Enhanced layout. Leave the caption its natural height inside the frame. */
+.ss-ready .ss-rail {
+  position: sticky;
+  top: var(--top, 60px);
+  z-index: 1;
+  align-self: start;
+  background: var(--paper);
+}
+.ss-deck {
+  position: relative;
+  height: 40vh;
+}
+.ss-deck figure {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  opacity: 1;
+}
+.ss-deck img {
+  height: 100%;
+  min-height: 0;
+}
+/* A few captions run to several hundred characters. Keep their byline
+   visible and the full caption reachable even on a short screen. */
+.ss-deck .ss-caption,
+.ss-deck .credit {
+  display: block;
+  max-height: 11vh;
+  overflow: auto;
+}
+.ss-deck .credit {
+  max-height: 8vh;
+}
+.ss-deck a:focus-visible {
+  outline-offset: -2px;
+}
+.ss-deck figure[inert] {
+  opacity: 0;
+  pointer-events: none;
+}
+.ss-ready .ss-moments section {
+  min-height: 48vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ss-fade .ss-deck figure {
+    transition: opacity 400ms cubic-bezier(.2,.7,.2,1);
+  }
+}
+@media (min-width: 900px) {
+  [data-amb="story_stage"] {
+    font-size: 19px;
+  }
+  .ss-ready:has(.ss-deck) {
+    display: grid;
+    grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
+  }
+  .ss-ready .ss-rail {
+    top: calc(var(--top, 60px) + 12px);
+  }
+  .ss-deck {
+    height: 78vh;
+  }
+  .ss-moments section {
+    padding-block: calc(6 * var(--space, 8px));
+  }
+  .ss-ready .ss-moments section {
+    min-height: 70vh;
+  }
+  .ss-moments p {
+    padding-inline: calc(11 * var(--space, 8px)) calc(4 * var(--space, 8px));
+  }
+  .ss-moments .who {
+    left: calc(3 * var(--space, 8px));
+  }
+  .ss-moments .at-spot {
+    scroll-margin-block-start: 20vh;
+  }
+}

@@ -1,0 +1,105 @@
+.thennow {
+  max-width: 64ch;
+  margin-inline: auto;
+  color: var(--ink);
+  font: 18px/1.55 var(--serif);
+  overflow-wrap: anywhere;
+}
+.thennow + .thennow { margin-top: calc(8 * var(--space)); }
+.thennow [hidden], .tnw-image b { display: none; }
+.thennow figure { margin: 0; }
+.thennow figure + figure { margin-top: calc(3 * var(--space)); }
+.thennow figcaption, .thennow .cr {
+  color: var(--ink);
+  font: 13px/1.5 var(--sans);
+}
+.thennow figcaption { margin-top: var(--space); }
+.thennow .cr { display: block; color: var(--harbor); }
+.thennow .cr a { color: inherit; text-decoration: underline; }
+.tnw-image img { display: block; width: 100%; height: auto; }
+.tnw-image { position: relative; background: var(--paper); }
+.thennow p, .tnw-map { margin: calc(3 * var(--space)) 0 0; }
+.thennow .tnw-hint, .tnw-map { font: 15px/1.5 var(--sans); }
+.thennow .tnw-hint { margin-top: calc(2 * var(--space)); }
+
+/* Only after enhancement do the pictures share a grid cell. The captions
+   stay below it in reading order, including at the two endpoints. */
+.tnw-ready .tnw-frame { display: grid; grid-template-columns: minmax(0, 1fr); }
+.tnw-ready figure { display: contents; }
+.tnw-ready .tnw-image, .tnw-track {
+  grid-area: 1 / 1;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: 70vh;
+}
+.tnw-ready.tnw-aligned .tnw-frame { max-width: 52.5vh; margin-inline: auto; }
+.tnw-ready.tnw-aligned .tnw-image, .tnw-aligned .tnw-track { aspect-ratio: 3 / 4; }
+.tnw-ready .tnw-image img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  object-fit: cover;
+}
+.tnw-ready [data-fit="contain"] img { object-fit: contain; }
+.tnw-ready figure:first-child .tnw-image { z-index: 1; }
+.tnw-ready .tnw-image b {
+  display: block;
+  position: absolute;
+  top: calc(3 * var(--space));
+  left: calc(3 * var(--space));
+  max-width: calc(50% - 4 * var(--space));
+  padding: calc(.5 * var(--space)) var(--space);
+  color: var(--gold);
+  background: var(--ink);
+  font: 700 19px/1.2 var(--sans);
+}
+.tnw-track {
+  z-index: 2;
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+}
+.tnw-track:focus-within { outline: 3px solid var(--brick); outline-offset: 3px; }
+.tnw-track span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: 3px;
+  background: var(--paper);
+  box-shadow: 0 0 3px var(--ink);
+}
+.tnw-track span::after {
+  content: "↔";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 0 3px var(--ink);
+  text-align: center;
+  font: 700 19px/44px var(--sans);
+}
+.tnw-track input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: ew-resize;
+  direction: ltr;
+  touch-action: pan-y;
+  appearance: none;
+}
+.tnw-track input::-webkit-slider-thumb { appearance: none; width: 1px; height: 44px; }
+.tnw-track input::-moz-range-thumb { width: 1px; height: 44px; border: 0; }
+.tnw-map { display: flex; align-items: center; gap: calc(2 * var(--space)); }
+.tnw-map svg { width: 40%; height: 120px; flex-shrink: 0; }
+.tnw-map path { stroke: var(--brick); stroke-width: 2; }
+.tnw-map circle { fill: var(--ink); stroke: var(--paper); stroke-width: 2; }

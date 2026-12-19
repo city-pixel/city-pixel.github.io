@@ -1,0 +1,83 @@
+[data-amb="search"] {
+  position: relative;
+  flex: none;
+  font: 15px/1.5 var(--sans);
+}
+
+[data-amb="search"] summary {
+  display: grid;
+  place-items: center;
+  width: calc(5.5 * var(--space));
+  height: calc(5.5 * var(--space));
+  cursor: pointer;
+  list-style: none;
+}
+
+[data-amb="search"] summary::-webkit-details-marker { display: none; }
+[data-amb="search"] summary:focus-visible { outline: 2px solid var(--paper); }
+[data-amb="search"] [hidden] { display: none; }
+
+.amb-search-panel {
+  position: absolute;
+  z-index: 1;
+  top: 100%;
+  right: 0;
+  width: min(32rem, 100vw - 4 * var(--space));
+  max-height: 72vh;
+  max-height: 72dvh;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space);
+  padding: calc(2 * var(--space));
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--harbor);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.amb-search-panel input,
+.amb-search-panel button {
+  flex: none;
+  border: 1px solid var(--harbor);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.5 var(--sans);
+  padding: var(--space);
+  min-height: calc(5.5 * var(--space));
+}
+
+.amb-search-panel input::placeholder { color: var(--harbor); opacity: 1; }
+.amb-search-panel button { width: 100%; cursor: pointer; }
+.amb-search-panel [role="status"]:empty,
+.amb-search-results:empty { display: none; }
+.amb-search-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.amb-search-results,
+.amb-search-browse { overflow-y: auto; overscroll-behavior: contain; }
+.amb-search-panel h2,
+.amb-search-browse > b {
+  display: block;
+  margin: var(--space);
+  font: 600 15px/1.5 var(--sans);
+  color: var(--harbor);
+}
+
+/* Override the current mobile nav rule that hides ordinary top-bar anchors. */
+[data-amb="search"] .amb-search-panel a[href] {
+  display: block;
+  padding: var(--space);
+  opacity: 1;
+  color: var(--ink);
+  font: 15px/1.5 var(--sans);
+  text-decoration: none;
+}
+.amb-search-panel a b { display: block; color: var(--brick); }
+.amb-search-panel a:hover b { text-decoration: underline; }
+.amb-search-panel :focus-visible { outline: 2px solid var(--harbor); outline-offset: -2px; }
+
+@media (max-width: 640px) {
+  [data-amb="search"] { position: static; }
+  .amb-search-panel { right: var(--space); width: calc(100vw - 2 * var(--space)); }
+}
