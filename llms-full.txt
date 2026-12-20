@@ -903,6 +903,7 @@
 - [Saved from the wrecking ball: Boston stories · Ambler](https://amblerguide.com/lenses/saved) (en) — Buildings and places that nearly disappeared, and the people who kept them.
 - [Science: Boston stories · Ambler](https://amblerguide.com/lenses/science) (en) — Stops told through science and engineering: how things were built and discovered.
 - [The harbor, the river and the sea: Boston stories · Ambler](https://amblerguide.com/lenses/water) (en) — A port town that lived on its harbor: wharves, forts, islands, ships and the river it turned into a basin.
+- [Map of Boston: every story where it happened · Ambler](https://amblerguide.com/map/) (en) — 248 places in Boston, Cambridge, Lexington and Concord on one map, with their pictures and stories. See the shoreline of 1775, follow a walk, or find what is near you.
 - [Boston then and now: old photographs and the same view today · Ambler](https://amblerguide.com/pictures/) (en) — Then-and-now pairs from Boston's walks: old photographs beside today's view, with where to stand.
 - [Places in Boston and Cambridge: stories and visiting information · Ambler](https://amblerguide.com/places/) (en) — 248 places on Boston's walks, with their stories and checked visiting information.
 - [Things about Boston that sound made up · Ambler](https://amblerguide.com/strange) (en) — Each line is a real story, and each one happened somewhere you can stand. Tap one to read it.
@@ -917,7 +918,6 @@
 - [Ways to walk Lexington and Concord · Ambler](https://amblerguide.com/tours/boston-lexington-concord/ways) (en) — The whole of April 19, 1775: the alarm, the Green at dawn, the North Bridge, and the running fight back along the Battle Road.
 - [Ways to walk The North End: Every Newcomer's First Boston · Ambler](https://amblerguide.com/tours/boston-north-end/ways) (en) — Puritans, Irish, Jews, Italians: read every wave in a few dozen blocks, and taste what's left
 - [Ways to walk Harvard Square · Ambler](https://amblerguide.com/tours/cambridge-harvard-deep/ways) (en) — Harvard's famous legends, checked on the spot, from the Square to the river. An independent walk, not affiliated with or endorsed by Harvard University.
-- [Boston walking tours on one map, with GPX downloads · Ambler](https://amblerguide.com/walks/) (en) — Every Ambler walk in Boston, Cambridge, Lexington and Concord on one map, with distance, walking time and a GPX route.
 - [Why is Boston like this? Questions visitors ask, answered · Ambler](https://amblerguide.com/why/) (en) — Short answers to the questions people ask on a first walk in Boston, each with the stories that prove it.
 - [关于本站 · Ambler](https://amblerguide.com/zh/about) (zh-Hans) — Ambler 网站：谁在写，怎么核对，与任何景点无隶属关系。
 - [Ambler 应用 · Ambler](https://amblerguide.com/zh/app) (zh-Hans) — Ambler 应用：现场的双人语音导览、离线、中文语音。
@@ -934,6 +934,7 @@
 - [波士顿的争论，怎么一路吵到列克星敦草坪？ · Ambler](https://amblerguide.com/zh/ideas/revolution) (zh-Hans) — 一道命令把物资送往康科德，另一道命令派兵去毁掉它们，列克星敦正好在半路上。
 - [波士顿和邻近城镇，怎么救下了眼看要拆的地方？ · Ambler](https://amblerguide.com/zh/ideas/saved) (zh-Hans) — 在波士顿一带，有一座房子能保住，靠的是答应把它从人家的地上搬走。
 - [波士顿步行故事 · Ambler](https://amblerguide.com/zh/) (zh-Hans) — 波士顿步行路线的全部故事和图片：自由之路、比肯山与后湾、北区、芬威、哈佛广场。
+- [波士顿故事地图 · Ambler](https://amblerguide.com/zh/map/) (zh-Hans) — 一张图看遍波士顿的 248 个地点：按路线、年代或类型查看，看 1775 年的海岸线，找到你附近的故事。
 - [听起来像编的，其实都是真的 · Ambler](https://amblerguide.com/zh/strange) (zh-Hans) — 每一条都是真事，都发生在一个你能站上去的地方。点一条，读完整的故事。
 - [图说波士顿：一个年代一个年代地看 · Ambler](https://amblerguide.com/zh/timeline/) (zh-Hans) — 拖动年份，看波士顿各条路线上的老照片和版画，每张图都通向它的故事。
 - [比肯山与后湾的几种走法 · Ambler](https://amblerguide.com/zh/tours/boston-back-bay/ways) (zh-Hans) — 从比肯山的老河岸出发，走上一片由潮汐海湾填成的土地。

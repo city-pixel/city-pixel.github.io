@@ -79,7 +79,7 @@
   document.querySelectorAll("template[data-module]").forEach(function (script) {
     var node = document.querySelector('[data-amb="' + script.dataset.module + '"]');
     function load() { import(new URL(script.content.querySelector("script").getAttribute("src"), document.baseURI).href); }
-    if (!node || !("IntersectionObserver" in window)) return load();
+    if (script.dataset.module === "citymap" || !node || !("IntersectionObserver" in window)) return load();
     var observer = new IntersectionObserver(function (entries) {
       if (!entries[0].isIntersecting) return;
       observer.disconnect();
