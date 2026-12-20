@@ -89,8 +89,9 @@ function load(src) {
   return indexes.get(src);
 }
 
-export async function loadIndex(src) {
+export async function loadIndex(src, titlesOnly = false) {
   const rows = await load(src);
+  if (titlesOnly) return prepare(rows);
   const chunks = [...new Set(rows.map(row => row.chunk).filter(Number.isInteger))];
   const bodies = Object.assign({}, ...await Promise.all(chunks.map(i =>
     load(src.replace(/\.json$/, "." + i + ".json")))));
@@ -165,29 +166,63 @@ function init(box) {
   const status = box.querySelector('[role="status"]');
   const results = box.querySelector(".amb-search-results");
   const browse = box.querySelector(".amb-search-browse");
-  let index;
+  let index, timer, pending;
+  let titlesOnly = !src.endsWith("search.en.json");
   field.hidden = false;
 
-  function update() {
+  async function fullText() {
+    if (pending || !titlesOnly) return;
+    status.classList.remove("amb-search-sr");
+    status.textContent = ui.loading;
+    try {
+      pending = loadIndex(src);
+      index = await pending;
+      titlesOnly = false;
+      update(); // Always rank the current query, even after a slow download.
+    } catch {
+      update(false);
+      status.classList.remove("amb-search-sr");
+      status.textContent = ui.error;
+    } finally {
+      pending = null;
+    }
+  }
+
+  function update(auto = true) {
+    clearTimeout(timer);
     if (!index) return;
     const hits = rank(index, field.value);
     const empty = !hits.length && !!field.value.trim();
-    const suggestions = empty ? index.map(doc => doc.row).filter(row => row.kind === "idea").slice(0, 3) : [];
+    const waiting = titlesOnly && empty && auto;
+    const suggestions = empty && !waiting ? index.map(doc => doc.row).filter(row => row.kind === "idea").slice(0, 3) : [];
     const groups = groupResults(empty ? suggestions : hits);
     results.replaceChildren(...Array.from(groups, ([key, rows]) => showGroup(root, ui, key, rows, field.value, src)));
+    if (titlesOnly && field.value.trim()) {
+      if (waiting) {
+        timer = setTimeout(fullText, 180);
+      } else {
+        const expand = element("button", "搜全文");
+        expand.type = "button";
+        expand.addEventListener("click", fullText);
+        results.append(expand);
+      }
+    }
     results.scrollTop = 0;
     browse.hidden = hits.length > 0 || empty;
     status.classList.toggle("amb-search-sr", !!hits.length);
-    status.textContent = hits[0]?.title || (field.value.trim() ? ui.empty : "");
+    status.textContent = hits[0]?.title || (waiting ? ui.loading : empty ? ui.empty : "");
   }
 
   async function open() {
-    if (!box.open) return;
+    if (!box.open) {
+      clearTimeout(timer);
+      return;
+    }
     field.focus();
-    if (index) return;
+    if (index) return update();
     status.textContent = ui.loading;
     try {
-      index = await loadIndex(src);
+      index = await loadIndex(src, titlesOnly);
       update();
     } catch {
       status.textContent = ui.error;
@@ -196,7 +231,11 @@ function init(box) {
 
   box.addEventListener("toggle", open);
   if (box.open) open();
-  field.addEventListener("input", update);
+  field.addEventListener("input", event => {
+    clearTimeout(timer);
+    if (!event?.isComposing) update();
+  });
+  field.addEventListener("compositionend", () => update());
   box.addEventListener("keydown", event => {
     if (!box.open || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
     const {key, target} = event;

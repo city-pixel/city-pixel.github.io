@@ -138,6 +138,7 @@ export function filterDirectory(form) {
   }
   if (typeof window !== "undefined") {
     window.addEventListener("hashchange", reveal);
+    window.addEventListener("pageshow", update);   // Back restores what was typed after this script has run
     reveal();
   }
   update();
