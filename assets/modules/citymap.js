@@ -88,8 +88,8 @@ export function writeHash(s) {
 /** Old pictures for a moment in time: the nearest in years, one a place, no picture twice, at most n. Ten years either way
  *  around the Revolution; further back only where pictures are few, and never much later than the year asked for. */
 export function around(old, year, same = {}, n = 22) {
-  const [back, on] = year < 1765 ? [35, 10] : year <= 1790 ? [10, 10] : year < 1850 ? [15, 12] : [8, 8], seen = new Set(), out = [], off = (r) => Math.abs(r[0] - year) + (r[5] ? 20 : 0);
-  for (const r of old.filter((o) => o[0] >= year - back && o[0] <= year + on).sort((a, b) => off(a) - off(b))) {
+  const [back, on] = year < 1765 ? [35, 10] : year <= 1790 ? [10, 10] : year < 1850 ? [15, 12] : [8, 8], seen = new Set(), out = [], off = (r) => Math.max(r[0] - year, year - (r[7] || r[0]), 0) + (r[5] ? 20 : 0);
+  for (const r of old.filter((o) => (o[7] || o[0]) >= year - back && o[0] <= year + on).sort((a, b) => off(a) - off(b))) {
     const f = same[r[2]] || r[2];
     if (seen.has(r[1]) || seen.has(f)) continue;
     seen.add(r[1]); seen.add(f); out.push(r);
@@ -406,10 +406,10 @@ class CityMap {
       const old = stamp.get(i), pair = s.pairs && this.d.pairs[i], f = old ? old[2] : P[i].f, key = `${!!D.privateView}|${f}|${old?.[0] || ""}|${pair ? 1 : 0}|${this.ordered ? set.indexOf(i) : ""}|${k > .1}`;
       if (!b) { b = btn("cm-pin", null, (e) => { if (e.detail && this.D.dragged) return; this.pickPlace(i, b.old); }); this.pins.set(i, b); this.pinbox.append(b); }
       if (b.key !== key) {
-        b.key = key; b.old = old || null; b.textContent = ""; b.tag_ = null; b.setAttribute("aria-label", P[i].n + (old ? `, ${old[0]}` : ""));
+        b.key = key; b.old = old || null; b.textContent = ""; b.tag_ = null; b.setAttribute("aria-label", P[i].n + (old ? `, ${old[6] || old[0]}` : ""));
         const im = (file, cls) => { const m = el("img", cls); m.alt = ""; m.decoding = "async"; m.draggable = false; this.picture(m, file); b.append(m); };
         if (pair) { im(pair[0], "half a"); im(pair[1], "half b"); } else if (f) im(f);
-        if (old) b.append(el("i", "yr", old[0])); else if (this.ordered && s.mode === "walks" && k <= .1) b.append(el("i", "no", set.indexOf(i) + 1));
+        if (old) b.append(el("i", "yr", old[6] || old[0])); else if (this.ordered && s.mode === "walks" && k <= .1) b.append(el("i", "no", set.indexOf(i) + 1));
       }
       if (foot && !b.tag_) b.append(b.tag_ = el("span", "", P[i].n)); else if (!foot && b.tag_) { b.tag_.remove(); b.tag_ = null; }
       b.classList.toggle("sel", i === s.place);
@@ -661,7 +661,7 @@ class CityMap {
       if (this.pictureRequest !== q || this.s.mode !== "pictures") return;
       if (!this.picturePlaces) {
         this.picturePlaces = rows.map(p => this.P.push({...p, point: [p.x, p.y]}) - 1);
-        this.pictureYears = [...new Set(rows.flatMap(p => p.shots.map(a => a.year)).filter(Boolean))].sort((a,b) => a-b);
+        this.pictureYears = [...new Set(rows.flatMap(p => p.shots.flatMap(a => a.year ? Array.from({length: (a.end || a.year) - a.year + 1}, (_, i) => a.year + i) : [])).filter(Boolean))].sort((a,b) => a-b);
       }
     } catch (err) {
       this.pictureData = null;
@@ -684,7 +684,7 @@ class CityMap {
     this.pictureDate = this.pictureYears.includes(Number(q.date)) ? Number(q.date) : null;
     this.visiblePictures = this.picturePlaces.filter(i => {
       const p = this.P[i];
-      p.matches = p.shots.filter(a => !this.pictureDate || a.year === this.pictureDate);
+      p.matches = p.shots.filter(a => !this.pictureDate || (a.year <= this.pictureDate && (a.end || a.year) >= this.pictureDate));
       this.showShot(p, p.matches.find(a => p.i === q.place && a.id === q.photo) || p.matches[0]);
       return p.current || (!this.pictureDate && p.text);
     });
@@ -800,10 +800,10 @@ class CityMap {
     const x = btn("cm-x", "×", () => this.close()); x.setAttribute("aria-label", T.close); top.append(this.sharer(), x); box.append(top);
     const pic = (file, alt) => { const m = el("img"); m.alt = alt; this.picture(m, file, true); m.decoding = "async"; return m; };
     const fig = el("figure", "cm-fig"), cr = el("figcaption");
-    if (old) { fig.append(pic(old[2], old[3])); fig.classList.add("fit"); cr.append(el("b", "", old[0]), ` ${old[3]} `, el("span", "cr", old[4])); }
+    if (old) { fig.append(pic(old[2], old[3])); fig.classList.add("fit"); cr.append(el("b", "", old[8] || old[0]), ` ${old[3]} `, el("span", "cr", old[4])); }
     else if (pair) {
       const f = el("div", "cm-wipe"), r = el("input"); r.type = "range"; r.min = 0; r.max = 100; r.value = 50; r.setAttribute("aria-label", fill(T.wipe, { y: pair[2] || T.then }));
-      f.append(pic(pair[1], T.today), pic(pair[0], pair[2] || T.then), el("i"), el("b", "l", pair[2] || T.then), el("b", "r", T.today), r);
+      f.append(pic(pair[1], pair[5] || T.today), pic(pair[0], pair[2] || T.then), el("i"), el("b", "l", pair[2] || T.then), el("b", "r", pair[5] || T.today), r);
       const on = () => f.style.setProperty("--at", `${r.value}%`); r.addEventListener("input", on); on(); fig.append(f); cr.append(el("span", "cr", `${pair[3]} / ${pair[4]}`));
     } else { fig.append(pic(p.f, p.n)); cr.append(el("span", "cr", p.c)); }
     fig.append(cr);

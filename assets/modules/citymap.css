@@ -21,7 +21,7 @@ body.mappage.cm-active { height: 100vh; height: 100dvh; overflow: hidden; oversc
 .cm-pin:hover { z-index: 2; box-shadow: 0 0 0 2px var(--brick), 0 8px 20px rgba(20,25,28,.3); }
 .cm-pin.sel { z-index: 3; border-color: var(--brick); }
 .cm-pin i { position: absolute; left: 50%; bottom: -9px; translate: -50% 0; padding: 1px 7px; border-radius: 9px; background: var(--brick); color: #fff; font: 700 12px/1.4 var(--sans); font-variant-numeric: tabular-nums; }
-.cm-pin i.yr { background: #7a5810; }
+.cm-pin i.yr { background: #7a5810; width: max-content; max-width: 6em; line-height: 1.15; padding: 2px 4px; text-align: center; }
 .cm-heap { position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; padding: 0; border: 1.5px solid var(--brick); border-radius: 50%; background: var(--paper); color: var(--brick-d) !important; font: 700 12.5px/1 var(--sans); font-variant-numeric: tabular-nums; box-shadow: 0 1px 3px rgba(20,25,28,.25); cursor: pointer; pointer-events: auto; touch-action: none; animation: cm-in .28s both; } .cm-heap:hover { background: var(--brick); color: #fff !important; }
 .cm-heap::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; }
 @keyframes cm-in { from { opacity: 0; scale: .8; } }

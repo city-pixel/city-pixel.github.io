@@ -1,5 +1,5 @@
 // Only populated decades get a tick. A span across decades is a separate choice.
-import {clue, decade, initialGuess, pickQuestion} from "./timeline.js";
+import {clue, decade, decadeLabel, initialGuess, pickQuestion} from "./timeline.js";
 
 export function years(groups) {
   return Object.keys(groups).map(Number).filter(d => d && groups[d].length).sort((a, b) => a - b);
@@ -115,7 +115,7 @@ function browse(page, city) {
   const view = get(".tp-view"), stamp = get(".tp-stamp"), story = get(".tp-story");
   const status = get(".tp-status"), event = get(".tp-event"), guess = get(".tp-guess");
   const cache = new Map([["", city]]);
-  const label = d => d ? d + (zh ? " 年代" : "s") : w.ranges;
+  const label = d => d ? decadeLabel(d, zh) : w.ranges;
   let data, current, ticks, selection = "", pending = 0, timer;
   let displayed = first;
 

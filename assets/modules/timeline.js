@@ -5,6 +5,11 @@ export function decade(year) {
   return Math.floor(year / 10) * 10;
 }
 
+export function decadeLabel(d, zh, template = "{year}s") {
+  if (!zh) return template.replace("{year}", d);
+  return d % 100 ? (Math.floor(d / 100) + 1) + "世纪" + d % 100 + "年代" : d + "年代";
+}
+
 export function forPlace({pictures, events}, place) {
   const seen = new Set();
   // Filter before deduplication so a shared photograph keeps the right story.
@@ -115,7 +120,7 @@ function figure(picture, root, aroot, placeLink = "") {
     const story = link("", root + picture.href);
     story.append(image);
     figure.append(story);
-    caption.append(element("b", picture.year), " ", picture.caption, " ");
+    caption.append(element("b", picture.stamp || picture.year), " ", picture.caption, " ");
   } else {
     figure.append(image);
   }
@@ -160,6 +165,7 @@ function mount(container, payload, root, aroot) {
   const {strings: s, today} = payload;
   const place = new URLSearchParams(location.search).get("place");
   const data = forPlace(payload, place);
+  const eligible = data.pictures.filter(p => p.exact);
   const rows = [...data.pictures, ...data.events];
   if (!rows.length) {
     container.replaceChildren(element("p", s.empty));
@@ -235,7 +241,8 @@ function mount(container, payload, root, aroot) {
 
   function renderStage() {
     const view = stage(data, year, place, page);
-    const heading = element("h2", place ? s.place : s.decade.replace("{year}", decade(year)));
+    const zh = document.documentElement?.lang?.startsWith("zh");
+    const heading = element("h2", place ? s.place : decadeLabel(decade(year), zh, s.decade));
     heading.setAttribute("aria-live", "polite");
     const nav = element("div", "", "tl-nav");
     const earlier = periods.filter(d => d < decade(year)).at(-1);
@@ -281,13 +288,13 @@ function mount(container, payload, root, aroot) {
     markAxis(axis, rows, first, today);
     tools.replaceChildren(value, element("span", s.hint));
     if (place) tools.append(link(s.all, location.pathname));
-    if (data.pictures.length) tools.append(button(s.guess, () => guess(true)));
+    if (eligible.length) tools.append(button(s.guess, () => guess(true)));
     setYear(year);
     renderStage();
   }
 
   function guess(focus) {
-    const choices = data.pictures.filter(p => p !== question);
+    const choices = eligible.filter(p => p !== question);
     question = pickQuestion(choices, Math.random());
     axis.replaceChildren();
     tools.replaceChildren(value, element("span", s.guess), button(s.timeline, () => {
@@ -316,12 +323,12 @@ function mount(container, payload, root, aroot) {
     answer.append(element("span", s.yourGuess + " " + year), counter, story);
     const image = panel.querySelector("figure");
     panel.replaceChildren(image, answer);
-    if (data.pictures.length > 1) panel.append(button(s.again, () => guess(true)));
+    if (eligible.length > 1) panel.append(button(s.again, () => guess(true)));
     story.focus();
     roll(counter, year, question.year, () => image.replaceWith(figure(question, root, aroot)));
   }
 
-  if (container.dataset.mode === "guess-year" && data.pictures.length) guess(false);
+  if (container.dataset.mode === "guess-year" && eligible.length) guess(false);
   else browse();
   container.replaceChildren(tools, layout);
 }

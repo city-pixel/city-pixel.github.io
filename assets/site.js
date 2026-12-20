@@ -373,6 +373,7 @@
       document.querySelectorAll('ol.stops li[data-id="' + id + '"]').forEach(function (li) { li.classList.toggle("hl", on); });
     }
     // view box: x, y, w, h in map metres
+    var walkMap = box.classList.contains("tall"), overview = false;
     var vb = { x: 0, y: 0, w: D.w, h: D.h }, full = { x: 0, y: 0, w: D.w, h: D.h }, kNow = 1;
     function declutter(k) {
       // numbered pins of the chosen walk never sit on each other: nudge apart, with a thin leader to the true place
@@ -388,6 +389,11 @@
           var push = (min - d) / 2 + 0.01;
           A.x -= dx / d * push; A.y -= dy / d * push; B.x += dx / d * push; B.y += dy / d * push; movedAny = true;
         }
+        // Repulsion can push an endpoint or a dense cluster out of frame.
+        if (overview) vis.forEach(function (m) {
+          m.x = Math.max(vb.x + 17*k, Math.min(m.x, vb.x + vb.w - 70*k));
+          m.y = Math.max(vb.y + 17*k, Math.min(m.y, vb.y + vb.h - 68*k));
+        });
         if (!movedAny) break;
       }
       D.stops.forEach(function (s) {
@@ -410,6 +416,17 @@
       });
     }
     function apply() {
+      if (walkMap) {
+        vb.x = Math.max(0, Math.min(vb.x, full.w - vb.w));
+        vb.y = Math.max(0, Math.min(vb.y, full.h - vb.h));
+      } else if (focus) {
+        // A stop near the edge of the drawn streets: slide the frame back over them.
+        // What shows is the box grown to the frame's own shape, so measure that.
+        var f = svg.getBoundingClientRect(), m = Math.max(vb.w / (f.width || 1), vb.h / (f.height || 1));
+        var sw = m * (f.width || 1), sh = m * (f.height || 1);
+        if (sw <= full.w) vb.x = Math.max((sw - vb.w) / 2, Math.min(vb.x, full.w - (sw + vb.w) / 2));
+        if (sh <= full.h) vb.y = Math.max((sh - vb.h) / 2, Math.min(vb.y, full.h - (sh + vb.h) / 2));
+      }
       svg.setAttribute("viewBox", vb.x + " " + vb.y + " " + vb.w + " " + vb.h);
       var r = svg.getBoundingClientRect();
       var k = Math.max(vb.w / (r.width || 1), vb.h / (r.height || 1));   // metres per screen pixel
@@ -428,8 +445,9 @@
       apply();
     }
     function zoom(f, cx, cy) {
-      var nw = Math.min(full.w * 2, Math.max(120, vb.w * f)), k = nw / vb.w;
-      vb = { x: cx - (cx - vb.x) * k, y: cy - (cy - vb.y) * k, w: nw, h: vb.h * k };
+      overview = false;
+      var nw = Math.min(walkMap ? full.w : full.w * 2, Math.max(120, vb.w * f)), k = nw / vb.w;
+      vb = { x: cx - (cx - vb.x) * k, y: cy - (cy - vb.y) * k, w: nw, h: walkMap ? nw : vb.h * k };
       apply();
     }
     function toMap(e) {
@@ -467,6 +485,7 @@
       if (!start) return;
       var dx = e.clientX - start.e.clientX, dy = e.clientY - start.e.clientY;
       if (Math.abs(dx) + Math.abs(dy) > 4) { moved = true; svg.classList.add("drag"); }
+      overview = false;
       vb = { x: start.vb.x - dx * start.s, y: start.vb.y - dy * start.s, w: vb.w, h: vb.h };
       apply();
     });
@@ -490,9 +509,7 @@
       });
     });
     var pass = D.passes.length ? D.passes[0].id : null;
-    // R315: a walk's own stops, with room on the right for the zoom buttons (a tour of two walks, e.g. Hill and Bay,
-    // opens on the walk shown, not on both)
-    function passBox(id) {
+    function stopBox(id) {
       var xs = [], ys = [];
       D.stops.forEach(function (s) { if (!id || s.n[id]) { xs.push(s.x); ys.push(s.y); } });
       if (!xs.length) return full;
@@ -501,6 +518,20 @@
       var w = x1 - x0 + 2 * pad, h = y1 - y0 + 2 * pad;
       // room on the right for the zoom buttons and at the bottom for the legend
       return { x: x0 - pad, y: y0 - pad, w: w + 0.2 * w, h: h + 0.16 * h };
+    }
+    function passBox(id) {
+      if (!walkMap) return stopBox(id);
+      var walk = D.passes.find(function (p) { return p.id === id; });
+      if (!walk || !walk.bounds) return full;
+      overview = true;
+      var b = walk.bounds, dx = b[2] - b[0], dy = b[3] - b[1];
+      var size = Math.max(280, svg.getBoundingClientRect().width);
+      // Reserve screen pixels for the buttons, legend and pin radii. Fit
+      // bends and side loops as well as the numbered stops.
+      var near = 18, far = 72;
+      var side = Math.min(full.w, Math.max(dx, dy, 1) * size / (size - near - far));
+      var offset = side * (0.5 - (far - near) / (2 * size));
+      return { x: b[0] + dx / 2 - offset, y: b[1] + dy / 2 - offset, w: side, h: side };
     }
     function setPass(id) {
       if (!routes[id] || (focus && !marks[focus].s.n[id])) return;
@@ -535,7 +566,7 @@
       requestAnimationFrame(function () { fit(passBox(pass)); });
       window.addEventListener("load", function () { fit(passBox(pass)); });
     }
-    window.addEventListener("resize", function () { fit(vb); });
+    window.addEventListener("resize", function () { fit(overview ? passBox(pass) : vb); });
     setPass(chosen);
     box.classList.add("map-ready");
     maps.push({ setPass: setPass, hl: hl });
