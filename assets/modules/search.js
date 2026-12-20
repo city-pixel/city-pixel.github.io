@@ -1,7 +1,9 @@
-// M9. Prepare each language once on first open. Queries stay in this page.
 const han = /\p{Script=Han}/u;
 const normalize = text => text.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase()
   .replace(/['’]|(?<=\p{Script=Han})\s*[·•・]\s*(?=\p{Script=Han})/gu, "")
+  .replace(/冬[天季]/g, "冬日")
+  .replace(/(?<![0-9])([1-9半一二三四五六七八九两])\s*[天日](?:行程|游)?/g,
+    (_, n) => ("一两三四五六七八九"[n-1] || (n === "二" ? "两" : n)) + "日")
   .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 
 export function tokens(text) {
@@ -11,21 +13,19 @@ export function tokens(text) {
 function forms(word) {
   if (/^abolition(?:ists?|ism)?$/.test(word)) return ["abolition"];
   if (!/^[a-z]{4,}$/.test(word)) return [];
-  if (/ies$/.test(word)) return [word.slice(0, -3) + "y"];
+  if (/ie[sd]$/.test(word)) return [word.slice(0, -3) + "y"];
   if (/(?:ches|shes|xes|sses|zes)$/.test(word)) return [word.slice(0, -2)];
   if (/[^sui]s$/.test(word)) return [word.slice(0, -1)];
-  if (/ied$/.test(word)) return [word.slice(0, -3) + "y"];
   const stem = word.replace(/(?:ed|ing)$/, "");
   if (stem === word || stem.length < 3) return [];
   if (/([bdgmnprt])\1$/.test(stem)) return [stem.slice(0, -1)];
   return [stem, stem + "e"];
 }
 
-export function prepare(rows) {
+export function prepare(rows, more = "") {
   const today = new Date().toLocaleDateString("sv-SE", {timeZone: "America/New_York"});
   const vocabulary = new Set(), frequency = new Map(), titles = new Set();
-  // Join stories to the directory here to send each translated name only once.
-  const names = new Map();
+  const names = new Map(), fold = new Map(((rows[0]?.han || "") + more).match(/../g)?.map(p => [...p]));
   for (const row of rows) if (row.kind === "person") {
     const en = han.test(row.title) ? row.people?.[0] || row.teaser : row.title;
     names.set(en, [row.title, ...(row.aliases || [])]);
@@ -33,49 +33,40 @@ export function prepare(rows) {
   return rows.map(row => {
     if (row.expires && today >= row.expires) row = {...row, teaser: ""};
     const people = row.people || [];
-    const meta = [row.tour, row.district, ...(row.places || []), ...people, ...(row.years || [])];
+    const [place, ...streets] = row.places || [];
+    const meta = [row.tour, row.district, ...streets, ...people, ...(row.years || [])];
     if (row.kind === "story") for (const name of people) meta.push(...(names.get(name) || []));
-    const aliases = [...(row.aliases || [])];
+    const aliases = [place, ...(row.aliases || [])].filter(Boolean);
     if (row.kind === "person") {
       aliases.push(...people);
       if (han.test(row.title) && row.teaser && !han.test(row.teaser)) aliases.push(row.teaser);
     }
     const fields = [row.title, [...meta, ...aliases].join(" "), row.teaser, row.body || ""].map(tokens);
-    const variants = fields.map(words => {
-      const set = new Set();
-      for (const word of words) {
-        if (han.test(word)) continue;
-        vocabulary.add(word);
-        for (const base of forms(word)) {
-          set.add(base);
-          vocabulary.add(base);
-        }
-      }
-      return set;
-    });
-    // Store the strongest field per word or Han pair.
-    const weights = new Map(), pairs = new Set();
+    const weights = new Map();
     fields.forEach((words, i) => {
       for (const word of words) {
         if (i < 2) titles.add(word);
+        if (!han.test(word)) vocabulary.add(word);
         for (const key of han.test(word) ? grams(word) : [word]) {
-          if (!row.body && row.kind === "story" && han.test(key)) pairs.add(key);
           if (!weights.has(key)) {
             weights.set(key, [4, 3, 2, 1][i]);
             frequency.set(key, (frequency.get(key) || 0) + 1);
           }
         }
       }
+      for (const base of words.flatMap(forms)) {
+        words.push(base);
+        vocabulary.add(base);
+      }
     });
-    return {row, title: normalize(row.title), aliases: aliases.map(normalize), fields, pairs, variants,
-      vocabulary, frequency, weights, titles};
+    return {row, fold, titles, labels: [row.title, ...aliases].map(normalize), fields,
+      vocabulary, frequency, weights};
   });
 }
 
-function matches(words, term, variants, prefix = true, bases = forms(term)) {
+function matches(words, term, prefix = true, bases = forms(term)) {
   if (han.test(term)) return words.some(word => word.includes(term));
-  return words.includes(term) || variants.has(term) ||
-    bases.some(base => words.includes(base) || variants.has(base)) ||
+  return words.includes(term) || bases.some(base => words.includes(base)) ||
     (prefix && words.some(word => word.startsWith(term)));
 }
 
@@ -96,95 +87,117 @@ function oneEdit(a, b) {
     a[i] === b[i+1] && a[i+1] === b[i] && a.slice(i+2) === b.slice(i+2);
 }
 
-function addRelated(index, hits, terms, chinese) {
-  const fillerZH = /波士顿|为什么|怎么玩|有没有|有什么|什么|怎么|哪里|哪儿|为何|时候|好玩|安排|适合|最好|的好?地方/g;
-  const keys = new Set(terms.flatMap(t => han.test(t) ? t.split(fillerZH).flatMap(grams) : [t]));
-  const numbers = [...keys].filter(k => /^\d+$/.test(k));
-  const {frequency} = index[0];
-  const rarity = [...keys].filter(k => frequency.has(k)).map(k =>
-    [k, Math.log(1 + index.length / frequency.get(k))]);
-  for (const {row, weights} of index) {
-    if (numbers.some(n => !weights.has(n))) continue;
-    let score = 0, count = 0;
-    for (const [key, value] of rarity) {
+// Famous places this site doesn't cover. Sharing a word with them isn't a match.
+const elsewhere = /塞勒姆|鳕鱼角|科德角|普利茅斯|纽约|机场|燕京/;
+
+function addRelated(index, hits, terms, chinese, near, question, numbers, joined) {
+  const fillerZH = /波士顿|为什么|怎么玩|有没有|有什么|什么|怎么|哪里|哪儿|为何|时候|好玩|安排|适合|最好|的好?地方|在哪|去哪|多久|逛|喜欢|那[个条座]|这[个条座]|可以|能不能|参观|攻略|路线|一个|想|有|的|从|和/g;
+  // One word the site never uses must not empty the whole search. Judge a
+  // question by the words we do know, as long as they are a fair share of it.
+  const asked = new Set(terms.flatMap(t => han.test(t) ? t.split(fillerZH).flatMap(grams) : [t]));
+  const known = [...asked].filter(k => index[0].frequency.has(k));
+  const away = terms.some(t => elsewhere.test(t));
+  const keys = chinese && !away && known.length * 3 >= asked.size ? new Set(known) : asked;
+
+  for (const {row, weights, labels} of index) {
+    if (row.kind === "person" || numbers.some(n => !weights.has(n))) continue;
+    let score = 0, count = 0, best = 0;
+    for (const key of keys) {
       if (weights.has(key)) {
         count++;
-        score += weights.get(key) * value;
+        best = Math.max(best, weights.get(key));
+        score += weights.get(key) * Math.log(1 + index.length / index[0].frequency.get(key));
       }
     }
-    // Require two clues or one distinctive match.
-    const strong = numbers.length || (chinese && keys.size === 1) ||
-      score > (chinese && keys.size <= 2 ? 10 : 16);
-    if (count >= 2 || count === 1 && strong) {
+    // The question spells out this page's whole name.
+    if (chinese && score && labels.some(l => l.length > 2 && joined.includes(l))) score += 12;
+    const enough = count >= 2 && count * (question ? 3 : 2) >= keys.size;
+    const rare = question && keys.size < (chinese ? 5 : 3) && score > 12;
+    if ((best > 1 || numbers.length) && (enough || rare || chinese && keys.size === 1 && count)) {
       hits.push({score: chinese ? score : score / 3, row});
-    }
+    } else if (score > (near[0]?.score || 0)) near[0] = {score, row};
   }
 }
 
-export function rank(index, query) {
+export function rank(index, query, near = []) {
   if (!index.length) return [];
-  const {vocabulary, titles} = index[0];
-  let phrase = normalize(query).replace(/的(房子|家)$/, "故居")
+  const {vocabulary, titles, fold, frequency} = index[0];
+  let phrase = normalize(query.replace(/./g, c => fold.get(c) || c));
+  if (!titles.has(phrase)) phrase = phrase.replace(/的(房子|家)$/, "故居")
     .replace(/(?:安葬|埋葬|埋|葬)在?哪[里儿]?$/, " 墓地")
+    .replace(/在哪[里儿]?$/, "")
     .replace(/(\p{Script=Han})的?(墓地?|坟墓|教堂|故居)$/u, "$1 $2");
-  // The rest of a name can disambiguate two similar spellings.
   if (/^[a-z]+ [a-z ]+$/.test(phrase)) {
-    const close = new Set(index.flatMap(d => [d.title, ...d.aliases]).filter(t => oneEdit(t, phrase)));
+    const close = new Set(index.flatMap(d => d.labels).filter(t => oneEdit(t, phrase)));
     if (close.size === 1) phrase = [...close][0];
   }
   const joined = phrase.replaceAll(" ", "");
   const raw = [...new Set(tokens(han.test(joined) && titles.has(joined) ? joined : phrase))];
   if (!raw.length) return [];
-  const question = /^(who|what|whats|where|when|how|why|can|did) /.test(phrase);
-  const main = raw.filter(t => !filler.test(t) && !(question && t === "it"));
+  const question = /^(who|what|whats|where|when|how|why|can|did) |[吗哪谁怎何的]|几点|多久|什么/.test(phrase);
+  const main = raw.flatMap(t => {
+    if (/^[a-z]{6,}$/.test(t) && !vocabulary.has(t)) {
+      for (let i = 3; i <= t.length - 3; i++) {
+        const parts = [t.slice(0,i), t.slice(i)];
+        if (parts.every(w => titles.has(w))) return parts;
+      }
+    }
+    return t;
+  }).filter(t => !filler.test(t) && !(question && t === "it"));
   const terms = (main.length ? main : raw).map((t,i) => {
     if (i && Object.hasOwn(expand, t)) return expand[t];
     if (/^(?:[a-z]{4,}|\p{Script=Han}{3,})$/u.test(t) && !vocabulary.has(t) && !titles.has(t)) {
       if (han.test(t) && [...titles].some(word => word.includes(t))) return t;
       const close = [...titles].filter(word => oneEdit(t, word));
-      if (close.length === 1) return close[0];
+      if (close.length === 1 && !filler.test(close[0])) return close[0];
     }
     return t;
   });
-  const corrected = terms.join(" ");
-  const searches = terms.map(term => {
-    const bases = forms(term);
-    const prefix = /^\d+$/.test(term) || !bases.length && !vocabulary.has(term);
-    return {term, bases, prefix};
-  });
-  const pairs = terms.filter(term => han.test(term)).flatMap(grams);
-  const hits = [];
+  const chinese = han.test(phrase);
+  const numbers = terms.filter(t => /^\d+$/.test(t));
+  const named = name => name.length >= 2 && ` ${phrase} `.includes(` ${name.replace(/^the /, "")} `);
+  const weak = chinese ? !grams(phrase).some(g => frequency.get(g) === 1) : terms.length > 1;
+  const hits = [], extra = [];
   for (const doc of index) {
-    if (!doc.row.body && doc.row.kind === "story" && pairs.some(pair => !doc.pairs.has(pair))) continue;
-    let score = 0;
-    for (const {term, bases, prefix} of searches) {
-      const field = doc.fields.findIndex((words, i) => matches(words, term, doc.variants[i], prefix, bases));
+    const name = doc.labels.slice(0, doc.row.places ? 2 : 1).some(named);
+    let score = 0, strong = false;
+    for (const term of terms) {
+      const bases = forms(term);
+      const prefix = /^\d+$/.test(term) || !bases.length && !vocabulary.has(term);
+      const field = doc.fields.findIndex(words => matches(words, term, prefix, bases));
       if (field < 0) {
         score = 0;
         break;
       }
+      if (field < 3) strong = true;
       score += [6, 3, 1, 1][field];
-      if (field === 1 && ["guide","door"].includes(doc.row.kind)) score += 4;
+      if (field === 1 && ["guide","door"].includes(doc.row.kind)) score += 2;
       if (doc.fields[field].includes(term)) score++;
     }
-    if (!score) continue;
-    if ([phrase, corrected].some(s => doc.title === s || doc.aliases.includes(s))) score += 20 * terms.length;
-    else if (doc.title.startsWith(phrase)) score += 5 * terms.length;
+    if (!score) {
+      if (name && numbers.every(n => doc.weights.has(n)) &&
+          (doc.labels[0].length > 2 || terms.every(t => t.length > 1))) extra.push(doc);
+      continue;
+    }
+    if (!strong && !numbers.length && weak &&
+        !index.some(d => d.row.url === doc.row.url && d.labels.includes(phrase))) continue;
+    if (name) score += 18;
+    if ([phrase, terms.join(" ")].some(s => doc.labels.includes(s))) score += 20 * terms.length;
+    else if (doc.labels[0].startsWith(phrase)) score += 5 * terms.length;
     hits.push({score, row: doc.row});
   }
-  // Retry against the bodies before offering partial Chinese matches.
   if (!hits.length && index.some(d => d.row.chunk != null && d.row.body === undefined)) return [];
-  if ((!pairs.length && terms.length >= 3) || (!hits.length && (pairs.length > 1 || question))) {
-    addRelated(index, hits, terms, pairs.length > 0);
-  }
-  const stories = hits.filter(hit => hit.row.kind === "story").map(hit => hit.row);
-  const places = new Set(stories.map(row => row.place).filter(Boolean));
-  const targets = new Set(stories.map(row => row.url));
+  if (!chinese && terms.length >= 3 || !hits.length)
+    addRelated(index, hits, terms, chinese, near, question, numbers, joined);
+  hits.sort((a,b) => b.score - a.score);
+  hits.splice(hits.length > 2 ? 0 : 1, 0, ...extra);
+  const rows = hits.map(hit => hit.row);
+  const stories = rows.filter(row => row.kind === "story");
   const seen = new Set();
-  return hits.sort((a, b) => b.score - a.score).map(hit => hit.row).filter(row => {
-    if (row.kind === "place" && places.has(row.place)) return false;
+  return rows.filter(row => {
+    if (row.kind === "place" && row.place && stories.some(r => r.place === row.place)) return false;
     if (!row.url) return true;
-    if (seen.has(row.url) || (row.kind !== "story" && targets.has(row.url))) return false;
+    if (seen.has(row.url) || (row.kind !== "story" && stories.some(r => r.url === row.url))) return false;
     seen.add(row.url);
     return true;
   });
@@ -202,16 +215,10 @@ export function groupResults(hits) {
 
 const indexes = new Map();
 
-// Rank doors by words and adjacent letters.
 export function nearestDoors(index, query) {
-  const terms = tokens(query);
-  const overlap = new Set(terms.flatMap(grams));
-  const doors = index.filter(doc => doc.row.kind === "door");
-  const score = doc => doc.fields.flat().reduce((sum, word) =>
-    sum + (terms.includes(word) ? (word === doc.title ? 30 : 10) :
-      grams(word).filter(g => overlap.has(g)).length / word.length), 0);
-  return doors.map(doc => ({row:doc.row, score:score(doc)}))
-    .sort((a,b) => b.score - a.score).slice(0,3).map(hit => hit.row);
+  const keys = grams(normalize(query));
+  const score = d => keys.filter(g => d.labels[0].includes(g)).length;
+  return index.filter(d => d.row.kind === "door").sort((a,b) => score(b)-score(a)).slice(0,3).map(d => d.row);
 }
 
 function load(src) {
@@ -234,7 +241,7 @@ export async function loadIndex(src, titlesOnly = false) {
   const chunks = [...new Set(rows.map(row => row.chunk).filter(Number.isInteger))];
   const bodies = Object.assign({}, ...await Promise.all(chunks.map(i =>
     load(src.replace(/\.json$/, "." + i + ".json")))));
-  return prepare(rows.map(row => ({...row, body: bodies[row.url]})));
+  return prepare(rows.map(row => ({...row, body: bodies[row.url]})), bodies.han);
 }
 
 export function sentence(text, query) {
@@ -242,8 +249,8 @@ export function sentence(text, query) {
   let best = "", score = 0;
   for (const line of text.split(/(?<=[.!?])\s+|(?<=[。！？])|\n+/u)) {
     const words = tokens(line);
-    const variants = new Set(words.flatMap(forms));
-    const count = terms.filter(term => matches(words, term, variants)).length;
+    words.push(...words.flatMap(forms));
+    const count = terms.filter(term => matches(words, term)).length;
     if (count > score) {
       best = line.trim();
       score = count;
@@ -255,10 +262,9 @@ export function sentence(text, query) {
 
 function snippet(node, row, query, src) {
   const show = text => { node.textContent = sentence(text, query) || node.textContent; };
-  const id = row.url.match(/(?:\/stops\/|^sport\/|^(?:\.\.\/)?places\/|^)([\w.-]+)\.html$/)?.[1];
-  if (row.kind !== "story" || !id) return;
+  const id = row.url.match(/([\w.-]+)\.html$/)?.[1];
+  if (!id) return;
   if (!src.endsWith("search.en.json")) return show(row.body || "");
-  // Each query owns its own nodes. Late responses cannot overwrite newer results.
   load(src.replace("search.en.json", "sentences/" + id + ".json")).then(show).catch(() => {});
 }
 
@@ -282,7 +288,7 @@ function showGroup(root, ui, key, rows, query, src) {
       link.href = root + row.url;
       const line = element("span", row.kind === "person" && han.test(row.title) && !han.test(row.teaser)
         ? "" : row.teaser);
-      if (row.body) snippet(line, row, query, src);
+      if (row.body && row.kind === "story") snippet(line, row, query, src);
       link.append(element("b", row.title), line);
       return link;
     });
@@ -302,11 +308,12 @@ function init(box) {
   const {src, root, ui: labels} = box.dataset;
   if (!/^(?:\.\.?\/)*assets\/data\/search\.(?:en|zh-Hans|zh)\.json$/.test(src)) return;
   const ui = JSON.parse(labels);
-  const field = box.querySelector("input");
-  const trigger = box.querySelector("summary");
-  const status = box.querySelector('[role="status"]');
-  const results = box.querySelector(".amb-search-results");
-  const browse = box.querySelector(".amb-search-browse");
+  const find = s => box.querySelector(s);
+  const field = find("input");
+  const trigger = find("summary");
+  const status = find('[role="status"]');
+  const results = find(".amb-search-results");
+  const browse = find(".amb-search-browse");
   let index, timer, pending;
   let titlesOnly = !src.endsWith("search.en.json");
   field.hidden = false;
@@ -319,7 +326,7 @@ function init(box) {
       pending = loadIndex(src);
       index = await pending;
       titlesOnly = false;
-      update(); // Always rank the current query, even after a slow download.
+      update();
     } catch {
       update(false);
       status.classList.remove("amb-search-sr");
@@ -332,11 +339,11 @@ function init(box) {
   function update(auto = true) {
     clearTimeout(timer);
     if (!index) return;
-    const hits = rank(index, field.value);
+    const near = [], hits = rank(index, field.value, near);
     const empty = !hits.length && !!field.value.trim();
     const waiting = titlesOnly && empty && auto;
-    const suggestions = empty && !waiting ? nearestDoors(index, field.value) : [];
-    const groups = groupResults(empty ? suggestions : hits);
+    const suggestion = empty && !waiting && (near[0]?.row || nearestDoors(index, field.value)[0]);
+    const groups = suggestion ? new Map([["near", [suggestion]]]) : groupResults(hits);
     results.replaceChildren(...Array.from(groups, ([key, rows]) => showGroup(root, ui, key, rows, field.value, src)));
     if (titlesOnly && field.value.trim()) {
       if (waiting) {
@@ -405,7 +412,7 @@ function init(box) {
 
 if (typeof document !== "undefined") {
   const boxes = document.querySelectorAll('[data-amb="search"]');
-  if (typeof IntersectionObserver === "undefined") boxes.forEach(init);
+  if (!globalThis.IntersectionObserver) boxes.forEach(init);
   else {
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
