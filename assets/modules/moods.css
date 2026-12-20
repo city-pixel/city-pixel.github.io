@@ -1,0 +1,31 @@
+.mood-picker fieldset { border:0; padding:0; margin:0 0 1em; display:flex; flex-wrap:wrap; gap:0 1.2em }
+.mood-picker legend { font-family:var(--serif); font-size:1.3em }
+.mood-picker label { display:flex; align-items:center; min-height:44px; cursor:pointer }
+.mood-picker input { accent-color:var(--brick); margin:0 .4em 0 0 }
+.mood-picker input:checked + span { color:var(--brick); text-decoration:underline; text-underline-offset:.35em }
+.mood-picker label:focus-within { outline:2px solid var(--harbor); outline-offset:3px }
+.mood-picker [role=status] { color:var(--harbor) }
+.mood-results { display:none }
+.mood-results section { padding:1.5em 0; border-top:1px solid var(--line) }
+.mood-results h2 { font-size:clamp(24px,3vw,38px) }
+.mood-results ul { list-style:none; margin:0; padding:0; columns: 20em }
+.mood-results li { break-inside:avoid }
+.mood-results a { display:inline-block; padding:.5em 0; color:var(--ink) }
+.mood-picker:has(input:not([value=all]):checked) ~ .lens-index,
+.mood-picker.active ~ .lens-index,
+.mood-picker:has([value=funny]:checked) :is(section:not(:has([data-moods~=funny])),li:not([data-moods~=funny])),
+.mood-picker:has([value=strange]:checked) :is(section:not(:has([data-moods~=strange])),li:not([data-moods~=strange])),
+.mood-picker:has([value=dark]:checked) :is(section:not(:has([data-moods~=dark])),li:not([data-moods~=dark])),
+.mood-picker:has([value=moving]:checked) :is(section:not(:has([data-moods~=moving])),li:not([data-moods~=moving])),
+.mood-picker:has([value=none]:checked) :is(section:not(:has([data-moods~=none])),li:not([data-moods~=none])) { display:none }
+.mood-picker:has(input:not([value=all]):checked) .mood-results, .mood-picker.active .mood-results { display:block }
+.lens-reader .mood-results h2 a { color:var(--ink); text-decoration:none; padding:0 }
+.lens-reader .mood-results h2 a:hover { text-decoration:underline }
+.mood-results .mood-image { width:100%; height:auto; aspect-ratio:3/2; object-fit:cover }
+.mood-results .mood-lead { display:grid; grid-template-columns:30% 1fr; gap:0 5%; align-items:center }
+.mood-lead .mood-image { grid-row:1/3 }
+.mood-lead ul { columns:1 }
+@media(max-width:720px) {
+  .mood-results .mood-lead { display:block }
+  .mood-results .mood-image { aspect-ratio:2/1; margin-bottom:16px }
+}
