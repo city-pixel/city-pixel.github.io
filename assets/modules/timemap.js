@@ -116,9 +116,12 @@ export function init(el) {
     routes.setAttribute("opacity", t);
   }
 
+  let chosen = false;
   controls.addEventListener("click", event => {
     const year = event.target.dataset.year;
-    if (year) draw(Number(year === "today"), year);
+    if (!year) return;
+    chosen = true; // R362: the year a reader pressed stays; scrolling no longer changes it
+    draw(Number(year === "today"), year);
   });
   controls.addEventListener("keydown", event => {
     const buttons = [...controls.children];
@@ -147,7 +150,7 @@ export function init(el) {
                   motion.matches));
   }
   function schedule() {
-    if (!frame) frame = requestAnimationFrame(scrub);
+    if (!frame && !chosen) frame = requestAnimationFrame(scrub);
   }
   function configure() {
     cancelAnimationFrame(frame);
