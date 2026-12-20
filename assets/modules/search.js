@@ -8,13 +8,21 @@ export function tokens(text) {
 }
 
 export function prepare(rows) {
+  const today = new Date().toLocaleDateString("sv-SE", {timeZone: "America/New_York"});
   return rows.map(row => {
+    if (row.expires && today >= row.expires) row = {...row, teaser: ""};
     const meta = [row.tour, row.district, ...(row.places || []), ...(row.people || []), ...(row.years || [])];
-    return {
-      row, title: normalize(row.title),
-      fields: [row.title, meta.join(" "), row.teaser, row.body || ""].map(tokens),
-      pairs: new Set((row.bigrams || "").split(" ")),
-    };
+    const fields = [row.title, meta.join(" "), row.teaser, row.body || ""].map(tokens);
+    // Build the title prefilter locally instead of shipping every Han pair twice.
+    const pairs = new Set();
+    if (!row.body && row.kind === "story") {
+      for (const word of fields.flat()) {
+        if (!han.test(word)) continue;
+        const chars = [...word];
+        for (let i = 1; i < chars.length; i++) pairs.add(chars[i - 1] + chars[i]);
+      }
+    }
+    return {row, title: normalize(row.title), fields, pairs};
   });
 }
 
@@ -33,7 +41,7 @@ export function rank(index, query) {
   });
   const hits = [];
   for (const doc of index) {
-    if (!doc.row.body && doc.row.bigrams !== undefined && pairs.some(pair => !doc.pairs.has(pair))) continue;
+    if (!doc.row.body && doc.row.kind === "story" && pairs.some(pair => !doc.pairs.has(pair))) continue;
     let score = 0;
     for (const term of terms) {
       // Check the actual run too. Disconnected Chinese pairs don't make a phrase.
@@ -115,7 +123,7 @@ export function sentence(text, query) {
 
 function snippet(node, row, query, src) {
   const show = text => { node.textContent = sentence(text, query) || node.textContent; };
-  const id = row.url.match(/\/stops\/([\w.-]+)\.html$/)?.[1];
+  const id = row.url.match(/(?:\/stops\/|^sport\/)([\w.-]+)\.html$/)?.[1];
   if (row.kind !== "story" || !id) return;
   if (!src.endsWith("search.en.json")) return show(row.body || "");
   // Each query owns its own nodes. Late responses cannot overwrite newer results.

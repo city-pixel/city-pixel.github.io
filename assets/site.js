@@ -18,6 +18,22 @@
   function fmt(t) { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ":" + ("0" + (t % 60)).slice(-2); }
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  // Visiting dates are Boston calendar days, including on a restored tab.
+  var dated = document.querySelectorAll("[data-expires]");
+  if (dated.length) {
+    function expireVisits() {
+      var today;
+      try { today = new Date().toLocaleDateString("sv-SE", { timeZone: "America/New_York" }); }
+      catch (e) { return; } // Keep the visible check dates if the clock is unavailable.
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(today)) return;
+      dated.forEach(function (node) { node.hidden = today >= node.dataset.expires; });
+    }
+    expireVisits();
+    window.addEventListener("pageshow", expireVisits);
+    document.addEventListener("visibilitychange", expireVisits);
+    setInterval(expireVisits, 60000);
+  }
+
   var sheet = document.querySelector("[data-print-sheet]");
   if (sheet && window.print) {
     sheet.hidden = false;
@@ -154,6 +170,7 @@
   }, true);
   var players = [], dockP = null;
   var dock = document.querySelector(".dock");
+  var playName = dock && dock.dataset.playName, pauseName = dock && dock.dataset.pauseName;
   var dockPlay = dock && dock.querySelector(".play"), dockB = dock && dock.querySelector(".dtxt b"),
       dockS = dock && dock.querySelector(".dtxt small"), dockBar = dock && dock.querySelector(".dbar i");
 
@@ -208,13 +225,13 @@
     };
     if (play) play.addEventListener("click", P.toggle);
     a.addEventListener("play", function () {
-      p.classList.add("playing", "started", "open"); if (play) play.setAttribute("aria-label", "Pause");
+      p.classList.add("playing", "started", "open"); if (play) play.setAttribute("aria-label", pauseName);
       dockP = P; dockUpdate();
-      document.querySelectorAll('[data-play="' + p.id + '"]').forEach(function (b) { b.classList.add("playing"); });
+      document.querySelectorAll('[data-play="' + p.id + '"]').forEach(function (b) { b.classList.add("playing"); b.setAttribute("aria-label", pauseName); });
     });
     a.addEventListener("pause", function () {
-      p.classList.remove("playing"); if (play) play.setAttribute("aria-label", "Play"); dockUpdate();
-      document.querySelectorAll('[data-play="' + p.id + '"]').forEach(function (b) { b.classList.remove("playing"); });
+      p.classList.remove("playing"); if (play) play.setAttribute("aria-label", playName); dockUpdate();
+      document.querySelectorAll('[data-play="' + p.id + '"]').forEach(function (b) { b.classList.remove("playing"); b.removeAttribute("aria-label"); });
     });
     a.addEventListener("timeupdate", update);
     // a sample: stop after data-clip seconds (R317, the invitation's 20 seconds)
@@ -240,6 +257,7 @@
       var io = new IntersectionObserver(function (es) { es.forEach(function (e) { P.visible = e.isIntersecting; }); dockUpdate(); });
       io.observe(watch);
     }
+    if (play) a.controls = false;
   });
 
   function dockUpdate() {
@@ -248,7 +266,7 @@
     dock.hidden = !show;
     if (!show) return;
     dock.classList.toggle("playing", !a.paused);
-    dockPlay.setAttribute("aria-label", a.paused ? "Play" : "Pause");
+    dockPlay.setAttribute("aria-label", a.paused ? playName : pauseName);
     dockB.textContent = dockP.title;
     dockS.textContent = fmt(a.currentTime) + (a.duration ? " / " + fmt(a.duration) : "") + (dockP.label ? " · " + dockP.label : "");
     if (a.duration) dockBar.style.width = (a.currentTime / a.duration * 100) + "%";
@@ -262,6 +280,7 @@
   }
   // buttons elsewhere that play a player (the tour hero's "Hear the welcome")
   document.querySelectorAll("[data-play]").forEach(function (b) {
+    b.hidden = !players.some(function (x) { return x.p.id === b.dataset.play; });
     b.addEventListener("click", function () {
       var P = players.filter(function (x) { return x.p.id === b.dataset.play; })[0];
       if (!P) return;
@@ -518,6 +537,7 @@
     }
     window.addEventListener("resize", function () { fit(vb); });
     setPass(chosen);
+    box.classList.add("map-ready");
     maps.push({ setPass: setPass, hl: hl });
   }
   document.querySelectorAll(".map[data-map]").forEach(function (box) {
@@ -533,7 +553,7 @@
 
   // ---------------------------------------------------------------- pass switch and list
   var tabs = Array.from(document.querySelectorAll(".switch button"));
-  var variants = Array.from(document.querySelectorAll("[data-walk]"));
+  var variants = Array.from(document.querySelectorAll("body.stop [data-walk]"));
   function choose(id) {
     var active = tabs.find(function (b) { return b.dataset.pass === id; }) || tabs[0];
     var block = variants.find(function (v) { return v.dataset.walk === id; }) || variants[0];

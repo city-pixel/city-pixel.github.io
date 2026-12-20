@@ -247,7 +247,10 @@ class CityMap {
   pickPlace(i, old) {
     if (this.P[i].walk) return this.choose(this.P[i].walk);
     if (this.s.mode === "pictures" && !this.P[i].shots) this.s.mode = "all";
-    const was = this.s.place, p = this.P[i]; if (was == null) this.from = document.activeElement;
+    const was = this.s.place, p = this.P[i]; if (was == null) {
+      this.from = document.activeElement;
+      this.filterIndex = this.s.mode === "pictures" ? [...this.panel.querySelectorAll("select")].indexOf(this.from) : -1;
+    }
     const step = document.activeElement?.closest?.(".cm-step") ? document.activeElement.getAttribute("aria-label") : null;
     if (!step) this.folded = false; this.s.place = i; this.old = old || null; this.render();
     const D = this.D, ph = this.phone.matches;
@@ -267,7 +270,9 @@ class CityMap {
   close() { this.shut(); this.drop(); }
   shut() {
     this.unread(true); this.s.place = null; this.old = null; this.folded = false; this.render(); this.D.draw(true); this.lay();
-    (!this.byKey ? this.box : this.from?.isConnected ? this.from : this.panel.querySelector("h2, button") || this.box).focus({ preventScroll: true });
+    const filter = this.panel.querySelectorAll("select")[this.filterIndex];
+    if (filter) filter.value = this.from.value;
+    (!this.byKey ? this.box : this.from?.isConnected ? this.from : filter || this.panel.querySelector("h2, button") || this.box).focus({ preventScroll: true });
   }
   /** On a phone the card folds down to its handle and name, so the map is free while the place stays chosen. */
   fold(on) {

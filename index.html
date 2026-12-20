@@ -17,10 +17,10 @@
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:image" content="https://amblerguide.com/media/img/scene-bb-02-swanboats2017.jpg">
 <meta property="og:image:alt" content="Swan Boats tied up on the Public Garden lagoon, in a 2017 photograph.">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","url":"https://amblerguide.com/","name":"Boston walking tours and stories · Ambler","description":"Boston walks in stories and pictures: The Freedom Trail, Beacon Hill and Back Bay, The North End, Fenway, Harvard Square, Lexington and Concord, Boston After Dark, Castle Island, The Emerald Necklace.","inLanguage":"en","dateModified":"2026-12-20","image":[{"@type":"ImageObject","contentUrl":"https://amblerguide.com/media/img/scene-bb-02-swanboats2017.jpg","caption":"Swan Boats tied up on the Public Garden lagoon, in a 2017 photograph.","creditText":"Photo by Beyond My Ken, CC BY-SA 4.0, via Wikimedia Commons","isAccessibleForFree":true,"license":"https://creativecommons.org/licenses/by-sa/4.0/"}]}</script><link rel="stylesheet" href="assets/modules/guess.css?v=7b2cd60a"><template data-module="guess"><script type="module" src="assets/modules/guess.js?v=7b2cd60a"></script></template><link rel="stylesheet" href="assets/modules/timemap.css?v=7b2cd60a"><template data-module="timemap"><script type="module" src="assets/modules/timemap.js?v=7b2cd60a"></script></template><link rel="stylesheet" href="assets/modules/surprise_trail.css?v=7b2cd60a"><template data-module="surprise_trail"><script type="module" src="assets/modules/surprise_trail.js?v=7b2cd60a"></script></template><link rel="stylesheet" href="assets/modules/listen.css?v=7b2cd60a"><template data-module="listen"><script type="module" src="assets/modules/listen.js?v=7b2cd60a"></script></template><link rel="stylesheet" href="assets/modules/search.css?v=7b2cd60a"><script type="module" src="assets/modules/search.js?v=7b2cd60a"></script><script>if(location.hostname==="city-pixel.github.io"&&location.pathname.indexOf("/ambler/")!==0)location.replace("https://amblerguide.com"+location.pathname.replace("/index.html","/").replace(".html","")+location.search+location.hash)</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","url":"https://amblerguide.com/","name":"Boston walking tours and stories · Ambler","description":"Boston walks in stories and pictures: The Freedom Trail, Beacon Hill and Back Bay, The North End, Fenway, Harvard Square, Lexington and Concord, Boston After Dark, Castle Island, The Emerald Necklace.","inLanguage":"en","dateModified":"2026-12-20","image":[{"@type":"ImageObject","contentUrl":"https://amblerguide.com/media/img/scene-bb-02-swanboats2017.jpg","caption":"Swan Boats tied up on the Public Garden lagoon, in a 2017 photograph.","creditText":"Photo by Beyond My Ken, CC BY-SA 4.0, via Wikimedia Commons","isAccessibleForFree":true,"license":"https://creativecommons.org/licenses/by-sa/4.0/"}]}</script><link rel="stylesheet" href="assets/modules/guess.css?v=100e101e"><template data-module="guess"><script type="module" src="assets/modules/guess.js?v=100e101e"></script></template><link rel="stylesheet" href="assets/modules/timemap.css?v=100e101e"><template data-module="timemap"><script type="module" src="assets/modules/timemap.js?v=100e101e"></script></template><link rel="stylesheet" href="assets/modules/surprise_trail.css?v=100e101e"><template data-module="surprise_trail"><script type="module" src="assets/modules/surprise_trail.js?v=100e101e"></script></template><link rel="stylesheet" href="assets/modules/listen.css?v=100e101e"><template data-module="listen"><script type="module" src="assets/modules/listen.js?v=100e101e"></script></template><link rel="stylesheet" href="assets/modules/search.css?v=100e101e"><script type="module" src="assets/modules/search.js?v=100e101e"></script><script>if(location.hostname==="city-pixel.github.io"&&location.pathname.indexOf("/ambler/")!==0)location.replace("https://amblerguide.com"+location.pathname.replace("/index.html","/").replace(".html","")+location.search+location.hash)</script>
 <meta name="apple-itunes-app" content="app-id=6838989864">
 <meta name="theme-color" content="#12191d">
-<link rel="stylesheet" href="assets/site.css?v=7b2cd60a">
+<link rel="stylesheet" href="assets/site.css?v=100e101e">
 </head>
 <body class="city">
 <a class="skip" href="#main">Skip to the content</a>
@@ -84,12 +84,11 @@
     var done = true, ids = location.hash.slice(9).split(",");
     if (location.hash.startsWith("#stories=") && ids.length === 6) {
       if (new Set(ids).size === 6) {
-        var selected = ids.map(function (id) { return pool.find(function (e) { return e.id === id; }); });
-        if (selected.every(Boolean)) shown = selected;
+        shown = ids.map(function (id) { return pool.find(function (e) { return e.id === id; }); });
       }
       try { history.replaceState(history.state, "", location.pathname + location.search); } catch (e) {}
     }
-    if (!shown[0]) order.forEach(function (k) { var e = choose(k); if (!e) { done = false; return; } shown[k] = e; });
+    order.forEach(function (k) { if (shown[k]) return; var e = choose(k); if (!e) { done = false; return; } shown[k] = e; });
     if (!done) { show(); return; }
     tiles.forEach(function (t, k) { fill(t, shown[k]); });
     remember();
@@ -180,9 +179,9 @@
 <div><p class="brand"><span class="mark" aria-hidden="true"></span>Ambler</p></div>
 <div><p>Ambler is an audio guide for iPhone: a local friend who knows the city's history, economics, culture, science and geography. Every story's text and pictures on this site are free to read.</p><p>Pictures are credited under each one and on the <a href="credits.html">credits page</a>. Maps: data © OpenStreetMap contributors (ODbL). Not affiliated with the Freedom Trail Foundation or any site described. <a href="about.html">About this site</a> · <a href="app.html">The app</a></p><p>© 2026 Ambler</p></div>
 </div></footer>
-<div class="dock" hidden><button class="play" aria-label="Play">
+<div class="dock" hidden data-play-name="Play" data-pause-name="Pause"><button class="play" aria-label="Play">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5v14l11-7z"/><path class="i-pause" d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/></svg></button>
 <button class="dtxt" aria-label="Return to player"><b></b><small></small></button><button class="back" aria-label="Back 15 seconds">−15</button><span class="dbar"><i></i></span></div>
-<script src="assets/site.js?v=7b2cd60a"></script>
+<script src="assets/site.js?v=100e101e"></script>
 </body>
 </html>

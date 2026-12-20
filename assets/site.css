@@ -287,6 +287,16 @@ figcaption a { color: inherit; }
 .allstops { text-align: center; margin: 22px auto 0; }
 .allstops a { font-weight: 650; text-decoration: none; }
 
+[data-expires][hidden], .tips:has([data-expires]):not(:has(li:not([hidden]), details:not([hidden]))) { display: none; }
+
+/* Keep native playback and the Walks artwork until their controls are ready. */
+.player audio[controls] { width: 100%; }
+.player audio[controls] ~ .controls, .player audio[controls] ~ .play, .player audio[controls] ~ .ltxt,
+.btn[data-play][hidden], .map:not(.map-ready) > .route-static ~ .map-tools,
+.map:not(.map-ready) > .route-static ~ .map-legend, .map:not(.map-ready) + .route-links + .map-hint,
+.map-ready > .route-static, .map-ready + .route-links { display: none; }
+.route-static { width: 100%; height: 100%; object-fit: contain; }
+
 /* map */
 .map { position: relative; background: #efe9de; border-radius: var(--r); overflow: hidden; touch-action: pan-y; user-select: none; }
 .map.tall { aspect-ratio: 1; max-height: calc(100vh - var(--top) - 40px); margin: 0 auto; }

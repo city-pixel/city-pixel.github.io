@@ -13,7 +13,9 @@ export function meters(a, b) {
 }
 
 export function matches(places, kind, wish, origin, order = []) {
-  const found = places.filter(p => (!kind || p.kind === kind) && (!wish || p.wishes.includes(wish)));
+  const today = wish && new Date().toLocaleDateString("sv-SE", {timeZone: "America/New_York"});
+  const found = places.filter(p => (!kind || p.kind === kind) &&
+    (!wish || (p.wishes.includes(wish) && (!p.ends?.[wish] || today < p.ends[wish]))));
   if (!origin && order.length) {
     const rank = new Map(order.map((id, index) => [id, index]));
     found.sort((a, b) => (rank.get(a.id) ?? Infinity) - (rank.get(b.id) ?? Infinity));
@@ -63,7 +65,7 @@ function init(page) {
 
   const places = [...page.querySelectorAll("[data-place]")].map(node => {
     const d = node.dataset;
-    return {node, id:d.place, home:node.parentNode, kind:d.kind, wishes:d.wishes.split(" "), lat:+d.lat, lon:+d.lon};
+    return {node, id:d.place, home:node.parentNode, kind:d.kind, wishes:d.wishes.split(" "), ends:JSON.parse(d.wishEnds || "{}"), lat:+d.lat, lon:+d.lon};
   });
   const areas = find(".pl-areas");
   const results = find(".pl-results");
@@ -105,6 +107,8 @@ function init(page) {
     }
   }
 
+  window.addEventListener("pageshow", () => { if (chosen) update(); });
+  document.addEventListener("visibilitychange", () => { if (chosen && !document.hidden) update(); });
   kind.addEventListener("change", update);
   wishes.forEach(button => button.addEventListener("click", () => {
     chosen = chosen === button ? null : button;
