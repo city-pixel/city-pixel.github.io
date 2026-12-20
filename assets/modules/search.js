@@ -7,12 +7,48 @@ export function tokens(text) {
   return normalize(text).match(/\p{Script=Han}+|(?:(?!\p{Script=Han})[\p{L}\p{N}])+/gu) || [];
 }
 
+// Keep derivations explicit. Cutting arbitrary suffixes like -ist or -ion
+// conflates words which have nothing to do with one another.
+function forms(word) {
+  if (/^abolition(?:ists?|ism)?$/.test(word)) return ["abolition"];
+  if (!/^[a-z]{4,}$/.test(word)) return [];
+  if (/ies$/.test(word)) return [word.slice(0, -3) + "y"];
+  if (/(?:ches|shes|xes|sses|zes)$/.test(word)) return [word.slice(0, -2)];
+  if (/[^sui]s$/.test(word)) return [word.slice(0, -1)];
+  if (/ied$/.test(word)) return [word.slice(0, -3) + "y"];
+  const stem = word.replace(/(?:ed|ing)$/, "");
+  if (stem === word || stem.length < 3) return [];
+  if (/([bdgmnprt])\1$/.test(stem)) return [stem.slice(0, -1)];
+  return [stem, stem + "e"];
+}
+
+const joinName = name => name.replace(/·/g, "");
+
 export function prepare(rows) {
   const today = new Date().toLocaleDateString("sv-SE", {timeZone: "America/New_York"});
-  return rows.map(row => {
+  const vocabulary = new Set();
+  const index = rows.map(row => {
     if (row.expires && today >= row.expires) row = {...row, teaser: ""};
     const meta = [row.tour, row.district, ...(row.places || []), ...(row.people || []), ...(row.years || [])];
-    const fields = [row.title, meta.join(" "), row.teaser, row.body || ""].map(tokens);
+    const aliases = [...(row.aliases || [])];
+    if (row.kind === "person") {
+      aliases.push(...(row.people || []));
+      if (han.test(row.title) && row.teaser && !han.test(row.teaser)) aliases.push(row.teaser);
+      for (const name of [row.title, ...aliases]) if (name.includes("·")) aliases.push(joinName(name));
+    }
+    const fields = [row.title, [...meta, ...aliases].join(" "), row.teaser, row.body || ""].map(tokens);
+    const variants = fields.map(words => {
+      const set = new Set();
+      for (const word of words) {
+        if (han.test(word)) continue;
+        vocabulary.add(word);
+        for (const base of forms(word)) {
+          set.add(base);
+          vocabulary.add(base);
+        }
+      }
+      return set;
+    });
     // Build the title prefilter locally instead of shipping every Han pair twice.
     const pairs = new Set();
     if (!row.body && row.kind === "story") {
@@ -22,19 +58,27 @@ export function prepare(rows) {
         for (let i = 1; i < chars.length; i++) pairs.add(chars[i - 1] + chars[i]);
       }
     }
-    return {row, title: normalize(row.title), fields, pairs};
+    return {row, title: normalize(row.title), aliases: aliases.map(normalize), fields, pairs, variants, vocabulary};
   });
+  return index;
 }
 
-function matches(words, term) {
+function matches(words, term, variants, prefix = true, bases = forms(term)) {
   if (han.test(term)) return words.some(word => word.includes(term));
-  return words.some(word => word.startsWith(term));
+  return words.includes(term) || variants.has(term) ||
+    bases.some(base => words.includes(base) || variants.has(base)) ||
+    (prefix && words.some(word => word.startsWith(term)));
 }
 
 export function rank(index, query) {
   const phrase = normalize(query);
   const terms = [...new Set(tokens(query))];
   if (!terms.length) return [];
+  const searches = terms.map(term => {
+    const bases = forms(term);
+    const prefix = /^\d+$/.test(term) || !bases.length && !index[0]?.vocabulary.has(term);
+    return {term, bases, prefix};
+  });
   const pairs = terms.filter(term => han.test(term)).flatMap(term => {
     const chars = [...term];
     return chars.slice(1).map((c, i) => chars[i] + c);
@@ -43,9 +87,9 @@ export function rank(index, query) {
   for (const doc of index) {
     if (!doc.row.body && doc.row.kind === "story" && pairs.some(pair => !doc.pairs.has(pair))) continue;
     let score = 0;
-    for (const term of terms) {
+    for (const {term, bases, prefix} of searches) {
       // Check the actual run too. Disconnected Chinese pairs don't make a phrase.
-      const field = doc.fields.findIndex(words => matches(words, term));
+      const field = doc.fields.findIndex((words, i) => matches(words, term, doc.variants[i], prefix, bases));
       if (field < 0) {
         score = 0;
         break;
@@ -54,7 +98,7 @@ export function rank(index, query) {
       if (doc.fields[field].includes(term)) score++;
     }
     if (!score) continue;
-    if (doc.title === phrase) score += 20 * terms.length;
+    if (doc.title === phrase || doc.aliases.includes(phrase)) score += 20 * terms.length;
     else if (doc.title.startsWith(phrase)) score += 5 * terms.length;
     hits.push({score, row: doc.row});
   }
@@ -83,6 +127,21 @@ export function groupResults(hits) {
 }
 
 const indexes = new Map();
+
+// Prefer a door whose description overlaps the query, even when the
+// complete query missed. For a typo use shared adjacent letters/characters.
+export function nearestDoors(index, query) {
+  const terms = tokens(query);
+  const pairs = word => [...word].slice(1).map((c, i) => word[i] + c);
+  const grams = new Set(terms.flatMap(pairs));
+  const doors = index.filter(doc => doc.row.kind === "door");
+  const score = doc => doc.fields.flat().reduce((sum, word) =>
+    sum + (terms.includes(word) ? (word === doc.title ? 30 : 10) :
+      pairs(word).filter(g => grams.has(g)).length / word.length), 0);
+  return doors.map(doc => ({row:doc.row, score:score(doc)}))
+    .sort((a,b) => b.score - a.score).slice(0,3).map(hit => hit.row);
+}
+
 function load(src) {
   if (!indexes.has(src)) {
     indexes.set(src, fetch(src, {mode: "same-origin", redirect: "error"})
@@ -111,7 +170,8 @@ export function sentence(text, query) {
   let best = "", score = 0;
   for (const line of text.split(/(?<=[.!?])\s+|(?<=[。！？])|\n+/u)) {
     const words = tokens(line);
-    const count = terms.filter(term => matches(words, term)).length;
+    const variants = new Set(words.flatMap(forms));
+    const count = terms.filter(term => matches(words, term, variants)).length;
     if (count > score) {
       best = line.trim();
       score = count;
@@ -202,7 +262,7 @@ function init(box) {
     const hits = rank(index, field.value);
     const empty = !hits.length && !!field.value.trim();
     const waiting = titlesOnly && empty && auto;
-    const suggestions = empty && !waiting ? index.map(doc => doc.row).filter(row => row.kind === "idea").slice(0, 3) : [];
+    const suggestions = empty && !waiting ? nearestDoors(index, field.value) : [];
     const groups = groupResults(empty ? suggestions : hits);
     results.replaceChildren(...Array.from(groups, ([key, rows]) => showGroup(root, ui, key, rows, field.value, src)));
     if (titlesOnly && field.value.trim()) {
@@ -216,7 +276,7 @@ function init(box) {
       }
     }
     results.scrollTop = 0;
-    browse.hidden = hits.length > 0 || empty;
+    if (browse) browse.hidden = hits.length > 0 || empty;
     status.classList.toggle("amb-search-sr", !!hits.length);
     status.textContent = hits[0]?.title || (waiting ? ui.loading : empty ? ui.empty : "");
   }
@@ -256,7 +316,7 @@ function init(box) {
       results.querySelector("a")?.click();
     } else if (key === "ArrowDown" || key === "ArrowUp") {
       event.preventDefault();
-      const list = browse.hidden ? results : browse;
+      const list = !browse || browse.hidden ? results : browse;
       const items = [field, ...list.querySelectorAll("a, button")];
       const pos = Math.max(0, items.indexOf(target));
       items[(pos + (key === "ArrowUp" ? -1 : 1) + items.length) % items.length].focus();
