@@ -1,0 +1,86 @@
+.lens-reader { overflow-wrap: anywhere; }
+.lens-reader a, .lens-reader summary { color: var(--brick); }
+.lens-reader summary { cursor: pointer; padding-block: calc(2 * var(--space)); }
+.lens-reader .lens-index { list-style: none; margin-block: calc(4 * var(--space)); }
+.lens-entry, .lens-heading, .lens-body {
+  display: grid;
+  align-items: center;
+  gap: clamp(16px, 4vw, 64px);
+}
+.lens-entry {
+  grid-template-columns: 48% 1fr;
+  padding-block: calc(3 * var(--space));
+  text-decoration: none;
+  border-top: 1px solid var(--gold);
+}
+.lens-entry img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+.lens-entry div:only-child { grid-column: 1 / -1; }
+.lens-entry h2 { color: var(--ink); margin: 0; font-size: clamp(27px, 3.6vw, 52px); text-wrap: balance; }
+.lens-entry:hover h2, .lens-entry:focus-visible h2 { text-decoration: underline; }
+.lens-heading { grid-template-columns: 1.2fr 1fr; padding-block: clamp(32px, 5vw, 72px); }
+.lens-heading h1 { font-size: clamp(36px, 4.5vw, 68px); text-wrap: balance; }
+.lens-heading .lede { margin: calc(3 * var(--space)) 0 0; }
+.lens-heading img { width: 100%; height: auto; max-height: 55vh; object-fit: contain; }
+.lens-heading > div:only-child { grid-column: 1 / -1; max-width: 46em; }
+.lens-heading:lang(zh-Hans) h1 { font: 700 clamp(30px, 3.6vw, 54px)/1.25 var(--sans); }
+.lens-reader h2:lang(zh-Hans) { line-height: 1.3; }
+.lens-questions { padding-block: calc(3 * var(--space)); background: var(--paper); }
+.lens-questions ol { padding-left: 1.6em; columns: 2; column-gap: calc(6 * var(--space)); }
+.lens-questions li { break-inside: avoid; }
+.lens-questions li a { display: block; padding-block: var(--space); }
+.lens-reader li::marker { color: var(--harbor); font-weight: 600; }
+.lens-reader .opening-sources, .lens-reader .lens-links, .lens-back { font: 400 .94rem/1.6 var(--sans); }
+.opening-sources .lens-links { display: inline; margin-left: var(--space); }
+.lens-prose { font: 400 clamp(19px, 1.6vw, 23px)/1.55 var(--serif); }
+.lens-prose p { max-width: 34em; }
+.lens-prose article, .lens-prose > .lens-paragraph, .lens-prose > details, .lens-today {
+  margin-top: clamp(40px, 5vw, 72px);
+}
+.lens-prose article { border-top: 1px solid var(--gold); padding-top: calc(4 * var(--space)); }
+.lens-prose h2 { max-width: 24em; margin-bottom: calc(3 * var(--space)); text-wrap: balance; }
+.lens-body { grid-template-columns: 2fr 1fr; align-items: start; }
+.lens-answer { color: var(--harbor); font-weight: 600; }
+.lens-prose details, .lens-body ol { font: 400 1rem/1.55 var(--sans); }
+.lens-body ol { padding-left: 1.6em; margin: 0; }
+.lens-stop { padding-bottom: calc(2 * var(--space)); }
+.lens-stop small { color: var(--harbor); white-space: nowrap; }
+.lens-feature { display: inline-block; vertical-align: top; width: 100%; margin-bottom: var(--space); }
+.lens-feature img { width: 100%; height: auto; max-height: 44vh; object-fit: contain; }
+.lens-feature figcaption { text-align: left; }
+.lens-related { display: flex; flex-wrap: wrap; gap: calc(2 * var(--space)); padding: 0; list-style: none; }
+.lens-back { display: inline-block; padding-block: var(--space); }
+.lens-reader .lens-next { margin-block: calc(6 * var(--space)); }
+/* The three onward links have small credited thumbnails, with the question first. */
+.lens-next nav.pulls { display: block; }
+.lens-next .pull {
+  grid-template-columns: 1fr min(22%, 128px);
+  grid-template-rows: auto auto 1fr;
+  padding: calc(3 * var(--space)) 0;
+  background: var(--paper);
+  border-radius: 0;
+  border-top: 1px solid var(--gold);
+  color: var(--ink);
+}
+.lens-next .pull > :not(figure) { padding: 0 var(--space) 0 0; max-width: 68ch; }
+.lens-next .pull figure { grid-area: 1 / 2 / 4 / 3; }
+.lens-next .pull figcaption { padding: 0; }
+.lens-next .pull figure .cap { display: none; }
+.lens-next .pull strong { color: var(--brick); text-decoration: underline; }
+@media (max-width: 760px) {
+  .lens-heading, .lens-body { grid-template-columns: 1fr; gap: var(--space); }
+  .lens-heading figure { margin-top: var(--space); }
+  .lens-heading img { max-height: 36vh; }
+  .lens-questions ol { columns: 1; }
+  .lens-entry { grid-template-columns: 1fr; }
+  .lens-entry img { aspect-ratio: 16 / 9; }
+  .lens-reader .eyebrow { margin-bottom: var(--space); }
+}
+.lens-reader .page-head a { display: inline-block; margin: .5rem 1.4rem .5rem 0; }
+.lens-original, .lens-photos { border-top: 1px solid var(--gold); scroll-margin-top: 6rem; }
+.lens-original ul { columns: 18rem; }
+.lens-original li { break-inside: avoid; padding: .5rem; }
+.lens-photos figure { max-width: 48rem; margin: 2rem auto; }
+.lens-photos img { display: block; width: 100%; max-height: 70vh; object-fit: contain; }
+.sport-link { scroll-margin-top: 6rem; margin-block: 2rem; }
+.sport-link p { margin-bottom: .5rem; }
+.sport-link p + p { font: 1rem/1.5 var(--sans); }
