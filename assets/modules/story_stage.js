@@ -5,8 +5,8 @@ export function activeSection(rects, height, inset = 0) {
   return next < 0 ? rects.length - 1 : Math.max(0, next - 1);
 }
 
-// The figure on screen is the latest one at or before the moment. Before the first
-// figure the stage stays empty: the page's opening picture sits above the story.
+// The figure on screen is the latest one at or before the moment. -1 means none yet;
+// init() puts a copy of the page's opening picture there, so the stage is never blank.
 export function figureIndex(figures, index) {
   while (index >= 0 && !figures[index]) index--;
   return index;
@@ -27,6 +27,29 @@ export function followDistance(rect, top, bottom, sinceScroll) {
   return rect.top - top - Math.max(0, (bottom - top - rect.height) / 2);
 }
 
+// The opening picture lives in the page's header and scrolls away. Its copy holds the
+// stage until the story's first own picture (Dec 20, 2026: the stage went blank on play).
+export function openingFigure(doc) {
+  const hero = doc.querySelector(".stop-hero img.hero-bg");
+  if (!hero) return null;
+  const figure = doc.createElement("figure");
+  figure.className = "ss-opening";
+  figure.dataset.fit = getComputedStyle(hero).objectFit === "contain" ? "contain" : "cover";
+  const img = hero.cloneNode(false);
+  img.removeAttribute("class");
+  img.removeAttribute("id");
+  img.alt = "";                          // already described in the header
+  figure.append(img);
+  const credit = doc.querySelector(".hero-cr .cr");
+  if (credit) {
+    const caption = doc.createElement("figcaption"), by = credit.cloneNode(true);
+    by.className = "cr credit";
+    caption.append(by);
+    figure.append(caption);
+  }
+  return figure;
+}
+
 const reduce = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)");
 
 function init(article) {
@@ -34,6 +57,8 @@ function init(article) {
   const audio = rail.querySelector("audio");
   const sections = [...article.querySelectorAll(".ss-moments > section[data-moment]")];
   const figures = sections.map(s => s.querySelector(":scope > figure"));
+  const opening = figures[0] ? null : openingFigure(document);
+  if (opening) figures[0] = opening;
   const deck = document.createElement("div");
   deck.className = "ss-deck";
   article.classList.add("ss-ready");
@@ -61,6 +86,7 @@ function init(article) {
       figures.forEach((figure, i) => {
         if (!figure) return;
         figure.inert = false;
+        if (figure === opening) { figure.remove(); return; }  // inline, the header already shows it
         sections[i].prepend(figure);
       });
       deck.remove();

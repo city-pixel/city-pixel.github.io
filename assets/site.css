@@ -1174,3 +1174,19 @@ details.short-answer p { margin: 10px 0 0; }
   .hero.place-hero .hero-shade { display: none; }
   .hero.place-hero .hero-in { padding: 20px 0 12px; }
 }
+
+/* R404: the Surprise me button in the homepage's opening panel; the bar's die shows its words where the width allows */
+.hm-surprise { margin: 18px 0 0; }
+.st-button :is(a.st-fallback, button) { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 999px; background: var(--brick); color: #fff; font: 650 17px/1 var(--sans); text-decoration: none; border: 0; cursor: pointer; }
+.st-button :is(a.st-fallback, button):hover { background: var(--brick-d); }
+.st-button [aria-hidden] { font-size: 26px; line-height: 1; }
+.st-button button[hidden], .st-nav button[hidden] { display: none; }
+.st-word { display: none; font-size: 15px; font-weight: 600; }
+@media (min-width: 1000px) { .top nav .st-nav .st-word { display: inline; margin-left: 2px; } }
+@media (max-width: 640px) { .hm-surprise { margin-top: 12px; } .st-button :is(a.st-fallback, button) { min-height: 44px; padding: 0 18px; } }
+
+/* R404: the six opening cards change softly; a card whose script has not given it a picture yet shows nothing */
+.hm-front .hm-story img:not([src]) { visibility: hidden; }
+.hm-front .hm-story { transition: opacity .6s ease; }
+.hm-front .hm-story.swap { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .hm-front .hm-story { transition: none; } }
