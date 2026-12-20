@@ -203,6 +203,18 @@ function init(el) {
   const {src, root} = el.dataset;
   const trail = el.querySelector('[data-amb="trail"]');
   const fallback = el.querySelector(".st-fallback");
+  // Keep the street lookup within its cold transfer budget. The ordinary
+  // link also works without scripts, on modified clicks or if the pool fails.
+  if (fallback && el.closest?.("body.your-street")) {
+    fallback.addEventListener("click", async event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const pool = await loadPool(src).catch(() => null);
+      const stop = pool && pick(pool.stops, currentVisits());
+      location.assign(stop ? root + stop.url : fallback.href);
+    });
+    return;
+  }
   const buttons = el.querySelectorAll('[data-amb="surprise"], [data-mood]');
   let data;
   for (const button of buttons) {

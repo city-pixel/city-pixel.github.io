@@ -834,7 +834,11 @@ class CityMap {
     this.dock.classList.toggle("cm-pairs", this.s.pairs); this.out.textContent = this.s.pairs ? T.pairs : y; m.textContent = "";
     if (made) { m.append(el("h3", "", `${made[0]}${made[3] ? `, ${made[3]}` : ""}`), el("p", "", made[4])); if (made[5] != null) { const ul = el("ul", "cm-next"); ul.append(this.small(made[5], T.told)); m.append(ul); } this.pads(); return; }
     if (this.s.pairs) { m.append(el("p", "", T.pairq)); this.pads(); return; }
-    if (y >= 1770 && y <= 1800) { m.append(el("p", "", T.shore)); this.pads(); return; }
+    if (y >= 1770 && y <= 1800) {
+      const shore = el("p", "", T.shore);
+      shore.append(" ", link("more-link", T.zh ? "输入地址查一查" : "Look up your street", this.root.dataset.root + "your-street/index.html"));
+      m.append(shore); this.pads(); return;
+    }
     if (y < 1770) m.append(el("p", "", T.gold));
     const ev = this.d.events.map((e) => [Math.abs(e[0] - y), e]).filter((e) => e[0] <= 14).sort((a, b) => a[0] - b[0]).slice(0, 1);
     for (const [, e] of ev) { const b = btn("cm-ev", null, () => this.pickPlace(e[1])); b.append(el("b", "", e[0]), ` ${e[2]}`); m.append(b); }

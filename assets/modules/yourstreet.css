@@ -1,0 +1,67 @@
+.ys { max-width: 1120px; padding-block: clamp(1.5rem,5vw,4rem); overflow-wrap: anywhere; }
+.ys [hidden] { display: none; }
+.ys h1 { color: var(--harbor); }
+.ys-lede { font: 1.5rem/1.4 var(--serif); margin: .45em 0 1em; }
+.ys-line, .ys-choices, .ys-share, .ys-try, .ys-proof, .ys-key {
+  display: flex; flex-wrap: wrap; gap: var(--space) 1rem; align-items: center;
+}
+.ys label { display: block; font-weight: 600; }
+.ys :is(input,button,select) {
+  padding: .6rem .9rem; max-width: 100%; border: 1px solid var(--harbor);
+  color: var(--ink); font: inherit; background: var(--paper); border-radius: 2px;
+}
+.ys button, .ys summary { cursor: pointer; min-height: 44px; }
+.ys button { font-weight: 600; color: var(--harbor); }
+.ys button[type=submit], .ys button:hover { background: var(--harbor); color: var(--paper); }
+.ys button[type=submit]:hover { background: var(--brick); }
+.ys :focus-visible { outline: 3px solid var(--brick); outline-offset: 3px; }
+.ys-line { margin: .3rem 0 .75rem; gap: var(--space); }
+.ys-line input { flex: 1 1 16rem; }
+.ys form p, .ys-try, .ys-share, .ys-confidence, .ys-proof, .ys-sources, .ys figcaption, .ys-key {
+  margin: .25em 0; font: .96rem/1.55 var(--sans);
+}
+.ys-try { gap: .2rem .9rem; }
+.ys-try button { color: var(--brick); border: 0; padding: .3em 0; background: none; text-decoration: underline; text-underline-offset: .22em; }
+.ys-status { font-weight: 600; margin-block: var(--space); }
+.ys-choices { flex-direction: column; align-items: stretch; max-width: 40rem; }
+.ys-choices button { text-align: left; width: 100%; }
+.ys-choices summary { padding-block: .6rem; color: var(--harbor); }
+.ys-choices details button { margin-bottom: var(--space); }
+.ys-result {
+  display: grid; grid-template-columns: 1fr minmax(0, 48%); align-items: start;
+  gap: 1.5rem clamp(1.25rem,4vw,3rem); padding-block: 1.75rem; margin-top: 1.5rem; border-top: 2px solid var(--harbor);
+}
+.ys-kicker { margin-bottom: .75rem; font-weight: 600; color: var(--brick); }
+.ys h2 { font-size: clamp(1.75rem,3.2vw,2.6rem); }
+.ys-answer { font: clamp(1.2rem,1.8vw,1.45rem)/1.5 var(--serif); margin-bottom: .75em; }
+.ys-proof { margin-top: .75rem; }
+.ys svg { width: 100%; display: block; border: 1px solid var(--harbor); }
+.ys-water { fill: var(--harbor); }
+.ys-roads { stroke: var(--ink); stroke-opacity: .22; stroke-width: 1; fill: none; vector-effect: non-scaling-stroke; }
+.ys-compare[aria-pressed=true] { color: var(--paper); background: var(--harbor); }
+.ys .ys-compare { font-size: .95rem; margin-top: .4rem; }
+.ys-old { fill: var(--gold); fill-opacity: .47; stroke: var(--ink); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+.ys-pin { fill: var(--brick); stroke: var(--paper); stroke-width: 2; }
+.ys-pin circle { vector-effect: non-scaling-stroke; }
+.ys-radius { fill-opacity: .12; stroke: var(--brick); }
+.ys-key span::before { display: inline-block; content: ""; background: var(--harbor); margin-right: .4em; height: .85em; width: .85em; }
+.ys-key span:first-child::before { background: var(--gold); outline: 1px solid var(--ink); }
+.ys-near { grid-column: 1 / -1; }
+.ys-near ol { list-style: none; display: grid; grid-template-columns: repeat(3,1fr); padding: 0; gap: 1rem; }
+.ys-near li { border-top: 1px solid var(--patina); padding-top: .5em; }
+.ys-near span { display: block; font-size: .9rem; }
+.ys-share { grid-column: 1 / -1; }
+.ys-share label { display: flex; align-items: center; min-height: 44px; gap: .45rem; font-weight: 400; }
+.ys-share input[type=checkbox] { flex: none; width: 1.25rem; height: 1.25rem; accent-color: var(--harbor); }
+.ys-share small { font-size: .94rem; }
+.ys-share input[readonly] { width: 100%; }
+.ys-sources summary { color: var(--harbor); font-weight: bold; }
+@media (max-width: 46rem) {
+  .ys-result, .ys-near ol { grid-template-columns: minmax(0,1fr); }
+  .ys-line input { flex-basis: 100%; }
+  .ys-line button { flex: 1 1 auto; }
+  .ys-try { line-height: 1.25; }
+  .ys-try button { text-align: left; }
+  .ys-result { margin-top: .75rem; padding-top: 1.25rem; gap: 1rem; }
+}
+[data-amb="yourstreet"] .ys-kicker { scroll-margin-top: calc(var(--top) + 16px); }

@@ -1163,6 +1163,7 @@
 - [Ways to walk The North End: Every Newcomer's First Boston · Ambler](https://amblerguide.com/tours/boston-north-end/ways) (en) — Puritans, Irish, Jews, Italians: read every wave in a few dozen blocks, and taste what's left
 - [Ways to walk Harvard Square · Ambler](https://amblerguide.com/tours/cambridge-harvard-deep/ways) (en) — Harvard's famous legends, checked on the spot, from the Square to the river. An independent walk, not affiliated with or endorsed by Harvard University.
 - [Boston walks and a plan for your visit · Ambler](https://amblerguide.com/walks/) (en) — Pick a walk or plan a short trip by time, weather and company.
+- [Your street · Ambler](https://amblerguide.com/your-street/) (en) — Look up a Boston or Cambridge street and see where it lies against the old shoreline.
 - [关于本站 · Ambler](https://amblerguide.com/zh/about) (zh-Hans) — Ambler 网站：谁在写，怎么核对，与任何景点无隶属关系。
 - [Ambler 应用 · Ambler](https://amblerguide.com/zh/app) (zh-Hans) — Ambler 应用：现场的双人语音导览、离线、中文语音。
 - [先了解波士顿 · Ambler](https://amblerguide.com/zh/boston) (zh-Hans) — 朗费罗的诗说，保罗·里维尔凌晨两点赶到康科德的桥头。可那个时候，他已经被英军抓了。
@@ -1228,3 +1229,4 @@
 - [北区：每个新来者落脚波士顿的第一站的几种走法 · Ambler](https://amblerguide.com/zh/tours/boston-north-end/ways) (zh-Hans) — 清教徒、爱尔兰人、犹太人、意大利人：在几十个街区里读懂每一波移民，再尝尝他们留下的味道
 - [哈佛广场的几种走法 · Ambler](https://amblerguide.com/zh/tours/cambridge-harvard-deep/ways) (zh-Hans) — 哈佛那些有名的传说，我们当场核一核，从广场一直走到河边。独立导览，与哈佛大学没有隶属关系，也未经其认可。
 - [波士顿散步路线与行程安排 · Ambler](https://amblerguide.com/zh/walks/) (zh-Hans) — 挑一条路线，按天气、时间和同行的人安排一趟散步。
+- [你脚下的街道 · Ambler](https://amblerguide.com/zh/your-street/) (zh-Hans) — 查查波士顿或剑桥的一条街，看看它和老岸线的位置。
