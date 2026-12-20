@@ -1416,6 +1416,7 @@
 - [First Church in Boston · The rose window left an empty arch. · The Same Spot · Ambler](https://amblerguide.com/same-spot/p5785) (en) — The rose window left an empty arch.
 - [The Ames-Webster house · The house grew down the block. · The Same Spot · Ambler](https://amblerguide.com/same-spot/p5787) (en) — The house grew down the block.
 - [The Molasses Flood Site · Ambulances then. Bocce across the street now. · The Same Spot · Ambler](https://amblerguide.com/same-spot/p6549) (en) — Ambulances then. Bocce across the street now.
+- [Saved · Ambler](https://amblerguide.com/saved) (en) — Save places in this browser to plan a day in Boston.
 - [The backboard behind the bulls · Ambler](https://amblerguide.com/sport/sport-arena) (en) — The arena came down in early 2026. Northeastern University is putting up a new one here, due in 2028.
 - [Did the Celtics trade an ice show for Bill Russell? · Ambler](https://amblerguide.com/sport/sport-auerbach) (en) — There is room on the bench next to him, and a plaque for another Celtic, Larry Bird, close by.
 - [Who made the save with nobody in goal? · Ambler](https://amblerguide.com/sport/sport-beanpot) (en) — The arena is above North Station. The Boston Fleet plays most home games at Agganis Arena, on Commonwealth Avenue.
@@ -1596,6 +1597,7 @@
 - [波士顿第一教堂 · 玫瑰窗没了，只剩一道空拱。 · 同一地点，今昔之间 · Ambler](https://amblerguide.com/zh/same-spot/p5785) (zh-Hans) — 玫瑰窗没了，只剩一道空拱。
 - [埃姆斯-韦伯斯特宅 · 这栋宅子沿着街面扩建了一大截。 · 同一地点，今昔之间 · Ambler](https://amblerguide.com/zh/same-spot/p5787) (zh-Hans) — 这栋宅子沿着街面扩建了一大截。
 - [糖蜜大洪水旧址 · 当年救护车停在街边，如今街对面有人打地掷球。 · 同一地点，今昔之间 · Ambler](https://amblerguide.com/zh/same-spot/p6549) (zh-Hans) — 当年救护车停在街边，如今街对面有人打地掷球。
+- [收藏 · Ambler](https://amblerguide.com/zh/saved) (zh-Hans) — 收藏想去的地方，在这个浏览器里安排一天的行程。
 - [篮板在公牛后面 · Ambler](https://amblerguide.com/zh/sport/sport-arena) (zh-Hans) — 老馆 2026 年初拆掉了。东北大学正在原地盖新馆，预计 2028 年启用。
 - [拿一场冰上表演换来比尔·拉塞尔？ · Ambler](https://amblerguide.com/zh/sport/sport-auerbach) (zh-Hans) — 长椅上可以坐。旁边还有一块牌子，是给另一位凯尔特人名将拉里·伯德的。
 - [球门空着，谁来守？ · Ambler](https://amblerguide.com/zh/sport/sport-beanpot) (zh-Hans) — 球馆在北站楼上。波士顿舰队队的主场多数在联邦大道的阿加尼斯体育馆（Agganis Arena）。

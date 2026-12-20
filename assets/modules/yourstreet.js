@@ -76,13 +76,28 @@ function imperial(metres) {
 }
 
 export function parse(text) {
-  let s = text.normalize("NFKC").trim().toLowerCase().replace(/\./g,"")
+  let s = text.replace(/½/g," 1/2").normalize("NFKC").trim().toLowerCase().replace(/\./g,"")
+    .replace(/#/g," #")
     .replace(/\s+/g," ").replace(/[\s,]+(?:usa|united states(?: of america)?)$/, "")
-    .replace(/^(?:apt|unit|flat|suite|ste|apartment|#)\s*#?[\da-z-]+[, ]+/, "");
+    .trimStart();
+  // A unit can follow either the street or the complete postal address.
+  const unit = /(?:(?:apt|unit|flat|suite|ste|apartment|room|rm)\s*#?|#)\s*(?:(?:[a-z]-?)?\d+[\da-z-]*|[a-z])/;
+  const floor = /(?:fl(?:oor)?\s*#?\s*\d{1,3}|\d{1,3}(?:st|nd|rd|th)?\s*fl(?:oor)?)/;
+  const part = "(?:" + unit.source + "|" + floor.source + ")";
+  const suffix = new RegExp("[ ,]+" + part + "$");
+  s = s.replace(new RegExp("^" + part + "[ ,]+"), "");
+  function stripUnits(value) {
+    return value.replace(/(?<=号)(?:[\s,]*[a-z]?[\d一二三四五六七八九十百零〇]+[a-z]?\s*(?:单元|室|楼|层))+$/u,"")
+      .replace(suffix,"").replace(suffix,"");
+  }
+  const numberedName = /\b(?:public alley|pier) \d+$/;
+  s = stripUnits(s);
+  if (/^\d/.test(s) && !numberedName.test(s)) s = s.replace(/[\s,]+\d{1,4}[a-z]?$/, "");
   const zip = s.match(/\b(\d{5})(?:-\d{4})?$/)?.[1];
   if (zip && !/^02(?:1(?:0[89]|1\d|2\d|3[01245689]|4[012]|63|99)|2(?:01|03|10|15))$/.test(zip)) return null;
   s = s.replace(/\b\d{5}(?:-\d{4})?$/, "").replace(/[\s,]+(?:ma|massachusetts)?\s*$/, "").trim();
-  const city = s.match(/[\s,]+((?:east |south |west )?boston|cambridge|allston|brighton|charlestown|dorchester|fenway|hyde park|jamaica plain|mattapan|roslindale|roxbury|波士顿|剑桥)$/);
+  const city = s.match(/[\s,]*(波士顿|剑桥)市?$/u) ||
+    s.match(/[\s,]+((?:east |south |west )?boston|cambridge|allston|brighton|charlestown|dorchester|fenway|hyde park|jamaica plain|mattapan|roslindale|roxbury)$/);
   if (city) s = s.slice(0, city.index);
   // Keep 剑桥街 (Cambridge Street) intact, including in 波士顿剑桥街.
   const prefix = s.match(/^(波士顿|剑桥)(?:市)?(?!街)[\s,]*/u) ||
@@ -93,18 +108,25 @@ export function parse(text) {
   if (prefix && city && cityCode(prefix) !== cityCode(city)) return null;
   const town = city || prefix ? cityCode(city || prefix) : postal;
   if (postal !== null && town !== postal) return null;
-  if (prefix || /\p{Script=Han}/u.test(s)) {
-    const last = s.match(/^([^\d]+?)\s*,?\s*(\d+[a-z]?(?:\s*-\s*\d+)?)\s*号?$/u);
+  s = stripUnits(s).trim();
+  // The parcel index has whole numbers. Keep halves distinct so a nearby
+  // whole number is only offered as an alternative.
+  const half = s.match(/^(\d+)\s+1[\/⁄]2\s+/);
+  if (half) s = half[1] + " " + s.slice(half[0].length);
+  // A bare trailing number is a unit only after a house number.
+  if (/^\d/.test(s)) {
+    if (!numberedName.test(s)) s = s.replace(/[\s,]+\d+[a-z]?$/, "");
+  } else if (!numberedName.test(s)) {
+    const last = s.match(/^([^,]+?)(?:[\s,]+|(?<=\p{Script=Han}))(\d+[a-z]?(?:\s*-\s*\d+)?)\s*号?(?:[\s,]+\d+[a-z]?)?$/u);
     if (last) s = last[2]+" "+last[1].trim();
-    s = s.replace(/^(\d+[a-z]?(?:\s*-\s*\d+)?)\s*(?:号\s*|(?=\p{Script=Han}))/u,"$1 ");
   }
-  s = s.replace(/[\s,]+(?:(?:apt|unit|flat|suite|ste|apartment)\b\s*#?|#)\s*[\da-z-]+$/, "")
-    .replace(/\s+\d+[a-z]?$/, "").trim();
+  s = s.replace(/^(\d+[a-z]?(?:\s*-\s*\d+)?)\s*(?:号\s*|(?=\p{Script=Han}))/u,"$1 ");
   if (s.includes(",")) return null;
   const match = s.match(/^(?:(\d+[a-z]?(?:\s*-\s*\d+)?)\s+)?(.+)$/);
   if (!match) return null;
   const key = /[^\x00-\x7F]/.test(match[2]) ? chineseStreets[match[2]] : streetKey(match[2]);
-  return key ? {num:(match[1] || "").replace(/\s/g, "").replace(/^0+(?=\d)/,""), key, town} : null;
+  const num = (match[1] || "").replace(/\s/g, "").replace(/^0+(?=\d)/,"");
+  return key ? {num:num + (half ? " 1/2" : ""), key, town} : null;
 }
 
 // Offer corrections, never run a different street without a tap.
@@ -121,7 +143,9 @@ function edits(a,b) {
 
 export function suggestions(key, directory) {
   const hits = [];
+  const numbers = String(key.match(/\d+/g));
   for (const k of directory.keys()) {
+    if (String(k.match(/\d+/g)) !== numbers) continue;
     const candidate = key.includes(" ") ? k : k.replace(/ (st|ave|rd)$/, "");
     if (candidate === key) hits.push([0,k]);
     else if (key.length >= 4 && Math.abs(candidate.length-key.length) <= 2) {

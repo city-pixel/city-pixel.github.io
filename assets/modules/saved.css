@@ -1,0 +1,112 @@
+.save-place, .saved-day header, .sv-tools, .sv-actions, .sv-edit, .sv-leg {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 0 16px;
+}
+.save-place { padding-block: 16px; }
+.saved-day.wrap { padding-block: clamp(18px, 4vw, 52px); overflow-wrap: anywhere; }
+.saved-day [hidden], .save-place [hidden] { display: none !important; }
+.saved-day header, .sv-tools, .sv-leg { justify-content: space-between; }
+.saved-day header { margin-bottom: 16px; }
+.saved-day :is(button, a, input, summary), .save-place :is(button, a), .sv-grip {
+  display: inline-flex; align-items: center; min-height: 44px; min-width: 44px;
+}
+.saved-day button, .save-place button {
+  border: none; background: transparent; color: var(--harbor); cursor: pointer;
+  padding: 0; font: 600 .94rem/1.35 var(--sans); justify-content: center;
+}
+.saved-day .sv-sort, .save-place button {
+  color: var(--paper); background: var(--harbor); padding: 10px 18px; font-size: 1rem; border-radius: 24px;
+}
+.saved-day button:disabled { opacity: .55; cursor: default; }
+.saved-day button:enabled:hover, .saved-day a:hover, .sv-hours summary:hover { text-decoration: underline; }
+.saved-day :focus-visible, .save-place :focus-visible { outline: 3px solid var(--brick); outline-offset: 2px; }
+.sv-status, .sv-total { color: var(--harbor); }
+.sv-warning, .sv-closed, .saved-day .sv-edit button:last-child { color: var(--brick); }
+.sv-warning:empty { margin: 0; }
+.sv-notice:has(.sv-undo:not([hidden])) {
+  position: fixed; bottom: max(20px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+  width: max-content; max-width: 92%; background: var(--ink); padding: 4px 18px; border-radius: 12px; z-index: 31;
+}
+.sv-notice:has(.sv-undo:not([hidden])) :is(span,button) { color: var(--paper); }
+.sv-notice button, .sv-missing button { text-decoration: underline; margin-left: 12px; }
+.sv-starts, .sv-grid { display: grid; gap: 16px; margin-top: 16px; }
+.sv-starts article { position: relative; }
+.saved-day .sv-start { display: grid; gap: 10px; color: var(--ink); font: bold 1.4rem/1.2 var(--serif); text-decoration: none; }
+.sv-start img { width: 100%; aspect-ratio: 16/9; object-fit: cover; object-position: 50% 38%; border-radius: 10px; }
+.sv-start span::after { content: "  →"; color: var(--brick); }
+.sv-starts .cr { position: absolute; right: 0; top: 0; justify-content: center; color: var(--paper); background: var(--ink); border-radius: 0 10px 0 10px; }
+.sv-share input { padding: 8px; width: 100%; font: inherit; }
+.sv-total { display: block; margin-bottom: 10px; line-height: 1.35; }
+.sv-map { position: relative; overflow: hidden; height: clamp(152px, 25vh, 320px); border-radius: 12px; }
+.sv-map canvas { position: absolute; inset: 0; transform-origin: top left; }
+.sv-credit { font-size: .8rem; color: var(--harbor); }
+.sv-actions button { text-decoration: underline; text-underline-offset: 3px; }
+.sv-tools { gap: 8px 14px; }
+.sv-tools label { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: .9rem; }
+.sv-tools input { font: inherit; background: transparent; color: var(--harbor); width: 9.5em; border: none; border-bottom: 1px solid; }
+.sv-tools time { display: none; }
+.sv-help, .sv-hours, .sv-leg { font: .92rem/1.4 var(--sans); color: var(--harbor); }
+.sv-help { margin: 12px 0 18px; }
+.saved-day ol { list-style: none; padding: 0; margin: 0; }
+.saved-day li { position: relative; border-top: 1px solid color-mix(in srgb, var(--harbor) 22%, var(--paper)); padding-block: 12px; }
+.sv-head { display: grid; grid-template-columns: 44px clamp(60px, 8vw, 88px) 1fr 44px; align-items: center; gap: 12px; background: var(--paper); touch-action: pan-y pinch-zoom; }
+.sv-head > div > a { font: bold 1.32rem/1.15 var(--serif); text-decoration: none; color: var(--ink); }
+.sv-photo { position: relative; }
+.sv-photo img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; }
+.sv-photo::after { content: "ⓘ"; position: absolute; right: 0; bottom: 0; background: var(--ink); color: var(--paper); border-radius: 6px; font: 14px/1.4 var(--sans); padding-inline: 3px; }
+.sv-grip {
+  justify-content: center; color: var(--paper);
+  background: radial-gradient(circle, var(--brick) 50%, transparent 52%);
+  touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  font-weight: 700; position: relative; z-index: 1;
+}
+.sv-grip:active { cursor: grabbing; }
+.sv-before { box-shadow: 0 -4px var(--brick); }
+.sv-after { box-shadow: 0 4px var(--brick); }
+.sv-swiping::before { position: absolute; right: 0; content: attr(data-remove); background: var(--brick); color: var(--paper); padding: 16px 10px; }
+.sv-edit { justify-content: flex-end; }
+.sv-hours { display: block; }
+.sv-head:has(details[open]) { align-items: start; }
+.sv-head:has(details[open]) .sv-photo { margin-top: 4px; }
+.sv-hours summary { cursor: pointer; list-style: none; }
+.sv-hours summary::after { content: "⌄"; margin-left: 5px; }
+.sv-hours[open] summary::after { transform: rotate(180deg); }
+.sv-hours summary::-webkit-details-marker { display: none; }
+.sv-hours p { margin: 0; }
+.sv-leg { gap: 0 8px; padding-left: 56px; font-size: .86rem; margin-top: 6px; }
+@media screen and (max-width: 540px) {
+  .sv-head { gap: 6px; grid-template-columns: 44px 54px 1fr 44px; margin-inline: -8px; }
+  .sv-head > div > a { font-size: 1.12rem; }
+  .sv-leg { padding-left: 0; }
+  .sv-tools { justify-content: center; }
+  .sv-grid aside { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; }
+  .sv-total, .sv-map, .sv-share { flex-basis: 100%; }
+  .sv-actions { gap: 0 12px; }
+  .sv-credit { font-size: .75rem; }
+}
+@media screen and (min-width: 750px) {
+  .sv-starts { grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 32px; }
+  .sv-start img { aspect-ratio: 5/4; }
+  .saved-day .sv-start { font-size: clamp(1.1rem, 2.1vw, 1.45rem); }
+  .sv-grid { grid-template-columns: 2fr 3fr; gap: 5%; }
+  .sv-grid aside { position: sticky; top: calc(var(--top) + 16px); align-self: start; }
+  .sv-map { height: clamp(230px, 44vh, 490px); }
+}
+@media print {
+  body.saved > :not(main), .saved main > :not(.saved-day), .save-place, .saved-link,
+  .saved-day :is(header a, button, .sv-tools label, .sv-actions, .sv-edit, .sv-notice, .sv-warning, .sv-share,
+    .sv-help, .sv-missing, .sv-leg a, .sv-photo, .sv-hours p) { display: none !important; }
+  .saved-day.wrap, .saved-day header { margin: 0; padding: 0; }
+  .saved-day h1 { font-size: 22pt; }
+  .sv-tools time { display: block; }
+  .saved-day .sv-grid { display: block; margin-top: 8pt; }
+  .sv-grid aside { break-inside: avoid; padding-bottom: 6pt; }
+  .sv-map { width: 100%; height: 50mm; }
+  .sv-map canvas { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .saved-day :is(a,summary,.sv-grip) { color: var(--ink); text-decoration: none; background: none; min-height: 0; min-width: 0; }
+  .saved-day li { break-inside: avoid; padding: 6pt 0; }
+  .sv-head { grid-template-columns: 20pt 1fr; }
+  .sv-head > div > a, .sv-grip { font: bold 13pt/1.2 var(--serif); }
+  .sv-hours summary::after { content: none; }
+  .sv-total, .sv-hours, .sv-credit, .sv-leg { font: 10pt/1.3 var(--sans); }
+  .sv-leg { margin-top: 3pt; padding: 0 0 0 29pt; }
+}

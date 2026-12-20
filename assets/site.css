@@ -22,6 +22,8 @@ h2 { font-size: clamp(30px, 3.6vw, 48px); margin-bottom: .35em; }
 h3 { font-size: 22px; line-height: 1.2; }
 p { margin: 0 0 1em; }
 .wrap { max-width: 1240px; margin: 0 auto; padding-left: var(--gut); padding-right: var(--gut); }
+.saved-link { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; font-weight: 650; }
+.pl .saved-link { color: var(--brick); text-decoration: underline; }
 .band { padding: clamp(48px, 7vw, 110px) 0; }
 .kicker, .eyebrow { font-size: 15px; color: var(--ink2); margin: 0 0 14px; font-weight: 500; }
 .eyebrow { color: var(--brick); font-weight: 650; }
@@ -686,19 +688,28 @@ nav.pulls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap
 
 /* R317 round 2: phone header on two rows (the links scroll on the second), desktop story rhythm */
 .top nav .nl { display: contents; }
+.top nav .saved-mark:not([hidden]) {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 3px; min-width: 44px; min-height: 44px; font-variant-numeric: tabular-nums;
+}
+@media print { .top .saved-mark { display: none !important; } }
 @media (max-width: 640px) {
   /* R404: two rows, every target at least 44 px: the name with surprise and search, then the doors */
   .top-in { min-height: 0; flex-wrap: wrap; row-gap: 0; column-gap: 0; padding-top: 2px; padding-bottom: 2px; }
   .top .brand { order: 1; flex: 1 1 auto; min-height: 48px; }
   .top nav { display: contents; }
   .top nav .st-nav { order: 2; }
-  .top nav [data-amb="search"] { order: 3; }
-  .top nav .nl { order: 4; flex: 0 0 100%; display: flex; flex-wrap: nowrap; align-items: center; gap: 0; margin: 0 -8px; }
-  .top nav .nl a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; white-space: nowrap; }
-  .top nav .nl a.lang { border: 0; position: relative; padding: 0 14px; margin-left: 2px; }
+  .top nav .saved-mark, .top nav [data-amb="search"] { order: 3; }
+  .top nav .nl { order: 4; flex: 0 0 100%; display: flex; flex-wrap: nowrap; align-items: center; gap: 0; justify-content: space-between; }
+  .top nav .nl a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 4px; white-space: nowrap; }
+  .top nav .nl a.lang { border: 0; position: relative; padding: 0 6px; margin-left: 2px; }
   .top nav .nl a.lang::before { content: ""; position: absolute; inset: 7px 2px; border: 1px solid currentColor; border-radius: 99px; }
   .top nav [data-amb="search"] summary { width: 44px; height: 44px; }
   .top nav .st-nav button { min-width: 44px; min-height: 44px; }
+}
+@media (max-width: 359px) {
+  .top-in, .mappage.cm-active .top-in { padding-inline: 10px; }
+  .top nav .nl a, .mappage.cm-active .top nav .nl a { padding-inline: 2px; font-size: 13px; }
 }
 .top nav a.lang { white-space: nowrap; }
 @media (min-width: 900px) { .ss-ready .ss-moments section { min-height: 0 !important; padding-block: 36px !important; } }

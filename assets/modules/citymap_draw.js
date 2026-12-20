@@ -47,7 +47,8 @@ function segments(tile) {
 }
 
 export class Drawing {
-  constructor(box, { data, limits = LIMITS, onmove = () => {}, onstill = () => {}, ontap = () => {}, labels = [], waters = [] }) {
+  constructor(box, { data, limits = LIMITS, onmove = () => {}, onstill = () => {}, ontap = () => {}, labels = [], waters = [], interactive = true, streetNames = true }) {
+    this.streetNames = streetNames;
     Object.assign(this, { box, data, limits, onmove, onstill, ontap, labels, waters });
     this.canvas = document.createElement("canvas");
     this.canvas.setAttribute("aria-hidden", "true");
@@ -62,7 +63,7 @@ export class Drawing {
     this.still = matchMedia("(prefers-reduced-motion: reduce)");
     new ResizeObserver(() => this.resize()).observe(box);
     this.resize();
-    this.gestures();
+    if (interactive) this.gestures();
   }
   setBase(b) {
     this.base = { u: b.u, cell: b.cell, have: new Set(b.t), water: area(b.w, b.u), park: area(b.p, b.u), roads: b.r.map((r) => roads(r, b.u, 0)), st: b.s, e: b.e };
@@ -334,7 +335,7 @@ export class Drawing {
       }
       for (const f of this.under) { metres(); f(ctx, this, px); }
       ctx.setTransform(d, 0, 0, d, 0, 0);
-      if (near.length && cam.k > .3) this.names(ctx, near);
+      if (this.streetNames && near.length && cam.k > .3) this.names(ctx, near);
       this.words(ctx);
       for (const f of this.over) { metres(); f(ctx, this, px); ctx.setTransform(d, 0, 0, d, 0, 0); }
     }
