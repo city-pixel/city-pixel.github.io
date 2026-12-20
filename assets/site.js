@@ -19,14 +19,14 @@
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // Visiting dates are Boston calendar days, including on a restored tab.
-  var dated = document.querySelectorAll("[data-expires]");
+  var dated = document.querySelectorAll("[data-expires], [data-after]");
   if (dated.length) {
     function expireVisits() {
       var today;
       try { today = new Date().toLocaleDateString("sv-SE", { timeZone: "America/New_York" }); }
       catch (e) { return; } // Keep the visible check dates if the clock is unavailable.
       if (!/^\d{4}-\d{2}-\d{2}$/.test(today)) return;
-      dated.forEach(function (node) { node.hidden = today >= node.dataset.expires; });
+      dated.forEach(function (node) { node.hidden = node.dataset.after ? today < node.dataset.after : today >= node.dataset.expires; });
     }
     expireVisits();
     window.addEventListener("pageshow", expireVisits);

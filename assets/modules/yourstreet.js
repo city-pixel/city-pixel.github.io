@@ -7,6 +7,58 @@ const aliases = {
   terrace:"ter", place:"pl", court:"ct", square:"sq", lane:"ln", highway:"hwy",
   circle:"cir", north:"n", south:"s", east:"e", west:"w", av:"ave", mt:"mount"
 };
+// Chinese names paired with English signs in the guides, walks and Your street.
+// Keys on the right are exact entries in the local street directory.
+const chineseStreets = {
+  橡子街:"acorn st", 阿加西路:"agassiz rd", 阿灵顿街:"arlington st",
+  阿什街:"ash st", 大西洋大道:"atlantic ave", 鲍德温巷:"baldwin pl",
+  炮台街:"battery st", 比奇街:"beach st", 比肯街:"beacon st",
+  贝德福德街:"bedford st", 伯克莱街:"berkeley st", 布莱克斯通街:"blackstone st",
+  弓街:"bow st", 鲍登街:"bowdoin st", 博伊尔斯顿街:"boylston st",
+  布拉特尔广场:"brattle sq", 布拉特尔街:"brattle st", 百老汇街:"broadway",
+  布鲁克莱恩大道:"brookline ave", 剑桥街:"cambridge st", 科兹威街:"causeway st",
+  森特街:"centre st", 查尔斯街:"charles st", 查特街:"charter st",
+  切尔西街:"chelsea st", 栗树街:"chestnut st", 教堂街:"church st",
+  市政厅大道:"city hall ave", 克拉伦登街:"clarendon st", 克拉克街:"clark st",
+  哥伦比亚路:"columbia rd", 商业街:"commercial st", 联邦大道:"commonwealth ave",
+  国会街:"congress st", 法院街:"court st", 十字街:"cross st",
+  达特茅斯街:"dartmouth st", 戴街:"day st", 邓斯特街:"dunster st",
+  东百老汇街:"e broadway", 榆树山大道:"elm hill ave", 埃文斯路:"evans way",
+  埃弗里特街:"everett st", 埃克塞特街:"exeter st", 费尔菲尔德街:"fairfield st",
+  法尔茅斯街:"falmouth st", 福赛斯街:"forsyth st", 福斯特街:"foster st",
+  水果街:"fruit st", 盖恩斯伯勒街:"gainsborough st", 花园庭街:"garden ct st",
+  花园街:"garden st", 格洛斯特街:"gloucester st", 格林街:"green st",
+  盖斯特街:"guest st", 汉考克街:"hancock st", 汉诺威街:"hanover st",
+  哈里斯街:"harris st", 阿加尼斯路:"harry agganis way", 哈佛广场:"harvard sq",
+  哈佛街:"harvard st", 霍索恩街:"hawthorn st", 赫里福德街:"hereford st",
+  希利亚德街:"hilliard st", 霍利奥克街:"holyoke st", 哈德逊街:"hudson st",
+  赫尔街:"hull st", 洪堡大道:"humboldt ave", 亨廷顿大道:"huntington ave",
+  伊普斯威奇街:"ipswich st", 欧文街:"irving st", 泽西街:"jersey st",
+  耶路撒冷巷:"jerusalem pl", 吉米基金路:"jimmy fund way", 菲茨杰拉德地面道路:"john f fitzgerald surface rd",
+  肯尼迪街:"john f kennedy st", 乔伊街:"joy st", 柯克兰街:"kirkland st",
+  兰斯当街:"lansdowne st", 莱姆街:"lime st", 路易斯堡广场:"louisburg sq",
+  主街:"main st", 马尔伯勒街:"marlborough st", 马歇尔街:"marshall st",
+  梅森街:"mason st", 马萨诸塞大道:"massachusetts ave", 纪念大道:"memorial dr",
+  磨坊街:"mill st", 纪念碑广场:"monument sq", 莫顿街:"morton st",
+  奥本山街:"mount auburn st", 弗农山街:"mount vernon st", 博物馆路:"museum rd",
+  北贝内特街:"n bennet st", 北格罗夫街:"n grove st", 北哈佛街:"n harvard st",
+  北市场街:"n market st", 北广场:"n sq", 纽伯里街:"newbury st",
+  北街:"north st", 牛津街:"oxford st", 宫殿路:"palace rd",
+  帕尔默街:"palmer st", 帕克大道:"park dr", 公园街:"park st",
+  帕门特街:"parmenter st", 菲利普斯街:"phillips st", 皮德蒙特街:"piedmont st",
+  平克尼街:"pinckney st", 普林斯街:"prince st", 昆斯伯里街:"queensberry st",
+  昆西街:"quincy st", 里维尔街:"revere st", 里士满街:"richmond st",
+  河街:"river st", 南市场街:"s market st", 圣博托尔夫街:"saint botolph st",
+  圣詹姆斯大道:"saint james ave", 塞勒姆街:"salem st", 学校街:"school st",
+  西弗街:"seaver st", 南街:"south st", 州街:"state st",
+  斯托罗路:"storrow dr", 斯图尔特街:"stuart st", 萨默街:"summer st",
+  撒切尔街:"thacher st", 特雷蒙特街:"tremont st", 联合街:"union st",
+  范内斯街:"van ness st", 西雪松街:"w cedar st", 沃克希尔街:"walk hill st",
+  胡桃街:"walnut st", 华盛顿街:"washington st", 西大道:"western ave",
+  柳树街:"willow st", 温特街:"winter st", 麻省大道:"massachusetts ave",
+  布鲁克莱恩街:"brookline st", 普莱森特街:"pleasant st",
+};
+
 function streetKey(s) {
   const words = s.normalize("NFKD").replace(/['’]/g,"").match(/[a-z0-9]+/g) || [];
   if (words.length === 2 && ["st","street"].includes(words[1])) return words[0] + " st";
@@ -15,6 +67,12 @@ function streetKey(s) {
     .replace(/^mass ave$/, "massachusetts ave").replace(/^st /, "saint ")
     .replace(/^comm ave$/, "commonwealth ave").replace(/^dot ave$/, "dorchester ave")
     .replace(/^saint botolph$/, "saint botolph st");
+}
+
+function imperial(metres) {
+  if (metres < 400) return Math.round(metres/3.048)*10+" feet";
+  const miles = Math.round(metres/160.9344)/10;
+  return miles+(miles===1 ? " mile" : " miles");
 }
 
 export function parse(text) {
@@ -26,15 +84,26 @@ export function parse(text) {
   s = s.replace(/\b\d{5}(?:-\d{4})?$/, "").replace(/[\s,]+(?:ma|massachusetts)?\s*$/, "").trim();
   const city = s.match(/[\s,]+((?:east |south |west )?boston|cambridge|allston|brighton|charlestown|dorchester|fenway|hyde park|jamaica plain|mattapan|roslindale|roxbury|波士顿|剑桥)$/);
   if (city) s = s.slice(0, city.index);
+  // Keep 剑桥街 (Cambridge Street) intact, including in 波士顿剑桥街.
+  const prefix = s.match(/^(波士顿|剑桥)(?:市)?(?!街)[\s,]*/u) ||
+    s.match(/^(boston|cambridge)[\s,]+(?!(?:st|street)\b)(?=.*\p{Script=Han})/u);
+  if (prefix) s = s.slice(prefix[0].length);
   const postal = zip ? Number(/^021(?:3[89]|4[012])$/.test(zip)) : null;
-  const town = city ? Number(["cambridge","剑桥"].includes(city[1])) : postal;
+  const cityCode = match => Number(["cambridge","剑桥"].includes(match[1]));
+  if (prefix && city && cityCode(prefix) !== cityCode(city)) return null;
+  const town = city || prefix ? cityCode(city || prefix) : postal;
   if (postal !== null && town !== postal) return null;
+  if (prefix || /\p{Script=Han}/u.test(s)) {
+    const last = s.match(/^([^\d]+?)\s*,?\s*(\d+[a-z]?(?:\s*-\s*\d+)?)\s*号?$/u);
+    if (last) s = last[2]+" "+last[1].trim();
+    s = s.replace(/^(\d+[a-z]?(?:\s*-\s*\d+)?)\s*(?:号\s*|(?=\p{Script=Han}))/u,"$1 ");
+  }
   s = s.replace(/[\s,]+(?:(?:apt|unit|flat|suite|ste|apartment)\b\s*#?|#)\s*[\da-z-]+$/, "")
     .replace(/\s+\d+[a-z]?$/, "").trim();
-  if (s.includes(",") || /[^\x00-\x7F]/.test(s)) return null;
+  if (s.includes(",")) return null;
   const match = s.match(/^(?:(\d+[a-z]?(?:\s*-\s*\d+)?)\s+)?(.+)$/);
   if (!match) return null;
-  const key = streetKey(match[2]);
+  const key = /[^\x00-\x7F]/.test(match[2]) ? chineseStreets[match[2]] : streetKey(match[2]);
   return key ? {num:(match[1] || "").replace(/\s/g, "").replace(/^0+(?=\d)/,""), key, town} : null;
 }
 
@@ -330,9 +399,9 @@ export function mount(section) {
     if (["unknown","edge"].includes(area) && !overview) {
       const d = Math.min(gap(point,info.shore,true),gap(point,info.pond));
       const km = Math.max(.1,Math.round(d/100)/10);
-      lines.push(d < 100 ? t("The nearest shore we can trace on the 1775 town plan is within 100 m.",
+      lines.push(d < 100 ? t("The nearest shore we can trace on the 1775 town plan is within 330 feet.",
                             "在1775年的老城地图上，离这里最近的一段已知岸线不到100米。") :
-        t("The nearest shore we can trace on the 1775 town plan is about "+km+" km away.",
+        t("The nearest shore we can trace on the 1775 town plan is about "+imperial(d)+" away.",
           "在1775年的老城地图上，离这里最近的一段已知岸线约有"+km+"公里远。"));
     }
     $(".ys-kicker").textContent = reading[2];
@@ -349,7 +418,7 @@ export function mount(section) {
       a.href = root+"tours/"+tour+"/stops/"+sid+".html";
       const item = el("li","");
       const km = Math.max(.1,Math.round(d/100)/10);
-      item.append(a,el("span",d < 100 ? t("under 100 m","不足100米") : t("~"+km+" km","约"+km+"公里")));
+      item.append(a,el("span",d < 100 ? t("under 330 feet","不足100米") : t("~"+imperial(d),"约"+km+"公里")));
       links.append(item);
     }
     $(".ys-near").hidden = !links.children.length;
@@ -409,7 +478,12 @@ export function mount(section) {
   async function lookup(value, correction=null) {
     const id = reset();
     const q = parse(value);
-    if (!q) { status.textContent = missing; return; }
+    if (!q) {
+      status.textContent = /\p{Script=Han}/u.test(value) ?
+        t("Please enter the street name in English, for example 137 Beacon St.",
+          "没认出这个地址。请用英文输入街名，例如 137 Beacon St。") : missing;
+      return;
+    }
     if (correction) q.key = correction;
     status.textContent = t("Checking the map…","正在查地图…");
     try {

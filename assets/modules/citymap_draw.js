@@ -24,7 +24,7 @@ export function points(a, u = 1, from = 0) {
 const area = (polys, u) => { const p = new Path2D(); for (const poly of polys) for (const r of poly) trace(p, r, u, 0, true); return p; };
 const roads = (list, u, from) => { const p = new Path2D(); for (const r of list) trace(p, r, u, from); return p; };
 
-export const LIMITS = [-26500, -14500, 10500, 14900];
+export const LIMITS = [-26500, -14500, 11000, 14900];
 
 // Keep only the best segment per named road with the decoded paths.
 function segments(tile) {

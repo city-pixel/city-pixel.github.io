@@ -30,6 +30,7 @@
 .lens-questions li a { display: block; padding-block: var(--space); }
 .lens-reader li::marker { color: var(--harbor); font-weight: 600; }
 .lens-reader .opening-sources, .lens-reader .lens-links, .lens-back { font: 400 .94rem/1.6 var(--sans); }
+.lens-reader .opening-sources { margin-bottom: calc(var(--space) * 2); }
 .opening-sources .lens-links { display: inline; margin-left: var(--space); }
 .lens-prose { font: 400 clamp(19px, 1.6vw, 23px)/1.55 var(--serif); }
 .lens-prose p { max-width: 34em; }
@@ -40,10 +41,14 @@
 .lens-prose h2 { max-width: 24em; margin-bottom: calc(3 * var(--space)); text-wrap: balance; }
 .lens-body { grid-template-columns: 2fr 1fr; align-items: start; }
 .lens-answer { color: var(--harbor); font-weight: 600; }
+.lens-chart { margin: calc(3 * var(--space)) 0; font: 400 1rem/1.5 var(--sans); }
+.lens-chart div { margin-top: var(--space); font-variant-numeric: tabular-nums; }
+.lens-chart meter { display: block; width: 100%; }
 .lens-prose details, .lens-body ol { font: 400 1rem/1.55 var(--sans); }
 .lens-body ol { padding-left: 1.6em; margin: 0; }
 .lens-stop { padding-bottom: calc(2 * var(--space)); }
 .lens-stop small { color: var(--harbor); white-space: nowrap; }
+.lens-stop[id^="more-"] small { white-space: normal; }
 .lens-feature { display: inline-block; vertical-align: top; width: 100%; margin-bottom: var(--space); }
 .lens-feature img { width: 100%; height: auto; max-height: 44vh; object-fit: contain; }
 .lens-feature figcaption { text-align: left; }
