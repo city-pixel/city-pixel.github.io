@@ -1,0 +1,70 @@
+.fm {font: 1.18rem/1.45 var(--serif); overflow-wrap: anywhere; font-variant-numeric: tabular-nums}
+.fm section, .fm-open {max-width: 39rem; margin: auto; padding: 1.6rem var(--gut); border-bottom: 1px solid var(--gold)}
+.fm p {margin: 0 0 .7em}
+.fm p:last-child {margin: 0}
+.fm h1, .fm h2 {text-wrap: balance; line-height: 1.12}
+.fm h1 {font-size: clamp(2rem, 5vw, 4rem); margin-bottom: .45em}
+.fm h1 span {display: block}
+.fm:lang(zh-Hans) h1, .fm:lang(zh-Hans) h2 {font-family: var(--sans); line-height: 1.27}
+.fm h2 {font-size: clamp(1.6rem, 3vw, 2.3rem); margin-bottom: .5em}
+.fm .fm-open {max-width: 68rem; color: var(--paper); background: var(--harbor); padding: 0}
+.fm-open div {padding: 1.7rem var(--gut)}
+.fm-open figure {position: relative}
+.fm-open img {width: 100%; height: min(35svh, 24rem); object-fit: cover; object-position: 50% 12%}
+.fm-open figcaption {position: absolute; bottom: 0; right: 0; padding: .15em .6em; background: var(--harbor)}
+.fm .fm-open .cr {font: .78rem var(--sans); color: var(--paper)}
+.fm-label, .fm-share, .fm summary {font: 650 .95rem/1.45 var(--sans)}
+.fm-label {letter-spacing: .055em; text-transform: uppercase}
+.fm-options:not([hidden]) {display: grid; gap: .45rem}
+.fm-options button {background: transparent; border: 1px solid; border-radius: .5rem; color: var(--harbor); min-height: 44px; padding: .55rem; font: 600 1rem var(--sans); cursor: pointer}
+.fm-options button:last-child {border-color: transparent; text-decoration: underline}
+.fm-options button[aria-pressed=true] {background: var(--harbor); color: var(--paper)}
+.fm :focus-visible {outline: 3px solid var(--brick); outline-offset: 3px}
+.fm #repayments h2, .fm #hinds strong {color: var(--brick)}
+.fm #hinds strong {display: block; margin-top: .3em; font-size: 1.3em}
+.fm .fm-note, .fm details, .fm li {font: .97rem/1.45 var(--sans)}
+.fm summary {cursor: pointer; color: var(--brick); padding: .7rem 0}
+.fm .fm-proof h3 {margin-top: 1em}
+.fm ul, .fm ol {padding-left: 1.4em; margin: 0}
+.fm li {margin: .55em 0}
+.fm-plot {font: .88rem/1.55 var(--sans); color: var(--harbor)}
+.fm-row {display: grid; grid-template-columns: 29% 1fr 26%; gap: .6em; align-items: center}
+.fm-row b {text-align: right}
+.fm-track {position: relative; height: 1px; background: var(--gold)}
+.fm-track i {position: absolute; transform: translate(-50%, -50%); width: .68em; height: .68em; border-radius: 50%; background: currentColor}
+.fm-plan, .fm-out {color: var(--brick)}
+.fm-row[data-source="early rate"], .fm-row[data-source="court rate"] {margin-top: .65em}
+.fm-plan i {background: var(--paper); border: 2px solid}
+.fm-out {font-weight: 650; border-block: 1px dashed var(--gold); padding: .2em 0; text-align: center}
+.fm-axis span + span {display: flex; justify-content: space-between; font-size: .9em}
+.fm table {width: 100%; table-layout: fixed; text-align: right; font-size: .88rem}
+.fm table th:first-child {text-align: left; width: 32%}
+.fm table th:last-child {width: 24%}
+.fm table td, .fm table th {padding: .3em 0; border-bottom: 1px solid var(--gold)}
+.fm-map {width: 100%; display: block; color: var(--harbor); fill: currentColor}
+.fm-map text {font: bold 80px var(--sans); fill: var(--paper)}
+.fm-path {stroke: var(--brick); fill: none; stroke-width: 16; stroke-linejoin: round}
+.fm ol li::marker {color: var(--harbor); font-weight: 700}
+@media (max-height: 730px) and (max-width: 47.99rem) {
+  .fm {font-size: 1.07rem; line-height: 1.38}
+  .fm section, .fm-open div {padding-block: 1rem}
+  .fm-open img {height: 30svh}
+  .fm h1 {font-size: 1.86rem}
+  .fm h2 {font-size: 1.44rem}
+  .fm p {margin-bottom: .55em}
+  .fm li {margin: .4em 0}
+}
+@media (min-width: 48rem) {
+  .fm-open, .fm-route {display: grid; grid-template-columns: 1fr 1fr; align-items: center}
+  .fm .fm-open div:only-child {grid-column: 1 / -1}
+  .fm-open figure {align-self: stretch; min-height: 26rem}
+  .fm-open img {position: absolute; height: 100%}
+  .fm section {padding-inline: 1rem}
+  .fm #walk {max-width: 68rem}
+  .fm-route {gap: 2rem}
+}
+@media print {
+  .fm .fm-options {display: none}
+  .fm #repayments {display: block}
+  .fm #walk {break-before: page}
+}

@@ -183,7 +183,7 @@ export function sentence(text, query) {
 
 function snippet(node, row, query, src) {
   const show = text => { node.textContent = sentence(text, query) || node.textContent; };
-  const id = row.url.match(/(?:\/stops\/|^sport\/)([\w.-]+)\.html$/)?.[1];
+  const id = row.url.match(/(?:\/stops\/|^sport\/|^)([\w.-]+)\.html$/)?.[1];
   if (row.kind !== "story" || !id) return;
   if (!src.endsWith("search.en.json")) return show(row.body || "");
   // Each query owns its own nodes. Late responses cannot overwrite newer results.

@@ -1089,6 +1089,7 @@
 - [Picture credits (5 of 6) · Ambler](https://amblerguide.com/credits-5) (en) — Pictures on the Ambler website with maker, licence and source, page 5 of 6.
 - [Picture credits (6 of 6) · Ambler](https://amblerguide.com/credits-6) (en) — Pictures on the Ambler website with maker, licence and source, page 6 of 6.
 - [Picture credits (1 of 6) · Ambler](https://amblerguide.com/credits) (en) — Pictures on the Ambler website with maker, licence and source, page 1 of 6.
+- [Follow the money · Benjamin Franklin’s 200-year loan fund · Ambler](https://amblerguide.com/follow-the-money) (en) — A hairdresser borrowed $67. A bricklayer borrowed $266. Who made most of the repayments?
 - [Boston visitor guides: walks, days, kids, winter · Ambler](https://amblerguide.com/guides/) (en) — Plans for a visit to Boston built from real walks, with checked visiting facts.
 - [Boston walking tours and stories · Ambler](https://amblerguide.com/) (en) — Boston walks in stories and pictures: The Freedom Trail, Beacon Hill and Back Bay, The North End, Fenway, Harvard Square, Lexington and Concord, Boston After Dark, Castle Island, The Emerald Necklace.
 - [How did Boston end up with so much art? · Ambler](https://amblerguide.com/lenses/art) (en) — A man who rented out rowboats loved an opera with a swan in it, so he built one over his pedals. In Franklin Park, a teacher and her students cleared the weeds off a ruined grandstand, and Duke Ellington came to play.
@@ -1166,6 +1167,7 @@
 - [Ambler 应用 · Ambler](https://amblerguide.com/zh/app) (zh-Hans) — Ambler 应用：现场的双人语音导览、离线、中文语音。
 - [先了解波士顿 · Ambler](https://amblerguide.com/zh/boston) (zh-Hans) — 朗费罗的诗说，保罗·里维尔凌晨两点赶到康科德的桥头。可那个时候，他已经被英军抓了。
 - [更正记录 · Ambler](https://amblerguide.com/zh/corrections) (zh-Hans) — 波士顿步行故事更正记录
+- [跟着这笔钱走 · 富兰克林留给波士顿的 200 年贷款基金 · Ambler](https://amblerguide.com/zh/follow-the-money) (zh-Hans) — 理发师借了 67 美元。泥瓦匠借了 266 美元。后来还钱的，多半是谁？
 - [波士顿行程指南：一天、三天、雨天、带孩子 · Ambler](https://amblerguide.com/zh/guides/) (zh-Hans) — 按真实路线安排的波士顿行程，参观信息都核对过。
 - [波士顿步行故事 · Ambler](https://amblerguide.com/zh/) (zh-Hans) — 波士顿步行路线的全部故事和图片：自由之路、比肯山与后湾、北区、芬威、哈佛广场、列克星敦和康科德、波士顿夜话、城堡岛、翡翠项链。
 - [波士顿哪儿来这么多艺术？ · Ambler](https://amblerguide.com/zh/lenses/art) (zh-Hans) — 公园里有个出租划艇的人，迷上一出有天鹅的歌剧，就在踏板船上造了一只。富兰克林公园的看台荒了，一位老师带着学生拔光杂草、搭起舞台，请来了艾灵顿公爵。
