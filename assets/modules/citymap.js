@@ -463,6 +463,8 @@ class CityMap {
       // No network fallback. Use the local square even on a private place card.
       img.dataset.local = file;
       if (this.localPins?.[file]) img.src = "data:image/webp;base64," + this.localPins[file];
+    } else if (this.d.previewPins) {
+      img.src = "data:image/webp;base64," + this.d.previewPins[file.replace(/\.\w+$/, "")];
     } else {
       img.src = large ? `${this.pre}media/thumb/${file}` : `${this.pre}media/pin/${file.replace(/\.\w+$/, "")}.webp`;
     }

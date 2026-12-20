@@ -67,7 +67,7 @@ export function rank(index, query) {
 export function groupResults(hits) {
   const groups = new Map();
   for (const hit of hits) {
-    const key = {story: "stories", place: "places", idea: "ideas", guide: "ideas", person: "people"}[hit.kind];
+    const key = {door: "doors", story: "stories", place: "places", idea: "ideas", guide: "ideas", person: "people"}[hit.kind];
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(hit);
   }

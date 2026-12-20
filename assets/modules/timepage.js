@@ -143,8 +143,8 @@ function browse(page, city) {
       img.sizes = "(min-width: 850px) 64vw, 100vw";
       const media = aroot + "media/";
       const large = media + "img/" + e.file;
-      img.srcset = media + "thumb/" + e.file + " 480w, " + large + ".webp 720w, " + large + " 1280w";
-      img.src = media + "thumb/" + e.file;
+      if (!e.preview) img.srcset = media + "thumb/" + e.file + " 480w, " + large + ".webp 720w, " + large + " 1280w";
+      img.src = e.preview ? "data:image/jpeg;base64," + e.preview : media + "thumb/" + e.file;
       a.replaceChildren(img);
       displayed = e.id;
     }
@@ -288,7 +288,7 @@ function browse(page, city) {
     const masked = clue({...answer, kind: "photo", thumb: "media/thumb/" + answer.file}, w.guess);
     const img = new Image();
     img.alt = masked.caption;
-    img.src = aroot + masked.thumb;
+    img.src = answer.preview ? "data:image/jpeg;base64," + answer.preview : aroot + masked.thumb;
     const form = document.createElement("form");
     form.className = "tp-question";
     const label = document.createElement("label"), range = document.createElement("input");

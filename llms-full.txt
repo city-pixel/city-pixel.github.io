@@ -904,11 +904,9 @@
 - [Science: Boston stories · Ambler](https://amblerguide.com/lenses/science) (en) — Stops told through science and engineering: how things were built and discovered.
 - [The harbor, the river and the sea: Boston stories · Ambler](https://amblerguide.com/lenses/water) (en) — A port town that lived on its harbor: wharves, forts, islands, ships and the river it turned into a basin.
 - [Map of Boston: every story where it happened · Ambler](https://amblerguide.com/map/) (en) — 248 places in Boston, Cambridge, Lexington and Concord on one map, with their pictures and stories. See the shoreline of 1775, follow a walk, or find what is near you.
-- [Boston then and now: old photographs and the same view today · Ambler](https://amblerguide.com/pictures/) (en) — Then-and-now pairs from Boston's walks: old photographs beside today's view, with where to stand.
 - [Places in Boston and Cambridge by neighborhood · Ambler](https://amblerguide.com/places/) (en) — From pastry windows in the North End to Harvard’s glass flowers, explore Boston and Cambridge by neighborhood.
 - [Things about Boston that sound made up · Ambler](https://amblerguide.com/strange) (en) — Each line is a real story, and each one happened somewhere you can stand. Tap one to read it.
-- [Where Boston used to be water: the 1775 shoreline on today's map · Ambler](https://amblerguide.com/through-time/) (en) — Much of downtown Boston stands on land made since 1775. Compare the 1775 town with today's streets and open the stories told on made land.
-- [Boston in pictures, decade by decade · Ambler](https://amblerguide.com/timeline/) (en) — Move through Boston by decade in the pictures of its walks, open each picture's story, or guess the year.
+- [Boston through time · Ambler](https://amblerguide.com/time/) (en) — Compare Boston streets then and now, follow the old shoreline and meet the people who changed the city.
 - [Ways to walk Boston After Dark · Ambler](https://amblerguide.com/tours/boston-after-dark/ways) (en) — A night walk through eleven true stories the daytime tours leave out: a perfect robbery, a grenade at a minister's window, the night the police walked out, and a medium's bell in the dark.
 - [Ways to walk Beacon Hill and Back Bay · Ambler](https://amblerguide.com/tours/boston-back-bay/ways) (en) — From the old riverbank on Beacon Hill out onto land that was a tidal bay.
 - [Ways to walk The Emerald Necklace · Ambler](https://amblerguide.com/tours/boston-emerald-necklace/ways) (en) — Three walks through Olmsted's chain of parks: up the Muddy River to Jamaica Pond, among the Arnold Arboretum's trees and the plant hunters who brought them, and across Franklin Park to the zoo.
@@ -918,6 +916,7 @@
 - [Ways to walk Lexington and Concord · Ambler](https://amblerguide.com/tours/boston-lexington-concord/ways) (en) — The whole of April 19, 1775: the alarm, the Green at dawn, the North Bridge, and the running fight back along the Battle Road.
 - [Ways to walk The North End: Every Newcomer's First Boston · Ambler](https://amblerguide.com/tours/boston-north-end/ways) (en) — Puritans, Irish, Jews, Italians: read every wave in a few dozen blocks, and taste what's left
 - [Ways to walk Harvard Square · Ambler](https://amblerguide.com/tours/cambridge-harvard-deep/ways) (en) — Harvard's famous legends, checked on the spot, from the Square to the river. An independent walk, not affiliated with or endorsed by Harvard University.
+- [Boston walks and a plan for your visit · Ambler](https://amblerguide.com/walks/) (en) — Pick a walk or plan a short trip by time, weather and company.
 - [Why is Boston like this? Questions visitors ask, answered · Ambler](https://amblerguide.com/why/) (en) — Short answers to the questions people ask on a first walk in Boston, each with the stories that prove it.
 - [关于本站 · Ambler](https://amblerguide.com/zh/about) (zh-Hans) — Ambler 网站：谁在写，怎么核对，与任何景点无隶属关系。
 - [Ambler 应用 · Ambler](https://amblerguide.com/zh/app) (zh-Hans) — Ambler 应用：现场的双人语音导览、离线、中文语音。
@@ -937,10 +936,11 @@
 - [波士顿故事地图 · Ambler](https://amblerguide.com/zh/map/) (zh-Hans) — 一张图看遍波士顿的 248 个地点：按路线、年代或类型查看，看 1775 年的海岸线，找到你附近的故事。
 - [波士顿和剑桥，街区里的故事 · Ambler](https://amblerguide.com/zh/places/) (zh-Hans) — 从北区的糕点店到哈佛的玻璃花，看看波士顿和剑桥各个街区的故事。
 - [听起来像编的，其实都是真的 · Ambler](https://amblerguide.com/zh/strange) (zh-Hans) — 每一条都是真事，都发生在一个你能站上去的地方。点一条，读完整的故事。
-- [图说波士顿：一个年代一个年代地看 · Ambler](https://amblerguide.com/zh/timeline/) (zh-Hans) — 拖动年份，看波士顿各条路线上的老照片和版画，每张图都通向它的故事。
+- [波士顿的变迁 · Ambler](https://amblerguide.com/zh/time/) (zh-Hans) — 滑动照片对照今昔，沿旧海岸线读波士顿的故事，认识各个时期的人。
 - [比肯山与后湾的几种走法 · Ambler](https://amblerguide.com/zh/tours/boston-back-bay/ways) (zh-Hans) — 从比肯山的老河岸出发，走上一片由潮汐海湾填成的土地。
 - [芬威：球场、沼泽公园与博物馆的几种走法 · Ambler](https://amblerguide.com/zh/tours/boston-fenway/ways) (zh-Hans) — 波士顿填平了一片沼泽，再把最心爱的东西放上去：一座球场、一桩名画大劫案、一座其实是防洪机器的公园，还有一公里多长的一串舞台。
 - [自由之路的几种走法 · Ambler](https://amblerguide.com/zh/tours/boston-freedom-trail/ways) (zh-Hans) — 沿着一场引发革命的争论走一遍，穿过这座重塑了自己海岸线的城市。
 - [北区：每个新来者落脚波士顿的第一站的几种走法 · Ambler](https://amblerguide.com/zh/tours/boston-north-end/ways) (zh-Hans) — 清教徒、爱尔兰人、犹太人、意大利人：在几十个街区里读懂每一波移民，再尝尝他们留下的味道
 - [哈佛广场的几种走法 · Ambler](https://amblerguide.com/zh/tours/cambridge-harvard-deep/ways) (zh-Hans) — 哈佛那些有名的传说，我们当场核一核，从广场一直走到河边。独立导览，与哈佛大学没有隶属关系，也未经其认可。
+- [波士顿散步路线与行程安排 · Ambler](https://amblerguide.com/zh/walks/) (zh-Hans) — 挑一条路线，按天气、时间和同行的人安排一趟散步。
 - [波士顿为什么会这样？第一次来的人常问的问题 · Ambler](https://amblerguide.com/zh/why/) (zh-Hans) — 第一次在波士顿走路时常有的疑问，每个一屏答完，附上讲明白它的故事。
