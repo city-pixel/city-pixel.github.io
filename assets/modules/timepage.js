@@ -274,9 +274,9 @@ function browse(page, city) {
   controls.hidden = false;
 
   const eligible = Object.values(city.groups).flat().filter(e => e.exact && e.cover);
+  const archive = get(".tp-archive");
   if (eligible.length < 2) return;
   guess.hidden = false;
-  const archive = get(".tp-archive");
   let active;
   const question = (pool, host) => {
     if (active) active(false);

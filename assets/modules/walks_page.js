@@ -23,7 +23,7 @@ for (const page of document.querySelectorAll('[data-amb="walks_page"]')) {
     if (lang && (states.has(location.hash.slice(1)) || selected.id !== initial)) lang.hash = selected.id;
   }
   function restore() {
-    if (selected && location.hash === "#plan") return;
+    if (selected && !states.has(location.hash.slice(1))) return;   // the skip link and walk links keep the chosen plan
     render(location.hash.slice(1));
     if (states.has(location.hash.slice(1))) planner.scrollIntoView();
   }
