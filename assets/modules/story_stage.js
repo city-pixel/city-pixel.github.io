@@ -55,7 +55,9 @@ const reduce = typeof window !== "undefined" && window.matchMedia("(prefers-redu
 function init(article) {
   const rail = article.querySelector(".ss-rail");
   const audio = rail.querySelector("audio");
-  const sections = [...article.querySelectorAll(".ss-moments > section[data-moment]")];
+  const sections = [...article.querySelectorAll(".ss-moments > section[data-moment]")]
+    .flatMap(section => section.firstElementChild?.classList.contains("ss-beat")
+      ? [...section.children] : [section]);
   const figures = sections.map(s => s.querySelector(":scope > figure"));
   const opening = figures[0] ? null : openingFigure(document);
   if (opening) figures[0] = opening;
@@ -73,7 +75,7 @@ function init(article) {
 
   const timed = [...article.querySelectorAll("p[data-t]")];
   const starts = timed.map(p => Number(p.dataset.t));
-  const owners = timed.map(p => sections.indexOf(p.closest("section[data-moment]")));
+  const owners = timed.map(p => sections.indexOf(p.closest(".ss-beat, section[data-moment]")));
   const phone = window.matchMedia("(width < 900px)");
   let current = null, spoken = null, frame = 0;
   let lastScroll = -Infinity, following = 0;

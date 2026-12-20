@@ -1194,3 +1194,17 @@ details.short-answer p { margin: 10px 0 0; }
 .sport-story { max-width: 45rem; padding-block: 3rem; overflow-wrap: anywhere; }
 .sport-story p { font: clamp(1.15rem, 1.5vw, 1.375rem)/1.6 var(--serif); }
 .sport-story img { width: 100%; max-height: 60vh; object-fit: contain; }
+
+.story-note { color: var(--ink2); font: 14px/1.5 var(--sans); }
+.ss-moments .story-note { display: block; padding-inline: calc(9 * var(--space)) calc(3 * var(--space)); margin-top: 4px; }
+.ss-beat + .ss-beat { margin-top: calc(3 * var(--space)); }
+@media (min-width: 900px) {
+  .ss-moments .story-note { padding-inline: calc(11 * var(--space)) calc(4 * var(--space)); }
+}
+.before-visit { margin-block: 24px; overflow-wrap: anywhere; }
+.before-visit .tips h3 { font: 650 16px/1.5 var(--sans); margin: 16px 0 8px; }
+.before-visit .visit-facts { padding-left: 1.2em; }
+@media (max-width: 600px) {
+  .before-visit :is(th, td) { display: block; width: auto; padding-inline: 0; }
+  .before-visit th { border: none; padding-bottom: 0; }
+}
