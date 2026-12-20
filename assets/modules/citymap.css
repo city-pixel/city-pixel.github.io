@@ -104,3 +104,12 @@ body.mappage.cm-active { height: 100vh; height: 100dvh; overflow: hidden; oversc
 .cm-list { padding-top: 56px; padding-bottom: 40px; } .cm-list h2 { font-size: 32px; } .cm-cols { columns: 3 300px; column-gap: 40px; } .cm-cols h3 { margin: 26px 0 8px; break-after: avoid; } .cm-cols section:first-child h3 { margin-top: 0; } .cm-cols ul, .cm-walks { list-style: none; padding: 0; margin: 0 0 8px; }
 .cm-cols li { break-inside: avoid; padding: 5px 0; font-size: 15px; line-height: 1.4; } .cm-cols li a { font-weight: 600; } .cm-cols li span, .cm-walks span { color: var(--ink2); } .cm-cols ul + ul { margin-top: 0; }
 .cm-list > h2:nth-of-type(2) { margin-top: 48px; } .cm-walks li { padding: 12px 0; border-top: 1px solid var(--line); line-height: 1.45; } .cm-walks li > a { font: 700 19px/1.2 var(--serif); } .cm-walks small { display: block; font-size: 14px; color: var(--ink3); margin-top: 3px; } .cm-walks small a { margin-left: 10px; white-space: nowrap; display: inline-block; padding: 4px 0; } .cm-note { font-size: 14px; color: var(--ink2); max-width: 46em; margin-top: 28px; }
+
+.cm-filters { display: flex; gap: 8px; padding: 10px; }
+.cm-filters select { min-height: 44px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); background: var(--paper); padding-inline: 8px; font: 16px var(--sans); }
+.cm-filters select:last-child { flex: 1; min-width: 0; }
+.cm-fig.fit .cr { display: block; margin-top: 5px; }
+.cm-hook[lang] { white-space: pre-line; }
+.cm-full { display: inline-block; padding-block: 8px; font-weight: 600; }
+.cm-cardtop:has(.cm-step) .cm-where { flex-basis: 100%; padding-top: 12px; }
+.cm-cardtop:has(.cm-step) .cm-where ~ .cm-step { margin-right: auto; }

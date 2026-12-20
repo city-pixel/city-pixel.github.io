@@ -570,7 +570,18 @@
       next.click(); next.focus();
     });
   });
+  function openApproach() {
+    if (!location.hash.startsWith("#along-")) return;
+    var part = document.getElementById(location.hash.slice(1));
+    if (!part || !part.matches("details.along")) return;
+    var route = part.closest("ol[data-pass]");
+    if (route) choose(route.dataset.pass);
+    part.open = true;
+    part.scrollIntoView();
+  }
   choose(chosen);
+  openApproach();
+  window.addEventListener("hashchange", openApproach);
   if (tabs.length) tabs[0].parentNode.hidden = false;
   document.addEventListener("click", function (e) {
     var lang = e.target.closest("a.lang");

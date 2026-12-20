@@ -66,7 +66,8 @@ export function spaced(pts, gap, open = -1) {
 /** The address: what is shown, what is open and where the map stands. `at` = latitude, longitude, metres across. */
 export function readHash(hash) {
   const q = new URLSearchParams(hash.replace(/^#/, "")), at = (q.get("at") || "").split(",").map(Number), out = {};
-  for (const k of ["walk", "lens", "kind", "year", "place", "story"]) if (q.get(k) && /^[\w-]{1,60}$/.test(q.get(k))) out[k] = q.get(k);
+  for (const k of ["walk", "lens", "kind", "year", "place", "story", "date", "photo"]) if (q.get(k) && /^[\w-]{1,60}$/.test(q.get(k))) out[k] = q.get(k);
+  if (q.has("pictures")) out.mode = "pictures";
   if (q.has("walks")) out.mode = "walks"; if (q.has("lenses")) out.mode = "lenses"; if (q.has("kinds")) out.mode = "kinds";
   if (at.length === 3 && at.every(Number.isFinite) && at[2] > 0) {
     const [x, y] = toXY(at[0], at[1]);
@@ -78,7 +79,7 @@ export function readHash(hash) {
 }
 export function writeHash(s) {
   const q = [];
-  for (const k of ["walk", "lens", "kind", "year", "place", "story"]) if (s[k]) q.push(`${k}=${encodeURIComponent(s[k])}`);
+  for (const k of ["walk", "lens", "kind", "year", "place", "story", "date", "photo"]) if (s[k]) q.push(`${k}=${encodeURIComponent(s[k])}`);
   if (!s.walk && !s.lens && !s.kind && !s.year && s.mode && s.mode !== "all") q.push(s.mode);
   if (s.at) q.push(`at=${s.at[0].toFixed(5)},${s.at[1].toFixed(5)},${Math.round(s.at[2])}`);
   return q.length ? "#" + q.join("&") : "";
@@ -160,6 +161,7 @@ class CityMap {
     if (mode === "walks" && pick) return d.walks.find((w) => w.id === pick).p;
     if (mode === "lenses" && pick) return d.lenses.find((l) => l.id === pick).p;
     if (mode === "kinds" && pick) return this.all.filter((i) => this.P[i].k === pick);
+    if (mode === "pictures") return this.visiblePictures || [];
     if (mode === "time") return this.s.pairs ? Object.keys(d.pairs).map(Number) : this.now.map((r) => r[1]);
     return this.all;
   }
@@ -172,7 +174,10 @@ class CityMap {
   open(q, moved) {
     const s = this.s, d = this.d; this.me = this.nearby = this.old = null;
     s.pairs = false; s.place = q.place && this.by.has(q.place) ? this.by.get(q.place) : null; s.pick = null; s.year = null; s.mode = q.mode || "all";
-    if (q.walk && d.walks.some((w) => w.id === q.walk)) { s.mode = "walks"; s.pick = q.walk; }
+    if (s.mode === "pictures") {
+      s.place = null;
+      this.loadPictures(q);
+    } else if (q.walk && d.walks.some((w) => w.id === q.walk)) { s.mode = "walks"; s.pick = q.walk; }
     else if (q.lens && d.lenses.some((l) => l.id === q.lens)) { s.mode = "lenses"; s.pick = q.lens; }
     else if (q.kind && d.kinds.some((k) => k[0] === q.kind)) { s.mode = "kinds"; s.pick = q.kind; }
     else if (q.year) { s.mode = "time"; s.pairs = q.year === "pairs"; s.year = clamp(parseInt(q.year, 10) || 1775, 1630, 1975); }
@@ -189,6 +194,10 @@ class CityMap {
     const { mode, pick, year, place, pairs } = this.s, D = this.D, at = toLL(D.cam.x, D.cam.y);
     const o = { mode, place: place == null ? "" : this.P[place].i, at: [...at, Math.min(D.w, D.h) / D.cam.k], story: this.reading ? "open" : "" };
     if (mode === "walks") o.walk = pick; if (mode === "lenses") o.lens = pick; if (mode === "kinds") o.kind = pick;
+    if (mode === "pictures") {
+      o.date = this.pictureDate;
+      o.photo = this.P[place]?.current?.id;
+    }
     if (mode === "time") o.year = pairs ? "pairs" : String(year);
     // A private camera can outlive the nearby panel (interrupted flight, pan, Back, Share).
     // Omit the selected place too. History only needs the overlay depth.
@@ -224,6 +233,7 @@ class CityMap {
   mode(m) {
     const was = this.s.pick; this.me = this.nearby = this.old = null; this.offered = null;
     Object.assign(this.s, { mode: m, pick: null, place: null, pairs: false, year: m === "time" ? 1775 : null });
+    if (m === "pictures") this.loadPictures({});
     const held = this.held(); this.render(); this.frame(); this.drop();
     if (held && was) this.panel.querySelector(`[data-id="${was}"] button`)?.focus({ preventScroll: true });
   }
@@ -236,10 +246,14 @@ class CityMap {
   at(year) { this.s.year = year; this.s.pairs = false; this.old = null; this.D.draw(true); this.lay(); this.moment(); clearTimeout(this.yt); this.yt = setTimeout(() => this.save(), 250); }
   pickPlace(i, old) {
     if (this.P[i].walk) return this.choose(this.P[i].walk);
+    if (this.s.mode === "pictures" && !this.P[i].shots) this.s.mode = "all";
     const was = this.s.place, p = this.P[i]; if (was == null) this.from = document.activeElement;
     const step = document.activeElement?.closest?.(".cm-step") ? document.activeElement.getAttribute("aria-label") : null;
     if (!step) this.folded = false; this.s.place = i; this.old = old || null; this.render();
-    const D = this.D, ph = this.phone.matches, k = this.ordered ? Math.max(D.cam.k, .16) : D.cam.k;
+    const D = this.D, ph = this.phone.matches;
+    // The outer harbor islands lie east of the pan limit. Keep their real
+    // positions on screen even when arriving from a close view of downtown.
+    const k = p.shots ? this.pictureZoom(p.x, D.cam.k) : this.ordered ? Math.max(D.cam.k, .16) : D.cam.k;
     let x = D.sx(p.x), y = D.sy(p.y); const m = ph ? 44 : 60, free = ph ? 0 : this.card.offsetWidth + 70;
     const seen = x > m && x < D.w - m && y > D.pad.t + m && y < D.h - D.pad.b - (ph ? 20 : m) && (ph || x > free || x < D.w - free);
     if (!seen || k !== D.cam.k) {
@@ -342,7 +356,7 @@ class CityMap {
       const x = D.sx(P[i].x), y = D.sy(P[i].y);
       if (!visible(x, y)) return;
       c.beginPath(); c.arc(x, y, r, 0, 7); if (ring) { c.strokeStyle = ring; c.lineWidth = 2.4; c.stroke(); } c.fillStyle = ink; c.fill(); };
-    if (set.length < this.all.length) for (const i of this.all) if (!inSet.has(i)) dot(i, 2, "rgba(29,35,39,.28)");
+    if (s.mode !== "pictures" && set.length < this.all.length) for (const i of this.all) if (!inSet.has(i)) dot(i, 2, "rgba(29,35,39,.28)");
     for (const [i, o] of this.off) {
       const x = D.sx(P[i].x), y = D.sy(P[i].y);
       c.beginPath(); c.moveTo(x, y); c.lineTo(x + o[0], y + o[1]); c.strokeStyle = "rgba(255,255,255,.85)"; c.lineWidth = 3; c.stroke(); c.strokeStyle = "rgba(29,35,39,.62)"; c.lineWidth = 1; c.stroke();
@@ -466,7 +480,7 @@ class CityMap {
     } else if (this.d.previewPins) {
       img.src = "data:image/webp;base64," + this.d.previewPins[file.replace(/\.\w+$/, "")];
     } else {
-      img.src = large ? `${this.pre}media/thumb/${file}` : `${this.pre}media/pin/${file.replace(/\.\w+$/, "")}.webp`;
+      img.src = large || this.s.mode === "pictures" ? `${this.pre}media/thumb/${file}` : `${this.pre}media/pin/${file.replace(/\.\w+$/, "")}.webp`;
     }
   }
   place() {
@@ -504,8 +518,8 @@ class CityMap {
     const T = this.T, tabs = this.root.querySelector(".cm-tabs"), svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
     const tool = (at, label, d, fn, cls) => { const b = btn(cls || "cm-icon", null, fn); b.innerHTML = svg(d); b.setAttribute("aria-label", label); b.title = label; at.append(b); return b; };
     this.near = tool(tabs, T.near, "M12 3v3M12 18v3M3 12h3M18 12h3M12 7a5 5 0 1 0 0 10a5 5 0 0 0 0-10z", () => this.locate());
-    this.tabs = [["all", T.all], ["walks", T.walks], ["lenses", T.lenses], ["time", T.time], ["kinds", T.kinds]]
-      .filter(([m]) => m !== "lenses" || this.d.lenses.length).map(([m, t]) => { const b = btn("", t, () => this.mode(m)); b.dataset.m = m; tabs.append(b); return b; });
+    this.tabs = [["all", T.all], ["walks", T.walks], ["pictures", T.pictures], ["lenses", T.lenses], ["time", T.time], ["kinds", T.kinds]]
+      .filter(([m]) => m === "pictures" ? this.root.dataset.pictures : m !== "lenses" || this.d.lenses.length).map(([m, t]) => { const b = btn("", t, () => this.mode(m)); b.dataset.m = m; tabs.append(b); return b; });
     this.sharer = () => tool(document.createDocumentFragment(), T.share, "M12 15V4M8 7.5l4-4l4 4M5 12v7h14v-7", () => this.share(), "cm-icon cm-share");
     tabs.append(this.sharer());
     tool(tabs, T.list, "M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01", () => this.listed(true));
@@ -538,7 +552,7 @@ class CityMap {
   }
   listed(on) {
     if (on) {      // the list holds what the map holds: all of it, or this walk, lens, kind or time
-      this.opener = document.activeElement; const s = this.s, set = new Set(this.set), some = set.size < this.all.length;
+      this.opener = document.activeElement; const s = this.s, set = new Set(this.set), some = s.mode !== "pictures" && set.size < this.all.length;
       this.list.querySelectorAll("li[data-i]").forEach((li) => { li.hidden = some && !set.has(this.by.get(li.dataset.i)); });
       this.list.querySelectorAll(".cm-cols section").forEach((q) => { q.hidden = ![...q.querySelectorAll("li")].some((li) => !li.hidden); });
       const name = s.mode === "time" ? (s.pairs ? this.T.pairs : `${this.T.time}: ${s.year}`) : s.mode === "kinds" ? this.d.kinds.find((k) => k[0] === s.pick)?.[1] : this.d[s.mode]?.find((q) => q.id === s.pick)?.t;
@@ -617,7 +631,8 @@ class CityMap {
     } else if (mode === "kinds") {
       const ul = el("ul", "cm-kinds"); for (const [k, t] of d.kinds) { const b = btn("", t, () => (pick === k ? this.mode("kinds") : this.choose(k))); b.setAttribute("aria-pressed", pick === k); const li = el("li"); li.dataset.id = k; li.append(b); ul.append(li); } box.append(ul);
       const on = ul.querySelector("[aria-pressed=true]"); if (on) ul.scrollLeft = on.offsetLeft - 60;
-    } else if (mode === "time") this.time();
+    } else if (mode === "pictures") this.pictureControls();
+    else if (mode === "time") this.time();
     else if (this.nearby) { this.head(T.nearest, T.stays); const ul = el("ul", "cm-cards"); this.nearby.forEach(([i, m]) => ul.append(this.small(i, this.dist(m)))); box.append(ul); }
     this.pads();
   }
@@ -627,9 +642,151 @@ class CityMap {
     const go = (n) => { this.drawnLine = clamp((n - t0 - 300) / 1500, 0, 1); this.D.draw(); if (this.drawnLine < 1 && this.s.pick === w.id) requestAnimationFrame(go); else this.drawnLine = 1; };
     if (this.drawnLine < 1) requestAnimationFrame(go);
   }
+  // Keep the public map and its small nearby bundle independent of the archive.
+  async loadPictures(q) {
+    this.pictureRequest = q;
+    this.pictureDate = q.date || "";
+    this.pictureFailed = false;
+    try {
+      this.pictureData ||= fetch(this.root.dataset.pictures).then(r => {
+        if (!r.ok) throw Error(r.status);
+        return r.json();
+      });
+      const rows = await this.pictureData;
+      if (this.pictureRequest !== q || this.s.mode !== "pictures") return;
+      if (!this.picturePlaces) {
+        this.picturePlaces = rows.map(p => this.P.push({...p, point: [p.x, p.y]}) - 1);
+        this.pictureYears = [...new Set(rows.flatMap(p => p.shots.map(a => a.year)).filter(Boolean))].sort((a,b) => a-b);
+      }
+    } catch (err) {
+      this.pictureData = null;
+      if (this.s.mode !== "pictures" || this.pictureRequest !== q) return;
+      this.pictureFailed = true;
+      this.render();
+      return;
+    }
+    this.filterPictures(q);
+  }
+  pictureZoom(east, k) {
+    return east > LIMITS[2] ? Math.min(k, this.D.w * .3 / (east - LIMITS[2])) : k;
+  }
+  showShot(p, shot) {
+    p.current = shot;
+    p.f = shot?.f;
+    [p.x, p.y] = shot?.camera || p.point;
+  }
+  filterPictures(q) {
+    this.pictureDate = this.pictureYears.includes(Number(q.date)) ? Number(q.date) : null;
+    this.visiblePictures = this.picturePlaces.filter(i => {
+      const p = this.P[i];
+      p.matches = p.shots.filter(a => !this.pictureDate || a.year === this.pictureDate);
+      this.showShot(p, p.matches.find(a => p.i === q.place && a.id === q.photo) || p.matches[0]);
+      return p.current || (!this.pictureDate && p.text);
+    });
+    this.render();
+    this.lay();
+    const picked = this.set.find(i => this.P[i].i === q.place);
+    if (picked != null) this.pickPlace(picked);
+    else if (!q.at && this.pictureDate) {
+      const xs = this.set.map(i => this.P[i].x), ys = this.set.map(i => this.P[i].y);
+      const target = this.D.fitted([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], 40);
+      this.publicView({...target, k: this.pictureZoom(Math.max(...xs), Math.min(.3, target.k))});
+    } else if (!q.at) this.frame();
+    this.save();
+  }
+  pictureControls() {
+    const zh = this.T.zh, box = this.panel;
+    if (this.pictureFailed) {
+      box.append(btn("cm-main", zh ? "重新加载图片" : "Retry pictures", () => this.loadPictures(this.pictureRequest)));
+      return;
+    }
+    if (!this.picturePlaces) return this.head(zh ? "正在加载图片…" : "Loading pictures…");
+    const filters = el("div", "cm-filters");
+    const select = (title, items, change) => {
+      const node = el("select");
+      node.setAttribute("aria-label", title);
+      for (const [value, label] of [["", title], ...items]) {
+        const option = el("option", "", label);
+        option.value = value;
+        node.append(option);
+      }
+      node.addEventListener("change", () => change(node));
+      filters.append(node);
+      return node;
+    };
+    const dates = select(zh ? "所有年份" : "All years", this.pictureYears.map(y => [y, y]), node => {
+      this.filterPictures({date: node.value});
+      box.querySelector("select")?.focus({preventScroll:true});
+    });
+    dates.value = this.pictureDate || "";
+    const places = this.set.map(i => [i, this.P[i].n + (zh && this.P[i].lang === "en" ? "（英文原文）" : "")]).sort((a,b) => a[1].localeCompare(b[1], zh ? "zh" : "en"));
+    select(zh ? "选个地点" : "Choose a place", places, node => {
+      if (node.value) this.pickPlace(Number(node.value));
+    });
+    box.append(filters);
+  }
+  pictureCard(i, top) {
+    const p = this.P[i], a = p.current, T = this.T, zh = T.zh;
+    const j = p.matches.indexOf(a), count = p.matches.length;
+    const basis = {camera: zh ? "拍摄地点" : "Camera position", estimate: zh ? "估计的拍摄地点" : "Estimated camera position"};
+    top.append(el("span", "cm-where", basis[a?.camera?.[2]] || T.told));
+    if (count > 1) {
+      const steps = el("span", "cm-step");
+      const step = (delta, label) => {
+        const b = btn("", delta < 0 ? "←" : "→", () => {
+          this.showShot(p, p.matches[(j + delta + count) % count]);
+          this.pickPlace(i);
+          this.card.scrollTop = 0;
+        });
+        b.setAttribute("aria-label", label);
+        steps.append(b);
+      };
+      step(-1, T.prev);
+      steps.append(el("span", "", (j + 1) + " / " + count));
+      step(1, T.next);
+      top.append(steps);
+      top.style.flexWrap = "wrap";
+    }
+    const close = btn("cm-x", "×", () => this.close());
+    close.setAttribute("aria-label", T.close);
+    top.append(this.sharer(), close);
+    this.card.append(top);
+    const english = zh && p.lang === "en";
+    if (english) top.firstChild.textContent += " · 英文原文";
+    if (a) {
+      const fig = el("figure", "cm-fig fit"), img = el("img"), caption = el("figcaption");
+      img.alt = a.caption;
+      this.picture(img, a.f, true);
+      if (a.stamp) caption.append(el("b", "", a.stamp + " "));
+      const line = el("span", "", a.caption);
+      if (english) line.lang = "en";
+      const credit = a.source ? link("cr", a.credit, a.source) : el("span", "cr", a.credit);
+      credit.title = a.full;
+      caption.append(line, credit);
+      if (!this.D.privateView) {
+        const full = link("cm-full", zh ? "查看大图" : "Full size", this.pre + "media/img/" + a.f);
+        caption.append(full);
+      }
+      fig.append(img, caption);
+      this.card.append(fig);
+    }
+    const words = el("div", "cm-words"), name = el("h2", "", a?.title || p.n);
+    name.tabIndex = -1;
+    if (english) name.lang = "en";
+    words.append(name);
+    if (a?.u) words.append(link("cm-main", T.read, a.u));
+    if (a?.time) words.append(link("cm-also", zh ? "在时间页查看" : "View in Time", a.time));
+    if (p.text) {
+      const text = el("p", "cm-hook", p.text);
+      text.lang = p.lang;
+      words.append(text);
+    }
+    this.card.append(words);
+  }
   fillCard(i) {
     const T = this.T, box = this.card, p = this.P[i], set = this.set, n = set.indexOf(i), pair = !this.D.privateView && this.d.pairs[i], old = !this.D.privateView && this.old;
     const grip = btn("cm-grip", null, () => {}); grip.setAttribute("aria-label", T.fold); grip.setAttribute("aria-expanded", !this.folded); box.append(grip); const top = el("div", "cm-cardtop");
+    if (p.shots) return this.pictureCard(i, top);
     const seq = this.ordered ? (this.s.mode === "walks" ? this.d.walks : this.d.lenses).find((q) => q.id === this.s.pick) : null;
     if (seq) {
       const name = btn("cm-back", `‹ ${seq.t}`, () => { this.close(); this.frame(); }); top.append(name);
