@@ -8,8 +8,8 @@
 .radio-stage {
   display: grid;
   grid-template-rows: minmax(50vh, 1fr) auto;
-  min-height: 100vh;
-  min-height: 100svh;
+  min-height: min(100vh, 760px);
+  min-height: min(100svh, 760px);
   background: var(--harbor);
   color: var(--paper);
 }

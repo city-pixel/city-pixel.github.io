@@ -63,7 +63,7 @@
   pointer-events: none;
   position: absolute;
   inset-inline: var(--space, 8px);
-  inset-block: var(--space, 8px);
+  inset-block: 18px 6px;
 }
 .tl-point, .tl-event { position: absolute; inline-size: 4px; block-size: 4px; }
 .tl-point { border-radius: 50%; background: var(--harbor); }
@@ -116,7 +116,7 @@
 
 /* R328: one horizontal scrubber at every width; on a phone it sticks under the top bar so the year stays in reach */
 .tl-layout { display: block; }
-.tl-rail { position: sticky; top: calc(var(--top, 60px) + 4px); z-index: 5; writing-mode: horizontal-tb; inline-size: 100%;
+.tl-rail { position: sticky; top: var(--top, 60px); z-index: 5; writing-mode: horizontal-tb; inline-size: 100%;
   block-size: 52px; background: var(--paper); box-shadow: 0 8px 12px -10px rgba(0,0,0,.25); }
 .tl-rail input { touch-action: pan-y; }
 .tl-nav { margin-top: calc(2 * var(--space, 8px)); }
@@ -124,4 +124,15 @@
 @media (max-width: 699px) {
   .tl-grid { grid-template-columns: minmax(0, 1fr); }
   .tl img { max-height: 46vh; }
+}
+
+.timeline .page-head { padding-top: 24px; }
+.timeline .page-head h1 { font-size: clamp(32px, 4vw, 48px); margin-bottom: 8px; }
+.timeline .tl { margin-top: 16px; }
+.timeline .tl-tools { margin-bottom: 8px; }
+.timeline .tl-grid:empty { display: none; }
+@media (max-width: 699px) {
+  .timeline .tl-tools span { flex-basis: 100%; order: 1; }
+  .timeline .tl-nav button { padding-inline: 10px; }
+  .timeline .tl-grid { margin-top: 12px; }
 }

@@ -6,7 +6,7 @@
   overflow-wrap: anywhere;
 }
 .thennow + .thennow { margin-top: calc(8 * var(--space)); }
-.thennow [hidden], .tnw-image b { display: none; }
+
 .thennow figure { margin: 0; }
 .thennow figure + figure { margin-top: calc(3 * var(--space)); }
 .thennow figcaption, .thennow .cr {
@@ -17,32 +17,31 @@
 .thennow .cr { display: block; color: var(--harbor); }
 .thennow .cr a { color: inherit; text-decoration: underline; }
 .tnw-image img { display: block; width: 100%; height: auto; }
-.tnw-image { position: relative; background: var(--paper); }
+.tnw-image { position: relative; background: var(--harbor); }
 .thennow p, .tnw-map { margin: calc(3 * var(--space)) 0 0; }
 .thennow .tnw-hint, .tnw-map { font: 15px/1.5 var(--sans); }
 .thennow .tnw-hint { margin-top: calc(2 * var(--space)); }
 
-/* Only after enhancement do the pictures share a grid cell. The captions
-   stay below it in reading order, including at the two endpoints. */
-.tnw-ready .tnw-frame { display: grid; grid-template-columns: minmax(0, 1fr); }
-.tnw-ready figure { display: contents; }
-.tnw-ready .tnw-image, .tnw-track {
+/* Reserve the finished split before the module and the pictures arrive. */
+.thennow .tnw-frame { display: grid; grid-template-columns: minmax(0, 1fr); }
+.thennow figure { display: contents; }
+.thennow .tnw-image, .tnw-track {
   grid-area: 1 / 1;
   width: 100%;
   aspect-ratio: 4 / 3;
   max-height: 70vh;
 }
-.tnw-ready.tnw-aligned .tnw-frame { max-width: 52.5vh; margin-inline: auto; }
-.tnw-ready.tnw-aligned .tnw-image, .tnw-aligned .tnw-track { aspect-ratio: 3 / 4; }
-.tnw-ready .tnw-image img {
+
+.tnw-aligned .tnw-image, .tnw-aligned .tnw-track { aspect-ratio: 3 / 4; }
+.thennow .tnw-image img {
   position: absolute;
   inset: 0;
   height: 100%;
   object-fit: cover;
 }
-.tnw-ready [data-fit="contain"] img { object-fit: contain; }
-.tnw-ready figure:first-child .tnw-image { z-index: 1; }
-.tnw-ready .tnw-image b {
+.thennow [data-fit="contain"] img { object-fit: contain; }
+.thennow figure:first-child .tnw-image { z-index: 1; clip-path: inset(0 50% 0 0); }
+.thennow .tnw-image b {
   display: block;
   position: absolute;
   top: calc(3 * var(--space));
@@ -64,6 +63,7 @@
   position: absolute;
   top: 0;
   bottom: 0;
+  left: 50%;
   transform: translateX(-50%);
   width: 3px;
   background: var(--paper);
@@ -103,3 +103,9 @@
 .tnw-map svg { width: 40%; height: 120px; flex-shrink: 0; }
 .tnw-map path { stroke: var(--brick); stroke-width: 2; }
 .tnw-map circle { fill: var(--ink); stroke: var(--paper); stroke-width: 2; }
+
+@media (scripting: none) {
+  .thennow .tnw-frame, .thennow figure { display: block; }
+  .thennow .tnw-track, .thennow .tnw-hint { display: none; }
+  .thennow figure:first-child .tnw-image { clip-path: none; }
+}

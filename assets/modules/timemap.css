@@ -132,3 +132,16 @@
   .tm[data-scrub] .tm-stage { position: sticky; top: var(--top, 60px); }
   .tm[data-scrub] figcaption { margin-top: 80svh; }
 }
+
+/* On the atlas page each year's viewBox determines the height, even before JS. */
+@media (max-width: 699px) {
+  .tm[data-mode="page"] .tm-stage {
+    height: auto;
+    min-height: 0;
+    grid-template-rows: minmax(44px, auto) auto auto;
+    border-radius: calc(2 * var(--space));
+    overflow: hidden;
+  }
+  .tm[data-mode="page"] svg { height: auto; }
+  .tm[data-mode="page"] .tm-legend { padding-inline: var(--space); }
+}

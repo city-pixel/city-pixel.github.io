@@ -195,6 +195,7 @@ function mount(container, payload, root, aroot) {
   // R328: open on a Boston decade the page names (data-start, or ?year=), not on the oldest picture
   const asked = +(new URLSearchParams(location.search).get("year") || container.dataset.start || 0);
   let year = asked >= first && asked <= today && !place ? asked : (data.pictures[0]?.year ?? first);
+  const openingYear = year;
   let page = 0;
   let question = null;
 
@@ -250,16 +251,16 @@ function mount(container, payload, root, aroot) {
     nav.append(heading);
     jump(s.later, later);
     panel.replaceChildren(nav);
-    for (const event of view.events) {
-      const text = [event.year, event.place, event.line].filter(Boolean).join(" · ");
-      panel.append(link(text, root + event.href));
-    }
-    if (!view.pictures.length && !view.events.length) panel.append(element("p", s.empty));
     const grid = element("div", "", "tl-grid");
     for (const p of view.pictures) {
       grid.append(figure(p, root, aroot, !place && repeated.has(p.place) ? s.place : ""));
     }
     panel.append(grid);
+    for (const event of view.events) {
+      const text = [event.year, event.place, event.line].filter(Boolean).join(" · ");
+      panel.append(link(text, root + event.href));
+    }
+    if (!view.pictures.length && !view.events.length) panel.append(element("p", s.empty));
     function changePage(delta) {
       page += delta;
       if (place) setYear(data.pictures[page * PAGE].year);
@@ -291,7 +292,7 @@ function mount(container, payload, root, aroot) {
     axis.replaceChildren();
     tools.replaceChildren(value, element("span", s.guess), button(s.timeline, () => {
       page = 0;
-      year = data.pictures[0].year;
+      year = openingYear;
       browse();
       slider.focus();
     }));
@@ -340,13 +341,16 @@ async function enhance(container) {
   }
 }
 
-if (typeof document !== "undefined" && typeof IntersectionObserver !== "undefined") {
-  const observer = new IntersectionObserver(entries => {
+if (typeof document !== "undefined") {
+  const observer = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(entries => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
       observer.unobserve(entry.target);
       enhance(entry.target);
     }
   }, {rootMargin: "600px"});
-  document.querySelectorAll('[data-amb="timeline"]').forEach(node => observer.observe(node));
+  document.querySelectorAll('[data-amb="timeline"]').forEach(node => {
+    if (node.dataset.start || !observer) enhance(node);
+    else observer.observe(node);
+  });
 }

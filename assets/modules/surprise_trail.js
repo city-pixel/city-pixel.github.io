@@ -181,7 +181,10 @@ function refreshWild(el, stops, visits) {
   if (!image) return;
   const stopId = link => link.pathname.match(/\/stops\/([\w-]+)\.html$/)?.[1];
   const linked = new Set([...card.parentElement.querySelectorAll("a")].map(stopId));
-  const next = freshWild(stops, visits, JSON.parse(el.dataset.visit).id, stopId(card), linked);
+  const current = JSON.parse(el.dataset.visit).id;
+  // Preserve the companion chapter of the Revolution lesson on return visits.
+  if (["ft-08", "ft-10"].includes(current)) return;
+  const next = freshWild(stops, visits, current, stopId(card), linked);
   if (!next) return;
   const {root, src} = el.dataset;
   card.href = root + next.url;

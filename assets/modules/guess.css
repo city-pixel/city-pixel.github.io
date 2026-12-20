@@ -53,3 +53,17 @@
   .guess { margin-block: calc(12 * var(--space, 8px)); font-size: 19px; }
   .guess legend, .guess-value { font-size: 30px; }
 }
+
+/* A reveal inside a moment is not a speaker turn. */
+.ss-moments .guess-reveal p { position: static; padding: 0; margin: 0; }
+@media (max-width: 899px) {
+  .stop [data-amb="story_stage"] form.guess {
+    position: static;
+    z-index: auto;
+    margin: 24px auto 40px;
+    padding: 20px var(--gut);
+  }
+  .stop .guess-reveal { display: block; margin: 16px 0 0; }
+  .stop .guess-reveal[hidden] { display: none; }
+  .stop .guess-pair { margin-bottom: 12px; }
+}

@@ -17,7 +17,7 @@ export function valueText(value, then, today) {
 
 export function enhance(box) {
   const track = box.querySelector(".tnw-track");
-  if (!track.hidden) return;
+  if (box.classList.contains("tnw-ready")) return;
   const slider = track.querySelector("input");
   const line = track.querySelector("span");
   const old = box.querySelector(".tnw-image");
@@ -42,22 +42,8 @@ export function enhance(box) {
   slider.value = 50;
   update();
   box.classList.add("tnw-ready");
-  track.hidden = false;
-  box.querySelector(".tnw-hint").hidden = false;
 }
 
 if (typeof document !== "undefined") {
-  const boxes = document.querySelectorAll('[data-amb="thennow"]');
-  if ("IntersectionObserver" in globalThis) {
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        observer.unobserve(entry.target);
-        enhance(entry.target);
-      }
-    }, { rootMargin: "600px" });
-    boxes.forEach(box => observer.observe(box));
-  } else {
-    boxes.forEach(enhance);
-  }
+  document.querySelectorAll('[data-amb="thennow"]').forEach(enhance);
 }

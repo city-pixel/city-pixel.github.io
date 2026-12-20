@@ -62,6 +62,20 @@
     });
   }
 
+  // Fetch both sides together one viewport before either stop comparison appears.
+  document.querySelectorAll(".stop .tn-sec").forEach(function (section) {
+    function preload() {
+      section.querySelectorAll("img").forEach(function (image) { image.loading = "eager"; });
+    }
+    if (!("IntersectionObserver" in window)) return preload();
+    var observer = new IntersectionObserver(function (entries) {
+      if (!entries[0].isIntersecting) return;
+      observer.disconnect();
+      preload();
+    }, { rootMargin: window.innerHeight + "px" });
+    observer.observe(section);
+  });
+
   document.querySelectorAll("template[data-module]").forEach(function (script) {
     var node = document.querySelector('[data-amb="' + script.dataset.module + '"]');
     function load() { import(new URL(script.content.querySelector("script").getAttribute("src"), document.baseURI).href); }
@@ -70,7 +84,7 @@
       if (!entries[0].isIntersecting) return;
       observer.disconnect();
       load();
-    }, { rootMargin: "600px" });
+    }, { rootMargin: script.dataset.module === "thennow" ? window.innerHeight + "px" : "600px" });
     observer.observe(node);
   });
 
@@ -607,4 +621,27 @@
     });
     d.addEventListener("blur", function () { d.classList.remove("open"); });
   });
+})();
+
+// R381: the homepage lens switch (without script every lens shows, one under the other)
+(function () {
+  var box = document.querySelector(".hm-lens");
+  if (!box) return;
+  var tabs = [].slice.call(box.querySelectorAll('[role="tab"]')), panels = [].slice.call(box.querySelectorAll('[role="tabpanel"]'));
+  box.querySelector(".hm-lens-panels").classList.add("js");
+  var list = box.querySelector(".hm-lens-list"); if (list) list.hidden = true;
+  var bar = box.querySelector(".hm-lens-tabs"); if (bar) bar.hidden = false;
+  function show(i, focus) {
+    tabs.forEach(function (t, j) { t.setAttribute("aria-selected", j === i ? "true" : "false"); t.tabIndex = j === i ? 0 : -1; });
+    panels.forEach(function (p, j) { p.hidden = j !== i; });
+    if (focus) tabs[i].focus();
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener("click", function () { show(i); });
+    t.addEventListener("keydown", function (e) {
+      var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (d) { e.preventDefault(); show((i + d + tabs.length) % tabs.length, true); }
+    });
+  });
+  show(0);
 })();

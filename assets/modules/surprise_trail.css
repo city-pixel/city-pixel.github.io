@@ -34,7 +34,7 @@
 .st-pull :is(button, a) { vertical-align: middle; color: var(--brick); }
 .st-pull [data-amb="surprise"] { font-weight: 650; }
 .st-pull button:hover, .st-forget { text-decoration: underline; }
-.st-pull .st-fallback { font: 19px/1.55 var(--serif); }
+.st-pull .st-fallback { display: inline-block; font: 19px/1.55 var(--serif); }
 
 .st-pull [data-amb="trail"] {
   display: flex;
