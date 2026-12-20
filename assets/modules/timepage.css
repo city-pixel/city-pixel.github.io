@@ -334,3 +334,10 @@
 .tp-chapter[data-era="4"] header { display: block }
 .tp-chapter[data-era="4"] header p { max-width: 44ch }
 .tp-chapter[data-era="4"] header figure { margin-top: 2rem }
+
+.tp .tp-spots {
+  display: inline-block; padding: .75rem 1rem; border-radius: 2rem;
+  font: 650 1rem/1.4 var(--sans); color: var(--paper); background: var(--harbor);
+  text-decoration: none;
+}
+.tp .tp-spots:hover { background: var(--brick) }

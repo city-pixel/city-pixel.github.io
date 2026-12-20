@@ -113,3 +113,10 @@ body.mappage.cm-active { height: 100vh; height: 100dvh; overflow: hidden; oversc
 .cm-full { display: inline-block; padding-block: 8px; font-weight: 600; }
 .cm-cardtop:has(.cm-step) .cm-where { flex-basis: 100%; padding-top: 12px; }
 .cm-cardtop:has(.cm-step) .cm-where ~ .cm-step { margin-right: auto; }
+
+.cm .cm-spots {
+  flex: none; display: inline-flex; align-items: center; min-height: 44px;
+  padding-inline: 12px; font: 650 15px/1.2 var(--sans); color: var(--brick);
+  white-space: nowrap; text-decoration: none;
+}
+.cm .cm-spots:hover { text-decoration: underline }

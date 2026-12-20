@@ -1,0 +1,127 @@
+/* Immersive document. Same palette and system type as site.css, no player shell. */
+:root {
+  --ink: #1D2327; --paper: #F6F1E9; --harbor: #1F4E5F; --brick: #9C3D2A; --gold: #B8892B;
+  --sans: system-ui, -apple-system, sans-serif;
+  --serif: ui-serif, "Iowan Old Style", Palatino, Georgia, serif;
+  --edge: max(18px, 4vw, env(safe-area-inset-left), env(safe-area-inset-right));
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0; color: var(--ink); background: var(--paper); font: 1rem/1.5 var(--sans); overflow-wrap: anywhere }
+button, summary { cursor: pointer; font: inherit }
+button { background: none; color: inherit; border: 0; padding: 0 }
+a { color: var(--harbor); text-underline-offset: .2em }
+a, button, summary { min-height: 44px }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px }
+article:focus, #spots:focus { outline: none }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+.screen {
+  position: relative; isolation: isolate; display: grid; grid-template-rows: auto 1fr auto;
+  min-height: 100vh; min-height: 100svh; background: var(--ink); color: var(--paper);
+  -webkit-user-select: none; user-select: none;
+}
+.frame {
+  --cut: 50%; position: absolute; inset: 0; display: flex; align-items: center;
+  touch-action: pan-y pinch-zoom; overflow: hidden;
+}
+.frame img { width: 100%; height: 100%; object-fit: contain; pointer-events: none }
+.pane { width: var(--cut); height: 100%; overflow: hidden; pointer-events: none }
+.pane + .pane { width: calc(100% - var(--cut)) }
+.ready .frame { cursor: ew-resize }
+.ready .frame:focus-within { outline: 4px solid var(--gold); outline-offset: -5px }
+.frame input { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none }
+/* Time uses center-cover in a 3:4 frame. Crop that frame as a unit on tall
+   phones and keep it intact on wider screens. Separate angles never overlap. */
+.ready:not(.full) .wipe .frame { margin-inline: auto; max-width: 75vh; max-width: 75svh }
+.ready:not(.full) .wipe img {
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 75vh; width: 75svh; object-fit: cover;
+}
+.ready:not(.full) .wipe .pane { position: absolute; inset: 0; width: 100% }
+.ready:not(.full) .wipe .pane:first-child {
+  z-index: 1; clip-path: inset(0 calc(100% - var(--cut)) 0 0);
+}
+.seam { display: none }
+.ready .seam {
+  display: block; position: absolute; z-index: 2; top: 0; bottom: 0; width: 2px; left: var(--cut);
+  transform: translateX(-50%); background: var(--paper); box-shadow: 0 0 4px var(--ink);
+}
+.seam::before {
+  content: "‹  ›"; white-space: pre; position: absolute; top: 46%; left: 50%; transform: translate(-50%,-50%);
+  width: 46px; height: 46px; border-radius: 50%; background: var(--paper); color: var(--ink);
+  text-align: center; font: 600 24px/43px var(--sans); box-shadow: 0 1px 6px var(--ink);
+}
+.years, .rail { position: relative; z-index: 3; padding-inline: var(--edge) }
+.years {
+  display: flex; justify-content: space-between; align-items: start;
+  padding-top: max(26px,env(safe-area-inset-top)); padding-bottom: 10vh;
+  pointer-events: none; background: linear-gradient(var(--ink), transparent);
+  font: 600 clamp(1.4rem,5.9vw,3.3rem)/1.06 var(--serif); font-variant-numeric: tabular-nums;
+}
+.years span { max-width: 48%; text-shadow: 0 1px 4px var(--ink) }
+.years span:last-child { text-align: right }
+.rail {
+  grid-row: 3; padding-bottom: max(14px,env(safe-area-inset-bottom)); touch-action: pan-y pinch-zoom;
+  background: linear-gradient(transparent, var(--ink) 45%); padding-top: 42px;
+}
+h1 { margin: 0 auto 15px; max-width: 24em; text-align: center; text-wrap: balance;
+  font: 600 clamp(1.45rem, 6.6vw, 2.55rem)/1.12 var(--serif); letter-spacing: -.025em; text-shadow: 0 1px 5px var(--ink) }
+:lang(zh-Hans) h1 { font-size: clamp(1.32rem, 5.6vw, 2rem); line-height: 1.35 }
+.controls { max-width: 520px; margin: auto; display: flex; align-items: center; justify-content: space-between; gap: 3px }
+.controls a, .share { display: grid; place-items: center; min-width: 44px; color: inherit; text-decoration: none; font: 1.7rem/1 var(--sans) }
+.controls a:hover, .share:hover { background: var(--harbor); border-radius: 12px }
+.controls .next { background: var(--paper); color: var(--ink); border-radius: 50% }
+.controls .next:hover { background: var(--paper); border-radius: 50%; outline: 2px solid var(--gold) }
+.number { font: 600 .83rem/1 var(--sans); font-variant-numeric: tabular-nums }
+.share svg { width: 24px; height: 24px; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; fill: none }
+.notice:not(:empty) { margin-top: .5rem; font-size: .94rem; text-align: center }
+.notice input { width: min(100%,32rem); font: inherit; user-select: text }
+.mini svg, .chart { background: var(--paper); fill: var(--harbor); border-radius: 7px }
+.mini svg { width: 58px; display: block }
+.pins, .here { fill: var(--brick); stroke: var(--paper); stroke-width: 2px }
+.here { stroke-width: 5px; paint-order: stroke; stroke: var(--ink) }
+.mini .here { stroke-width: 40px }
+.meta, #spots, footer { max-width: 800px; margin: auto; padding: 24px var(--edge) }
+.meta a, .meta button, #spots a:not(small a), footer a { display: inline-flex; align-items: center }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 1.2rem }
+.meta .place { font: 700 1.55rem/1.2 var(--serif); flex: 1 1 65%; color: var(--brick) }
+#note { margin: 0; width: 100% }
+.credits { width: 100%; margin-block: .5rem; font-size: .92rem }
+.meta .cr a { display: inline }
+.meta button { text-decoration: underline; text-underline-offset: .2em }
+.meta button[aria-pressed=true] { font-weight: bold }
+#spots, footer { border-top: 1px solid var(--harbor) }
+.map-head, footer nav { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 8px }
+h2 { font: bold clamp(1.45rem,4vw,2.3rem)/1.2 var(--serif); margin: 0 }
+#near { color: var(--paper); background: var(--harbor); border-radius: 24px; padding-inline: 16px }
+#status, small { font: .88rem/1.5 var(--sans) }
+.chart { display: block; width: 100%; border: 1px solid var(--harbor); cursor: pointer }
+.chart text { font: 600 23px var(--sans); fill: var(--ink); stroke: var(--paper); paint-order: stroke; stroke-width: 6px }
+#choices a, #spots li a { display: flex; width: 100%; padding-block: 8px }
+#choices { max-height: 38vh; overflow-y: auto }
+#spots [aria-current] { font-weight: bold; color: var(--brick) }
+details { margin-top: 1.25rem }
+ul { list-style: none; padding: 0 }
+footer > a { font: 700 1.5rem var(--serif) }
+/* Different views on an upright screen: then above, now below, each as large as it can be. */
+@media (orientation: portrait) {
+  .side .frame { display: block; bottom: var(--foot) }
+  .side { --foot: 158px }
+  .side .pane, .side .pane + .pane { width: 100%; height: 50% }
+  .side .pane + .pane { border-top: 2px solid var(--paper) }
+  .ready:not(.full) .side img { object-fit: cover; object-position: 50% 28% }
+  .ready .side .frame { cursor: auto }
+  .side .seam, .side .frame input { display: none }
+  .side .years { position: absolute; inset: 0 0 var(--foot); display: block; padding: 0; background: none }
+  .side .years span { position: absolute; left: 0; top: 0; max-width: 100%; padding: 12px var(--edge) 12px;
+    background: linear-gradient(90deg, rgb(29 35 39/.82), rgb(29 35 39/.6) 70%, transparent); padding-right: 3rem; text-align: left }
+  .side .years span:last-child { top: 50%; text-align: left }
+  .side .rail { background: var(--ink); min-height: var(--foot); padding-top: 14px }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .years { font-size: 1.5rem; padding-top: 12px }
+  .rail { padding-top: 16px; padding-bottom: max(6px,env(safe-area-inset-bottom)) }
+  h1, :lang(zh-Hans) h1 { margin-bottom: 5px; font-size: 1.25rem }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .controls a, .share { transition: background-color .15s }
+}

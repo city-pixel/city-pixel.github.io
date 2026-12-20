@@ -1248,3 +1248,18 @@ details.short-answer p { margin: 10px 0 0; }
   .boston header img { max-height: 40vh; }
   .boston h1, .boston header p { margin: 0; }
 }
+
+/* A story for today, directly below the six opening stories. */
+.hm-today { margin-block: clamp(32px, 5vw, 72px); }
+.hm-today > a { display: grid; grid-template-columns: minmax(0, 2fr) 3fr; gap: clamp(24px, 5vw, 68px);
+  align-items: center; text-decoration: none; color: var(--ink); }
+.hm-today-photo img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+.hm-today .cr { display: block; margin-top: 4px; color: var(--harbor); font-size: 12px; overflow-wrap: anywhere; }
+.hm-today h2 { margin: 0 0 8px; font: 700 14px/1.4 var(--sans); letter-spacing: .09em; text-transform: uppercase; color: var(--harbor); }
+.hm-today .eyebrow { margin: 0 0 10px; }
+.hm-today-hook { margin-bottom: 16px; font: 700 clamp(24px, 3vw, 40px)/1.16 var(--serif); text-wrap: balance; }
+.hm-today-hook:lang(zh) { line-height: 1.4; }
+.hm-today a:hover .more-link { text-decoration: underline; }
+@media (max-width: 640px) {
+  .hm-today > a { grid-template-columns: 1fr; gap: 14px; }
+}

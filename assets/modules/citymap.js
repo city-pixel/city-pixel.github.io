@@ -525,6 +525,8 @@ class CityMap {
     this.near = tool(tabs, T.near, "M12 3v3M12 18v3M3 12h3M18 12h3M12 7a5 5 0 1 0 0 10a5 5 0 0 0 0-10z", () => this.locate());
     this.tabs = [["all", T.all], ["walks", T.walks], ["pictures", T.pictures], ["lenses", T.lenses], ["time", T.time], ["kinds", T.kinds]]
       .filter(([m]) => m === "pictures" ? this.root.dataset.pictures : m !== "lenses" || this.d.lenses.length).map(([m, t]) => { const b = btn("", t, () => this.mode(m)); b.dataset.m = m; tabs.append(b); return b; });
+    const spots = tabs.querySelector(".cm-spots");
+    if (spots) tabs.insertBefore(spots, tabs.querySelector('[data-m="walks"]'));
     this.sharer = () => tool(document.createDocumentFragment(), T.share, "M12 15V4M8 7.5l4-4l4 4M5 12v7h14v-7", () => this.share(), "cm-icon cm-share");
     tabs.append(this.sharer());
     tool(tabs, T.list, "M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01", () => this.listed(true));
