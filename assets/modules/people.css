@@ -146,3 +146,10 @@
   .pp-index .pp-card figure { grid-row: 1 / 4; }
   .pp-index .pp-card > a { align-self: end; }
 }
+
+/* Keep the portrait and the first line of the life together on phones. */
+@media (max-width: 640px) {
+  .pp-index { padding-block: 1.5rem; }
+  .pp-life { padding-block: 1.5rem; }
+  .pp-life img, .pp-hero img { max-height: 32svh; }
+}

@@ -59,6 +59,30 @@ const chineseStreets = {
   布鲁克莱恩街:"brookline st", 普莱森特街:"pleasant st",
 };
 
+// Input variants only. Resolve to the same local key, never to a guessed parcel.
+const streetVariants = {
+  灯塔街:"比肯街", 烽火街:"比肯街", 宾肯街:"比肯街", 毕肯街:"比肯街",
+  波伊尔斯顿街:"博伊尔斯顿街", 博伊斯顿街:"博伊尔斯顿街", 博伊尔斯顿大街:"博伊尔斯顿街",
+  纽伯利街:"纽伯里街", 纽布里街:"纽伯里街", 纽百利街:"纽伯里街",
+  麻州大道:"麻省大道", 麻省大街:"麻省大道", 麻萨诸塞大道:"麻省大道", 马萨诸塞大街:"麻省大道",
+  英联邦大道:"联邦大道", 联邦大街:"联邦大道",
+  华盛顿大街:"华盛顿街", 查理斯街:"查尔斯街", 查理街:"查尔斯街",
+  亨廷顿大街:"亨廷顿大道", 汉诺弗街:"汉诺威街", 杭廷顿大道:"亨廷顿大道",
+  哈弗广场:"哈佛广场", 百老汇:"百老汇街", 剑桥大街:"剑桥街",
+  特里蒙特街:"特雷蒙特街", 特里蒙街:"特雷蒙特街", 大西洋大街:"大西洋大道"
+};
+const forms = {
+  頓:"顿", 劍:"剑", 橋:"桥", 號:"号", 單:"单", 樓:"楼", 層:"层", 薩:"萨", 諸:"诸",
+  馬:"马", 燈:"灯", 賓:"宾", 畢:"毕", 爾:"尔", 紐:"纽", 聯:"联", 華:"华", 漢:"汉",
+  廣:"广", 場:"场", 達:"达", 學:"学", 國:"国", 會:"会", 園:"园", 蘭:"兰", 鮑:"鲍",
+  樹:"树", 廳:"厅", 館:"馆", 紀:"纪", 萊:"莱", 貝:"贝", 魯:"鲁", 羅:"罗", 賽:"赛",
+  聖:"圣", 約:"约", 澤:"泽", 業:"业", 區:"区", 東:"东", 亞:"亚", 維:"维", 宮:"宫",
+  裡:"里", 倫:"伦", 門:"门", 奧:"奥", 鄧:"邓", 喬:"乔", 匯:"汇", 靈:"灵", 裏:"里",
+  臺:"台", 開:"开", 茲:"兹", 諾:"诺", 費:"费", 蓋:"盖", 遜:"逊", 當:"当",
+  傑:"杰", 農:"农", 滿:"满", 圖:"图", 範:"范", 溫:"温", 歐:"欧",
+  內:"内"
+};
+
 function streetKey(s) {
   const words = s.normalize("NFKD").replace(/['’]/g,"").match(/[a-z0-9]+/g) || [];
   if (words.length === 2 && ["st","street"].includes(words[1])) return words[0] + " st";
@@ -77,6 +101,9 @@ function imperial(metres) {
 
 export function parse(text) {
   let s = text.replace(/½/g," 1/2").normalize("NFKC").trim().toLowerCase().replace(/\./g,"")
+    .replace(/\p{Script=Han}/gu, c=>forms[c] || c)
+    .replace(/^(?:美国[ ,]*)?(?:(?:麻省|麻州|[马麻]萨诸塞州)[ ,]*)?(?=(?:波士顿|剑桥)(?!街|大街))/, "")
+    .replace(/([一-鿿])\s+(?=[一-鿿])/gu,"$1")
     .replace(/#/g," #")
     .replace(/\s+/g," ").replace(/[\s,]+(?:usa|united states(?: of america)?)$/, "")
     .trimStart();
@@ -102,7 +129,7 @@ export function parse(text) {
     s.match(/[\s,]+((?:east |south |west )?boston|cambridge|allston|brighton|charlestown|dorchester|fenway|hyde park|jamaica plain|mattapan|roslindale|west roxbury|roxbury|mission hill|south end|north end|back bay|beacon hill)$/);
   if (city) s = s.slice(0, city.index);
   // Keep 剑桥街 (Cambridge Street) intact, including in 波士顿剑桥街.
-  const prefix = s.match(/^(波士顿|剑桥)(?:市)?(?!街)[\s,]*/u) ||
+  const prefix = s.match(/^(波士顿|剑桥)(?:市)?(?!街|大街)[\s,]*/u) ||
     s.match(/^(boston|cambridge)[\s,]+(?!(?:st|street)\b)(?=.*\p{Script=Han})/u);
   if (prefix) s = s.slice(prefix[0].length);
   const postal = zip ? Number(/^021(?:3[89]|4[012])$/.test(zip)) : null;
@@ -119,14 +146,14 @@ export function parse(text) {
   if (/^\d/.test(s)) {
     if (!numberedName.test(s)) s = s.replace(/[\s,]+\d+[a-z]?$/, "");
   } else if (!numberedName.test(s)) {
-    const last = s.match(/^([^,]+?)(?:[\s,]+|(?<=\p{Script=Han}))(\d+[a-z]?(?:\s*-\s*\d+)?)\s*号?(?:[\s,]+\d+[a-z]?)?$/u);
+    const last = s.match(/^([^,]+?)(?:[\s,]+|(?<=\p{Script=Han})|(?=\d+[a-z]?号$))(\d+[a-z]?(?:\s*-\s*\d+)?)\s*号?(?:[\s,]+\d+[a-z]?)?$/u);
     if (last) s = last[2]+" "+last[1].trim();
   }
   s = s.replace(/^(\d+[a-z]?(?:\s*-\s*\d+)?)\s*(?:号\s*|(?=\p{Script=Han}))/u,"$1 ");
   if (s.includes(",")) return null;
   const match = s.match(/^(?:(\d+[a-z]?(?:\s*-\s*\d+)?)\s+)?(.+)$/);
   if (!match) return null;
-  const key = /[^\x00-\x7F]/.test(match[2]) ? chineseStreets[match[2]] : streetKey(match[2]);
+  const key = /[^\x00-\x7F]/.test(match[2]) ? chineseStreets[streetVariants[match[2]] || match[2]] : streetKey(match[2]);
   const num = (match[1] || "").replace(/\s/g, "").replace(/^0+(?=\d)/,"");
   return key ? {num:num + (half ? " 1/2" : ""), key, town} : null;
 }
@@ -496,7 +523,7 @@ export function mount(section) {
     if (id === ticket) status.textContent = t("Couldn’t load our map data. Please try again.","未能载入地图资料，请重试。");
   }
   const missing = t("We couldn’t find that. Try 700 Boylston St, Boston.",
-                    "没查到这个地址。试试输入波士顿博伊尔斯顿街700号。");
+                    "没查到这个地址。试试波士顿博伊尔斯顿街700号。");
   function offer(message, items, label, select) {
     status.textContent = message;
     choices.replaceChildren();
@@ -519,7 +546,7 @@ export function mount(section) {
     if (!q) {
       status.textContent = /\p{Script=Han}/u.test(value) ?
         t("Please enter the street name in English, for example 137 Beacon St.",
-          "没认出这个地址。请用英文输入街名，例如（137 Beacon St）。") : missing;
+          "没认出这个地址。请只输入街名和门牌号，例如比肯街100号。") : missing;
       return;
     }
     if (correction) q.key = correction;
@@ -547,8 +574,13 @@ export function mount(section) {
       function label(r) {
         const closest = nearest(info.stories,r.point)[0];
         const near = r.near || (r.source!=="cross" && closest && closest[0]<800 ? closest[3] : "");
-        if (zh) return "（"+r.address+"）"+(near ? " 靠近（"+near+"）" : "");
-        return r.address+(near ? t(" near "+near,"（靠近 "+near+"）") : "");
+        if (!zh) return r.address+(near ? " near "+near : "");
+        const town = r.town == null ? "" : r.town ? "剑桥" : "波士顿";
+        const street = Object.keys(chineseStreets).find(k=>chineseStreets[k] === q.key);
+        const house = r.address.match(/^([0-9A-Z-]+) /)?.[1];
+        const prefix = street && house && r.source !== "cross" ? town+street+house+"号" : "";
+        const hint = /[a-z]/i.test(near) ? "（"+near+"）" : near;
+        return prefix+"（"+r.address+"）"+(near ? "，靠近"+hint : "");
       }
       function show(r) {
         present(classify(info,r.point,r.error),label(r),r.point,r.error,{...r,requested:!!q.num});

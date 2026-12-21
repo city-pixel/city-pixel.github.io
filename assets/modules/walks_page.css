@@ -88,3 +88,16 @@
   .vp legend { position:static }
   .wp-route { display:block }
 }
+.vp fieldset[hidden], .vp:not(.full-day) .vp-day,
+.full-day :is(.vp-first,.vp-second,.vp-note) { display:none }
+.vp-day [data-day] { border-left:3px solid var(--gold); padding-left:1em }
+.vp-day [hidden] { display:none }
+@media print {
+  .vp.full-day .vp-day { display:block }
+  .vp-day p { break-inside:avoid }
+  .vp-day:lang(en) a[href^="https://www.mbta.com/"]::after { content:" (" attr(href) ")"; font-size:9pt }
+}
+.vp-static .vp-day [data-day], .vp-day:not(.shelter) .vp-inside,
+.vp-day.shelter .vp-outside { display:none }
+.vp-static:has(.vp-anchor:target) .vp-day { display:block }
+.vp-static:has(.vp-anchor:target) :is(.vp-first,.vp-second,.vp-note,.vp-state) { display:none!important }

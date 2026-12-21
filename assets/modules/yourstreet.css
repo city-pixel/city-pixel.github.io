@@ -58,10 +58,12 @@
 .ys-sources summary { color: var(--harbor); font-weight: bold; }
 @media (max-width: 46rem) {
   .ys-result, .ys-near ol { grid-template-columns: minmax(0,1fr); }
+  .ys-lede { margin-bottom: .5em; }
   .ys-line input { flex-basis: 100%; }
   .ys-line button { flex: 1 1 auto; }
   .ys-try { line-height: 1.25; }
   .ys-try button { text-align: left; }
-  .ys-result { margin-top: .75rem; padding-top: 1.25rem; gap: 1rem; }
+  .ys-result { margin-top: .75rem; padding-top: .75rem; gap: 1rem; }
+  .ys-kicker { margin-bottom: .25rem; }
 }
 [data-amb="yourstreet"] .ys-kicker { scroll-margin-top: calc(var(--top) + 16px); }

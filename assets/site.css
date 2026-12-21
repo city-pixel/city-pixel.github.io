@@ -289,7 +289,7 @@ figcaption a { color: inherit; }
 .allstops { text-align: center; margin: 22px auto 0; }
 .allstops a { font-weight: 650; text-decoration: none; }
 
-[data-expires][hidden], .tips:has([data-expires]):not(:has(li:not([hidden]), details:not([hidden]))) { display: none; }
+[data-expires][hidden], .tips:has([data-expires]):not(:has(li:not([hidden]), details:not([hidden]), .tip-site:not([hidden]))) { display: none; }
 
 /* Keep native playback and the Walks artwork until their controls are ready. */
 .player audio[controls] { width: 100%; }
@@ -924,6 +924,11 @@ dfn.gl:hover::after, dfn.gl:focus::after, dfn.gl.open::after { display: block; o
 .sg-head h1 { font-size: clamp(36px, 5vw, 64px); max-width: 14em; }
 .sg-list { display: grid; gap: clamp(40px, 6vw, 88px); padding-bottom: 96px; max-width: 900px; }
 .sg-item .sg-link { display: block; text-decoration: none; color: inherit; }
+@media (min-width: 760px) {
+  .sg-item:first-child .sg-link { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; }
+  .sg-item:first-child figure { grid-row: 1 / 3; }
+  .sg-item:first-child .sg-fact { align-self: end; }
+}
 .sg-item figure { margin: 0 0 18px; }
 .sg-item .ph { aspect-ratio: 3 / 2; overflow: hidden; border-radius: 12px; background: var(--stone2); }
 .sg-item .ph img { width: 100%; height: 100%; object-fit: cover; }
@@ -1273,4 +1278,34 @@ details.short-answer p { margin: 10px 0 0; }
 .hm-today a:hover .more-link { text-decoration: underline; }
 @media (max-width: 640px) {
   .hm-today > a { grid-template-columns: 1fr; gap: 14px; }
+}
+
+/* Let navigation and practical details reflow at large text sizes. */
+.top nav .nl, .top nav, .top-in { flex-wrap:wrap }
+.route-visits { margin-block:2rem }
+.route-visits details { border-top:1px solid var(--line); padding-block:.35rem }
+.route-visits summary, .facts-fold summary { min-height:44px }
+.practical, .numbers .prose, .vp-day, .visit-date { overflow-wrap:anywhere }
+.amb-search-panel form { display:flex; flex-wrap:wrap; gap:var(--space) }
+.amb-search-panel form input { width:100%; min-width:0 }
+.amb-search-panel form small { flex-basis:100% }
+@media (max-width: 48rem) {
+  .top nav .nl { flex-wrap:wrap }
+  .practical .facts :is(th,td) { display:block; width:auto; padding:.35em 0 }
+}
+/* Leave room for a complete answer below the photograph on short screens. */
+.hero.guide-hero, .stop .hero:has(.standfirst) { min-height: min(46svh, 440px); }
+.story-opening .lede { color: var(--ink); margin: 20px auto; }
+.guide-summary .checked-line { font: 500 13px/1.4 var(--sans); background: none; border: 0; padding: 0; margin-top: 12px; }
+.stop .hero .lede { font-size: clamp(21px, 2vw, 28px); }
+.stop .hero-shade, .place .hero-shade { background: linear-gradient(180deg, transparent, rgba(10,14,16,.8) 78%); }
+.sport-story h1 { font-size: clamp(34px, 5vw, 64px); }
+.sport-story .lede { color: var(--ink); }
+@media (max-width: 640px) {
+  .hero.guide-hero .hero-in, .stop .hero:has(.standfirst) .hero-in { padding: 32px 0 16px; }
+  .hero.guide-hero h1, .stop .hero:has(.standfirst) h1 { font-size: 30px; }
+  .hero.guide-hero .hero-credit .cap { display: none; }
+  .guide-summary p { padding: 12px 16px; margin-top: 16px; }
+  .hero.place-hero .hero-bg { max-height: 34svh; }
+  .sport-story { padding-block: 24px; }
 }

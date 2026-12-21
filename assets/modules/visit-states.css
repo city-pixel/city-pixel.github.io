@@ -47,3 +47,13 @@
 .vp-static #plan-120-heat-adults-night:target,.vp-static #plan-120-heat-adults-night:target ~ .vp-first .vp-race,.vp-static #plan-120-heat-adults-night:target ~ .vp-second .vp-market{display:block}
 .vp-static #plan-120-heat-kids-day:target,.vp-static #plan-120-heat-kids-day:target ~ .vp-first .vp-glass,.vp-static #plan-120-heat-kids-day:target ~ .vp-second .vp-race{display:block}
 .vp-static #plan-120-heat-kids-night:target,.vp-static #plan-120-heat-kids-night:target ~ .vp-first .vp-race,.vp-static #plan-120-heat-kids-night:target ~ .vp-second .vp-market{display:block}
+.vp-static #plan-360-fair-adults-day-history-easy:target ~ .vp-day [data-day="history-easy"]{display:block}
+.vp-static #plan-360-fair-adults-day-history-steady:target ~ .vp-day [data-day="history-steady"]{display:block}
+.vp-static #plan-360-fair-adults-day-books-easy:target ~ .vp-day [data-day="books-easy"]{display:block}
+.vp-static #plan-360-fair-adults-day-books-steady:target ~ .vp-day [data-day="books-steady"]{display:block}
+.vp-static #plan-360-fair-adults-day-buildings-easy:target ~ .vp-day [data-day="buildings-easy"]{display:block}
+.vp-static #plan-360-fair-adults-day-buildings-steady:target ~ .vp-day [data-day="buildings-steady"]{display:block}
+.vp-static #plan-360-fair-adults-day-speech-easy:target ~ .vp-day [data-day="speech-easy"]{display:block}
+.vp-static #plan-360-fair-adults-day-speech-steady:target ~ .vp-day [data-day="speech-steady"]{display:block}
+.vp-static #plan-360-fair-adults-day-streets-easy:target ~ .vp-day [data-day="streets-easy"]{display:block}
+.vp-static #plan-360-fair-adults-day-streets-steady:target ~ .vp-day [data-day="streets-steady"]{display:block}

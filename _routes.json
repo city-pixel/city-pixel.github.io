@@ -1,1 +1,1 @@
-{"version": 1, "include": ["/media/audio/*"], "exclude": []}
+{"version": 1, "include": ["/media/audio/*", "/search"], "exclude": []}

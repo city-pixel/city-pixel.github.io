@@ -707,3 +707,11 @@
   });
   show(0);
 })();
+
+// On an error page a base URL points links at the site root.
+document.querySelector("[data-skip-main]")?.addEventListener("click", function () {
+  var main = document.getElementById("main");
+  main.tabIndex = -1;
+  main.focus();
+  main.scrollIntoView();
+});
