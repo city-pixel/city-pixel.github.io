@@ -116,6 +116,13 @@ function gestures(rail, root = rail, active = () => true) {
   }, true);
 }
 
+export function bindGestures(article) {
+  compare(article);
+  gestures(article.querySelector(".rail"));
+  const frame = article.querySelector(".frame");
+  gestures(frame, article, () => stacked(frame));
+}
+
 async function share(article, url, zh) {
   const text = article.querySelector(".hook").textContent;
   const notice = article.querySelector(".notice");
@@ -154,16 +161,13 @@ function init(main) {
     return r.json();
   };
   function prepare(url, next) {
-    compare(article);
-    gestures(article.querySelector(".rail"));
-    const frame = article.querySelector(".frame");
-    gestures(frame, article, () => stacked(frame));
+    bindGestures(article);
     const id = article.dataset.id;
     const button = article.querySelector(".share");
     button.hidden = false;
     button.onclick = () => share(article, url, zh);
     const fit = article.querySelector(".fit");
-    fit.hidden = !article.querySelector(".wipe");
+    fit.hidden = false;  // Stacked portrait photos are cropped too.
     fit.onclick = () => {
       const full = article.classList.toggle("full");
       fit.setAttribute("aria-pressed", String(full));

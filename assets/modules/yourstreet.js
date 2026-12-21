@@ -10,7 +10,7 @@ const aliases = {
 // Chinese names paired with English signs in the guides, walks and Your street.
 // Keys on the right are exact entries in the local street directory.
 const chineseStreets = {
-  橡子街:"acorn st", 阿加西路:"agassiz rd", 阿灵顿街:"arlington st",
+  海港大道:"seaport blvd", 橡子街:"acorn st", 阿加西路:"agassiz rd", 阿灵顿街:"arlington st",
   阿什街:"ash st", 大西洋大道:"atlantic ave", 鲍德温巷:"baldwin pl",
   炮台街:"battery st", 比奇街:"beach st", 比肯街:"beacon st",
   贝德福德街:"bedford st", 伯克莱街:"berkeley st", 布莱克斯通街:"blackstone st",
@@ -96,8 +96,10 @@ export function parse(text) {
   const zip = s.match(/\b(\d{5})(?:-\d{4})?$/)?.[1];
   if (zip && !/^02(?:1(?:0[89]|1\d|2\d|3[01245689]|4[012]|63|99)|2(?:01|03|10|15))$/.test(zip)) return null;
   s = s.replace(/\b\d{5}(?:-\d{4})?$/, "").replace(/[\s,]+(?:ma|massachusetts)?\s*$/, "").trim();
+  // A neighborhood may precede a second comma and the city in postal labels.
+  s = s.replace(/,\s*(?:allston|brighton|charlestown|dorchester|east boston|fenway|hyde park|jamaica plain|mattapan|roslindale|west roxbury|roxbury|mission hill|south end|north end|south boston|back bay|beacon hill),\s*boston$/, ", boston");
   const city = s.match(/[\s,]*(波士顿|剑桥)市?$/u) ||
-    s.match(/[\s,]+((?:east |south |west )?boston|cambridge|allston|brighton|charlestown|dorchester|fenway|hyde park|jamaica plain|mattapan|roslindale|roxbury)$/);
+    s.match(/[\s,]+((?:east |south |west )?boston|cambridge|allston|brighton|charlestown|dorchester|fenway|hyde park|jamaica plain|mattapan|roslindale|west roxbury|roxbury|mission hill|south end|north end|back bay|beacon hill)$/);
   if (city) s = s.slice(0, city.index);
   // Keep 剑桥街 (Cambridge Street) intact, including in 波士顿剑桥街.
   const prefix = s.match(/^(波士顿|剑桥)(?:市)?(?!街)[\s,]*/u) ||
@@ -181,10 +183,16 @@ function gap([x,y], ring, open=false) {
 // Conservative windows inside the areas described by the sources. These are editorial
 // limits for district stories, never proposed historic boundaries or dated polygons.
 const zones = Object.entries({
+  // Interior windows around the sites in content/landfill.json.
+  village: [[42.3505,-71.0701],[42.3504,-71.0677],[42.3493,-71.0674],[42.3492,-71.0696]],
+  victory: [[42.3457,-71.095],[42.3456,-71.0934],[42.3445,-71.0937],[42.3444,-71.0955]],
+  field: [[42.3421,-71.0973],[42.3419,-71.0958],[42.3406,-71.0962],[42.3408,-71.0977]],
   // Mill Dam to seawall, from Arlington to Massachusetts Avenue.
   // 200 feet beyond the north side of the road (Back Bay Houses, 1854 agreement).
   dam: [[42.3560,-71.0727],[42.3515,-71.0895],[42.3508,-71.0895],[42.35535,-71.0727]],
   garden: [[42.3557,-71.069],[42.355,-71.072],[42.3521,-71.0704],[42.3527,-71.0674]],
+  // Inside the former rail yard south of Boylston, separate from the residential fill dates.
+  yard: [[42.34795,-71.08375],[42.3487,-71.0803],[42.3481,-71.0802],[42.3463,-71.08255],[42.3465,-71.08375]],
   bay: [[42.356,-71.0718],[42.3516,-71.089],[42.3469,-71.0873],[42.3483,-71.077],[42.3515,-71.0709]],
   // Back Bay Houses: filled to Massachusetts Avenue by 1881, the last blocks west in the early
   // 1880s. Marlborough Street only. Gravelly Point, natural land, came up to Commonwealth Avenue.
@@ -277,7 +285,8 @@ export function matchAddress(query, [name,crossings,rows]) {
     if (alternative) {
       // Nearest in street numbering, never interpolate a position between lots.
       const best = group.reduce((a,b)=>delta(b)<delta(a) ||
-        (delta(b)===delta(a) && b[0].length<a[0].length) ? b : a);
+        (delta(b)===delta(a) && (b[0].length<a[0].length ||
+          (b[0].length===a[0].length && b[5]==="p" && a[5]!=="p"))) ? b : a);
       hits = group.filter(r=>r[0]===best[0]);
     }
     const rank = r=>(r[5].startsWith("s") ? 0 : 4) + (r[0]===num ? 0 : 2) + Number(r[5]==="p");
@@ -399,10 +408,14 @@ export function mount(section) {
     if (reading[4] !== info.page) proof(reading[4], t("District history","地区史料"));
     if (area === "pond") proof(info.cityPond,t("City archaeology report","市考古报告"));
     proof(info.page,t("1775 plan","1775年地图"));
+    const special = record?.source.startsWith("s") ? info.sites[Number(record.source.slice(1))] : null;
     if (record) {
-      const special = record.source.startsWith("s") ? info.sites[Number(record.source.slice(1))] : null;
       if (special) {
-        lines.push(special[0]);
+        if (special[1] === reading[4]) {
+          lines[0] = special[0];
+        } else {
+          lines.push(special[0]);
+        }
         proof(special[1],t("Site history or record","地点资料"));
       }
       if (record.alternative && record.requested) {
@@ -412,13 +425,14 @@ export function mount(section) {
       if (record.range)
         notes.push(t("This lot is listed as "+record.range+".", "这块地登记的门牌范围是 "+record.range+" 号。"));
       notes.push(record.source === "cross" ? t("Approximate crossing.","路口位置为近似值。") :
+        special && error > 100 ? t("The record gives the address. The pin shows the block only.","资料列有门牌，圆点只标出大致街区。") :
         special ? t("Approximate landmark position.","地标位置为近似值。") :
         record.source === "o" ? t("Approximate OpenStreetMap position.","位置来自开放街图，为近似值。") :
         t("The pin marks the parcel approximately. Several buildings may share it.","圆点只标出地块的大致位置。一个地块上可能有多栋建筑。"));
     } else if (!overview) {
       notes.push(t("We can’t identify a particular building from this point.","单凭这个点无法认定是哪栋楼。"));
     }
-    if (["bay","dam","south","flats","hill","logan","charles","pond","square","port"].includes(area))
+    if (["field","victory","village","garden","hay","bay","yard","dam","south","flats","hill","logan","charles","pond","square","port"].includes(area))
       notes.push(t("The history covers the area. Your lot may differ.","这段沿革说的是整个片区，单块地的情况可能不同。"));
     if (["unknown","edge"].includes(area) && !overview) {
       const d = Math.min(gap(point,info.shore,true),gap(point,info.pond));
@@ -428,7 +442,7 @@ export function mount(section) {
         t("The nearest shore we can trace on the 1775 town plan is about "+imperial(d)+" away.",
           "在1775年的老城地图上，离这里最近的一段已知岸线约有"+km+"公里远。"));
     }
-    $(".ys-kicker").textContent = reading[2];
+    $(".ys-kicker").textContent = special?.[2] || reading[2];
     $("#ys-heading").textContent = title;
     $(".ys-answer").textContent = lines.join(zh ? "" : " ");
     $(".ys-confidence").textContent = notes.join(zh ? "" : " ");
@@ -482,7 +496,7 @@ export function mount(section) {
     if (id === ticket) status.textContent = t("Couldn’t load our map data. Please try again.","未能载入地图资料，请重试。");
   }
   const missing = t("We couldn’t find that. Try 700 Boylston St, Boston.",
-                    "没查到这个地址。试试输入 700 Boylston St, Boston。");
+                    "没查到这个地址。试试输入波士顿博伊尔斯顿街700号。");
   function offer(message, items, label, select) {
     status.textContent = message;
     choices.replaceChildren();
@@ -505,7 +519,7 @@ export function mount(section) {
     if (!q) {
       status.textContent = /\p{Script=Han}/u.test(value) ?
         t("Please enter the street name in English, for example 137 Beacon St.",
-          "没认出这个地址。请用英文输入街名，例如 137 Beacon St。") : missing;
+          "没认出这个地址。请用英文输入街名，例如（137 Beacon St）。") : missing;
       return;
     }
     if (correction) q.key = correction;
@@ -522,7 +536,7 @@ export function mount(section) {
         const keys = suggestions(q.key,directory);
         if (!keys.length) { status.textContent = missing; return; }
         offer(t("Did you mean one of these streets?","你要找的是下面的街道吗？"),keys,
-          k=>k.replace(/\b[a-z]/g,c=>c.toUpperCase()),k=>lookup(value,k));
+          k=>zh ? "（"+k+"）" : k.replace(/\b[a-z]/g,c=>c.toUpperCase()),k=>lookup(value,k));
         return;
       }
       const [block,common] = await Promise.all([get("area"+index), info || get(lang)]);
@@ -533,6 +547,7 @@ export function mount(section) {
       function label(r) {
         const closest = nearest(info.stories,r.point)[0];
         const near = r.near || (r.source!=="cross" && closest && closest[0]<800 ? closest[3] : "");
+        if (zh) return "（"+r.address+"）"+(near ? " 靠近（"+near+"）" : "");
         return r.address+(near ? t(" near "+near,"（靠近 "+near+"）") : "");
       }
       function show(r) {

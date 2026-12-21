@@ -241,7 +241,7 @@ export async function loadIndex(src, titlesOnly = false) {
   const chunks = [...new Set(rows.map(row => row.chunk).filter(Number.isInteger))];
   const bodies = Object.assign({}, ...await Promise.all(chunks.map(i =>
     load(src.replace(/\.json$/, "." + i + ".json")))));
-  return prepare(rows.map(row => ({...row, body: bodies[row.url]})), bodies.han);
+  return prepare(rows.map(row => ({...row, body: bodies[row.url]})).concat(bodies.links || []), bodies.han);
 }
 
 export function sentence(text, query) {

@@ -1,0 +1,28 @@
+.inquiry main > .wrap { max-width: 46rem; font: 1.15rem/1.55 var(--serif); overflow-wrap: anywhere; }
+.inquiry main > header.wrap { padding-top: 2rem; }
+.inquiry main h1 { font-size: clamp(2rem, 5vw, 3.6rem); line-height: 1.13; }
+.inquiry main h2 { font-size: clamp(1.5rem, 4vw, 2.2rem); margin: 1.5em 0 .55em; }
+.inquiry main p { margin: .85em 0; }
+.inquiry main a, .inquiry summary { color: var(--harbor); text-decoration: underline; }
+.inquiry summary { cursor: pointer; }
+.inquiry .n-photo img { display: block; width: 100%; max-height: 36vh; object-fit: contain; }
+.inquiry .n-photo figcaption, .inquiry .n-proof, .inquiry .n-bars { font: 1rem/1.5 var(--sans); }
+.inquiry .n-bars { font-variant-numeric: tabular-nums; margin: 1.25em 0; }
+.n-bars b { display: block; margin: .8em 0 .3em; }
+.n-bars i { display: block; height: .95rem; background: var(--harbor); }
+.n-bars i[data-current], .n-bars i.n-alt { background: var(--brick); }
+.n-bars [data-controls] { padding: 1em 0; border-block: 1px solid var(--gold); }
+.n-bars input { display: block; width: 100%; height: 44px; accent-color: var(--brick); }
+.n-bars output { display: block; color: var(--brick); font-weight: bold; }
+.n-bars button { background: transparent; color: var(--harbor); border: 0; text-decoration: underline; font: inherit; cursor: pointer; min-height: 44px; }
+.inquiry :focus-visible { outline: 3px solid var(--brick); outline-offset: 3px; }
+.inquiry #lesson { scroll-margin-top: 8rem; }
+@media print {
+  body.inquiry > :not(main), body.inquiry main > :not(.class-sheet), body.inquiry .class-sheet button { display: none; }
+  body.inquiry main .class-sheet { margin: 0; padding: 0; font: 11pt/1.35 var(--serif); }
+  body.inquiry main .class-sheet h2 { margin-top: 0; font-size: 18pt; }
+  body.inquiry main .class-sheet li { break-inside: avoid; padding: 4mm 0 14mm; border-bottom: 1px solid var(--ink); }
+}
+aside.n-links { margin-block: 2rem; padding-block: .7rem; border-block: 1px solid var(--gold); }
+aside.n-links p { margin: .7rem 0; line-height: 1.5; }
+aside.n-links a { color: var(--harbor); text-decoration: underline; }

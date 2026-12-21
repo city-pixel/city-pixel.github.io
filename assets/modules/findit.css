@@ -62,3 +62,11 @@
   .findit button, .findit summary, .findit-dot, .findit-ring,
   .findit-hunt details, .findit-hunt summary { display: none; }
 }
+.findit-pair { scroll-margin-top: 8rem; }
+.findit-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-block: 1rem; }
+.findit-options summary img { display: block; width: 100%; aspect-ratio: 4/3; object-fit: contain; }
+.findit-options summary { display: block; text-decoration: underline; }
+.findit-options details[open] summary { border-bottom: 3px solid currentColor; }
+.findit-options details[open][data-right="1"] summary { color: var(--harbor); }
+.findit-options a { font: .8rem/1.4 var(--sans); }
+@media (max-width: 32rem) { .findit-options { grid-template-columns: 1fr; } }

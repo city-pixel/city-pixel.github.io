@@ -125,3 +125,5 @@ footer > a { font: 700 1.5rem var(--serif) }
 @media (prefers-reduced-motion: no-preference) {
   .controls a, .share { transition: background-color .15s }
 }
+
+@media (orientation: landscape) { .side + .meta .fit { display: none } }

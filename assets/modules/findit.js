@@ -19,6 +19,16 @@ export function tapPoint(rect, x, y) {
 let disclosureId = 0;
 
 export function enhance(root) {
+  if (root.hasAttribute?.("data-pair")) {
+    const choices = root.querySelectorAll("details");
+    for (const choice of choices) {
+      choice.addEventListener("toggle", () => {
+        if (!choice.open) return;
+        for (const other of choices) if (other !== choice) other.open = false;
+      });
+    }
+    return;
+  }
   const button = root.querySelector("button");
   if (!button || !button.hidden) return;
   const frame = root.querySelector(".findit-frame");
