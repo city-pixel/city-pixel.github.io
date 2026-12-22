@@ -84,6 +84,8 @@ body.mappage.cm-active { height: 100vh; height: 100dvh; overflow: hidden; oversc
   .mappage.cm-active .top-in { padding-inline: 14px; }
   .mappage.cm-active .top nav .nl { justify-content: space-between; overflow-x: auto; }
   .mappage.cm-active .top nav .nl a { padding-inline: 7px; }
+  /* R509: the floating bar is narrower than the page's own, so the six doors and the language need less air to share a row. */
+  @media (max-width: 480px) { .mappage.cm-active .top-in { padding-inline: 8px; } .mappage.cm-active .top nav .nl { flex-wrap: nowrap; } .mappage.cm-active .top nav .nl a { padding-inline: 1px; min-width: 36px; } .mappage.cm-active .top nav .nl a.lang { padding-inline: 9px; } .mappage.cm-active .top nav .nl a.lang::before { inset-inline: 1px; } }
   .cm-pickd .cm-share { display: grid; }
   .cm-dock { left: 0; right: 0; bottom: 0; translate: none; width: 100%; border-radius: 18px 18px 0 0; padding-bottom: env(safe-area-inset-bottom); } .cm-open .cm-dock { visibility: hidden; }
   .cm-tabs { gap: 0; padding: 4px 3px; } .cm-tabs button { padding: 0 11px; min-width: 42px; } .cm-tabs .cm-share, .cm-tools button:not(.cm-share), .cm-open .cm-tools, .cm:has(.cm-pickd) .cm-tools { display: none; }

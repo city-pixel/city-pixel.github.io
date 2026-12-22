@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["WVTGVQ959M.com.jinhuazhao.audiotour"],
+        "components": [
+          { "/": "/tours/*/stops/*", "comment": "A stop's page: opens that stop in Ambler" },
+          { "/": "/zh/tours/*/stops/*", "comment": "The same, from its Chinese page" }
+        ]
+      }
+    ]
+  }
+}

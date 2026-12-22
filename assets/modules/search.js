@@ -75,6 +75,15 @@ function grams(word) {
   return chars.slice(1).map((c, i) => chars[i] + c);
 }
 const filler = /^(a|an|the|is|are|did|do|does|was|were|in|at|to|on|by|of|and|for|can|i|you|get|what|whats|where|when|how|why|who|with|from|see|so|much|real)$/;
+// Words about a visit or a kind of answer. They help to rank, but a page
+// that never says "tickets" can still be the answer to "tickets Gardner".
+const soft = /^(boston|tickets?|prices?|costs?|fees?|admission|entry|hours?|open|opening|clos(?:e|ed|ing)|times?|visit(?:ing|ors?)?|tours?|things?|places?|best|great|good|histor(?:y|ic)|facts?|near(?:by)?|take|go|use|find|show|there|this|my|me|about|today|cheap|downtown|city)$/;
+const softZH = /门票|票价|多少钱|价格|价钱|收费|(?:开放|营业)?时间|几点[开关]?[门放]?|怎么[走去玩坐]|如何|可以|能不能|能|参观|进去|历史|故事|介绍|附近|地方|哪[里儿]|市中心|波士顿|[从到看吗的在有去坐]/g;
+// One page answers these wherever the reader is standing.
+const answers = [
+  [/^(?:toilets?|restrooms?|bathrooms?|washrooms?|wc)$/, /厕所|洗手间|卫生间|公厕/, "guides/accessible-walks.html"],
+  [/^(?:rents?|housing|apartments?)$/, /房[价租]|租房|买房/, "lenses/money.html#why-why-is-boston-rent-so-high-and-what-does-a-household-pay"],
+];
 const expand = {st:"street", ave:"avenue", rd:"road", sq:"square"};
 
 function oneEdit(a, b) {
@@ -154,9 +163,12 @@ export function rank(index, query, near = []) {
     return t;
   });
   const chinese = han.test(phrase);
+  const answer = answers.find(([en, zh]) => zh.test(phrase) || terms.some(t => en.test(t)));
+  const needed = terms.filter(t => !soft.test(t) && !answer?.[0].test(t));
+  const must = needed.length ? needed : terms;
   const numbers = terms.filter(t => /^\d+$/.test(t));
   const named = name => name.length >= 2 && ` ${phrase} `.includes(` ${name.replace(/^the /, "")} `);
-  const weak = chinese ? !grams(phrase).some(g => frequency.get(g) === 1) : terms.length > 1;
+  const weak = chinese ? !grams(phrase).some(g => frequency.get(g) === 1) : must.length > 1;
   const hits = [], extra = [];
   for (const doc of index) {
     const name = doc.labels.slice(0, doc.row.places ? 2 : 1).some(named);
@@ -166,29 +178,41 @@ export function rank(index, query, near = []) {
       const prefix = /^\d+$/.test(term) || !bases.length && !vocabulary.has(term);
       const field = doc.fields.findIndex(words => matches(words, term, prefix, bases));
       if (field < 0) {
+        if (!must.includes(term)) continue;
         score = 0;
         break;
       }
-      if (field < 3) strong = true;
+      if (field < 3 && must.includes(term)) strong = true;
+      if (!must.includes(term)) {
+        score += .5;
+        continue;
+      }
       score += [6, 3, 1, 1][field];
       if (field === 1 && ["guide","door"].includes(doc.row.kind)) score += 2;
       if (doc.fields[field].includes(term)) score++;
     }
+    if (answer && doc.row.url === answer[2]) score += 99;
     if (!score) {
       if (name && numbers.every(n => doc.weights.has(n)) &&
           (doc.labels[0].length > 2 || terms.every(t => t.length > 1))) extra.push(doc);
       continue;
     }
-    if (!strong && !numbers.length && weak &&
+    if (!strong && score < 99 && !numbers.length && weak &&
         !index.some(d => d.row.url === doc.row.url && d.labels.includes(phrase))) continue;
     if (name) score += 18;
-    if ([phrase, terms.join(" ")].some(s => doc.labels.includes(s))) score += 20 * terms.length;
+    if (terms.length > 2 && doc.labels.some(l => l.includes(phrase))) score += 9;
+    if ([phrase, terms.join(" "), must.join(" ")].some(s => doc.labels.includes(s))) score += 20 * terms.length;
     else if (doc.labels[0].startsWith(phrase)) score += 5 * terms.length;
     hits.push({score, row: doc.row});
   }
+  if (!hits.length && chinese) {
+    const rest = phrase.replace(softZH, " ").match(/\S{2,}/g)?.join(" ");
+    const found = rest && phrase.match(softZH)?.some(w => w === "吗" || w.length > 1) ? rank(index, rest, near) : [];
+    if (found.length) return found;
+  }
   if (!hits.length && index.some(d => d.row.chunk != null && d.row.body === undefined)) return [];
-  if (!chinese && terms.length >= 3 || !hits.length)
-    addRelated(index, hits, terms, chinese, near, question, numbers, joined);
+  if (!chinese && must.length >= 3 || !hits.length)
+    addRelated(index, hits, must, chinese, near, question, numbers, joined);
   hits.sort((a,b) => b.score - a.score);
   hits.splice(hits.length > 2 ? 0 : 1, 0, ...extra);
   const rows = hits.map(hit => hit.row);

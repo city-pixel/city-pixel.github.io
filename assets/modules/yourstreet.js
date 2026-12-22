@@ -57,6 +57,11 @@ const chineseStreets = {
   胡桃街:"walnut st", 华盛顿街:"washington st", 西大道:"western ave",
   柳树街:"willow st", 温特街:"winter st", 麻省大道:"massachusetts ave",
   布鲁克莱恩街:"brookline st", 普莱森特街:"pleasant st",
+  // Chinatown and the streets around it.
+  哈里森大道:"harrison ave", 泰勒街:"tyler st", 埃塞克斯街:"essex st", 尼兰街:"kneeland st",
+  平安街:"ping on st", 橡树街:"oak st", 大同街:"tai tung st", 金斯顿街:"kingston st",
+  林肯街:"lincoln st", 肖马特大道:"shawmut ave", 哥伦布大道:"columbus ave",
+  牛奶街:"milk st", 富兰克林街:"franklin st", 弗利特街:"fleet st", 多切斯特大道:"dorchester ave",
 };
 
 // Input variants only. Resolve to the same local key, never to a guessed parcel.
@@ -69,7 +74,9 @@ const streetVariants = {
   华盛顿大街:"华盛顿街", 查理斯街:"查尔斯街", 查理街:"查尔斯街",
   亨廷顿大街:"亨廷顿大道", 汉诺弗街:"汉诺威街", 杭廷顿大道:"亨廷顿大道",
   哈弗广场:"哈佛广场", 百老汇:"百老汇街", 剑桥大街:"剑桥街",
-  特里蒙特街:"特雷蒙特街", 特里蒙街:"特雷蒙特街", 大西洋大街:"大西洋大道"
+  特里蒙特街:"特雷蒙特街", 特里蒙街:"特雷蒙特街", 大西洋大街:"大西洋大道",
+  夏利臣街:"哈里森大道", 哈里逊大道:"哈里森大道", 哈里森街:"哈里森大道", 必珠街:"比奇街", 哈德森街:"哈德逊街",
+  艾塞克斯街:"埃塞克斯街", 尼尔兰街:"尼兰街"
 };
 const forms = {
   頓:"顿", 劍:"剑", 橋:"桥", 號:"号", 單:"单", 樓:"楼", 層:"层", 薩:"萨", 諸:"诸",
@@ -234,7 +241,33 @@ const zones = Object.entries({
   hay: [[42.3665,-71.106],[42.3637,-71.101],[42.3565,-71.103],[42.357,-71.112],[42.362,-71.112]]
 }).map(([name, pts]) => [name, pts.map(p=>xy(...p))]);
 
+// The place pages' own reading of the 1775 map (timemap.on_made_land), as drawn there.
+// It stops short of the edge of the sheet at the Neck, and of South Boston, which that outline leaves out.
+function rings(info, name) {
+  const [left,top,w,h] = info.cell;
+  return (info.rings ||= {})[name] ||= info[name].map(flat=>{
+    let x = 0, y = 0;
+    const ring = [];
+    for (let i=0;i<flat.length;i+=2) ring.push([left+w*(x+=flat[i]), top+h*(y+=flat[i+1])]);
+    return ring;
+  });
+}
+
+export function survey(info, point) {
+  const [x,y] = point;
+  if (!info.made || y > 980 || (x > 500 && y > 100)) return null;
+  const within = name => rings(info,name).reduce((hit,ring)=>hit !== inside(point,ring), false);
+  return within("made") ? "filled" : within("old") ? "land" : null;
+}
+
 export function classify(info, point, error=0) {
+  const area = reading(info, point, error);
+  if (area !== "unknown" || !(error <= 150)) return area;
+  const side = survey(info, point);
+  return side && Math.min(...rings(info,"old").map(r=>gap(point,r))) <= 60 + error ? "edge" : side || area;
+}
+
+function reading(info, point, error) {
   if (!Number.isFinite(error) || error > 150) return "unknown";
   for (const [name,ring] of zones) {
     if (inside(point, ring) && gap(point, ring) > error) return name === "baywest" ? "bay" : name;
@@ -461,6 +494,10 @@ export function mount(section) {
     }
     if (["field","victory","village","garden","hay","bay","yard","dam","south","flats","hill","logan","charles","pond","square","port"].includes(area))
       notes.push(t("The history covers the area. Your lot may differ.","这段沿革说的是整个片区，单块地的情况可能不同。"));
+    const side = area === "edge" && !overview && survey(info,point);
+    if (side) lines.push(side === "filled" ?
+      t("As drawn, the 1775 map puts it on land filled since.","照1775年的地图看，这里是后来填出来的地。") :
+      t("As drawn, the 1775 map puts it on land.","照1775年的地图看，这里当年就是陆地。"));
     if (["unknown","edge"].includes(area) && !overview) {
       const d = Math.min(gap(point,info.shore,true),gap(point,info.pond));
       const km = Math.max(.1,Math.round(d/100)/10);

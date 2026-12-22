@@ -226,6 +226,8 @@ function init(main) {
       article.replaceWith(view);
       article = view;
       document.title = item.title;
+      const cite = document.querySelector("footer [data-cite]");
+      if (cite && item.cite) cite.outerHTML = item.cite;
       prepare(item.url, warm);
       status.textContent = privacy;
       window.scrollTo(0, 0);
