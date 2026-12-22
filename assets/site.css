@@ -1309,3 +1309,39 @@ details.short-answer p { margin: 10px 0 0; }
   .hero.place-hero .hero-bg { max-height: 34svh; }
   .sport-story { padding-block: 24px; }
 }
+
+/* R492: 25 stories that explain Boston. A numbered list to read down, not a wall of cards. */
+.st25-head { padding-top: clamp(40px, 7vw, 88px); padding-bottom: 8px; }
+.st25-head h1 { font-size: clamp(34px, 5vw, 62px); max-width: 14em; text-wrap: balance; }
+.st25 { list-style: none; margin: 0 auto; max-width: 900px; }
+.st25 li { display: grid; grid-template-columns: 56px minmax(0, 1fr) 210px; gap: 4px 24px; padding: 30px 0; border-top: 1px solid var(--line); scroll-margin-top: 90px; }
+.st25-n { font: 500 30px/1.15 var(--serif); color: var(--brick); font-variant-numeric: tabular-nums; }
+.st25 h2 { font-size: clamp(21px, 2.2vw, 27px); line-height: 1.22; margin: 0 0 8px; text-wrap: balance; }
+.st25 h2 a { color: inherit; text-decoration: none; }
+.st25 h2 a:hover, .hm-start h2 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+.st25 p { margin: 0 0 8px; }
+.st25 .st25-where { font-size: 14.5px; color: var(--ink2); margin: 0; }
+.st25 figure { margin: 0; }
+.st25 .ph { aspect-ratio: 4 / 3; overflow: hidden; border-radius: 10px; background: var(--stone2); }
+.st25 .ph img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--focus, 50% 50%); }
+.st25 figcaption { font-size: 12.5px; margin-top: 5px; overflow-wrap: anywhere; }
+.st25 figcaption .cap { display: none; }
+.st25 li:first-child { grid-template-columns: 56px minmax(0, 1fr); border-top: 0; padding-bottom: 44px; }
+.st25 li:first-child figure { grid-column: 1 / -1; order: -1; margin-bottom: 24px; }
+.st25 li:first-child .ph { aspect-ratio: 3 / 2; }
+.st25 li:first-child h2 { font-size: clamp(28px, 3.8vw, 44px); }
+.st25 li:first-child .st25-n { font-size: clamp(38px, 4.4vw, 52px); }
+.st25-end { padding-block: 20px 56px; display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; }
+.hm-start h2 a { color: inherit; text-decoration: none; }
+@media (max-width: 640px) {
+  .st25 li, .st25 li:first-child { grid-template-columns: 36px minmax(0, 1fr); gap: 4px 12px; }
+  .st25 li figure { grid-column: 2; margin-top: 8px; }
+  .st25-n { font-size: 25px; }
+}
+/* R492: six doors and the language on one row of a phone; larger text still wraps to a second row. */
+@media (max-width: 430px) { .top nav .nl a, .top nav .nl a.lang { padding-inline: 2px; font-size: 13px; margin-left: 0; } }
+@media (max-width: 430px) { .top nav .nl a.lang::before { inset-inline: -3px; } }
+.st25-head, .st25-end { max-width: 900px; margin-inline: auto; }
+.st25-head .lede { margin-top: 16px; }
+.hm-start .hm-cr .cap { display: none; }
+.hm-start .wrap { padding-bottom: 84px; }
