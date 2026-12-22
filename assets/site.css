@@ -1344,4 +1344,19 @@ details.short-answer p { margin: 10px 0 0; }
 .st25-head, .st25-end { max-width: 900px; margin-inline: auto; }
 .st25-head .lede { margin-top: 16px; }
 .hm-start .hm-cr .cap { display: none; }
-.hm-start .wrap { padding-bottom: 84px; }
+/* R498: the picture stands beside the text (above it on a phone), so no words cross the street sign. */
+.hm-start { min-height: min(80svh, 700px); align-items: center; }
+.hm-start > img { inset: 0 0 0 auto; width: 46%; object-position: 50% 62%; }
+.hm-start::after { inset: 0 0 0 auto; width: 46%; background: linear-gradient(90deg, var(--harbor2), transparent 22%); }
+.hm-start .wrap { padding-block: 56px; }
+.hm-start .wrap > * { max-width: min(36em, 48%); }
+.hm-start .hm-cr { position: static; margin-top: 32px; }
+:lang(zh-Hans) .hm-start .hm-cr { text-indent: -.5em; }  /* the full-width bracket carries its own space */
+@media (max-width: 720px) {
+  .hm-start { display: block; min-height: 0; }
+  .hm-start > img { position: static; display: block; width: 100%; height: auto; aspect-ratio: 5 / 4; }
+  .hm-start::after { content: none; }
+  .hm-start .wrap { padding-block: 28px 32px; }
+  .hm-start .wrap > * { max-width: none; }
+  .hm-start .hm-cr { margin-top: 20px; }
+}
