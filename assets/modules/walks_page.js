@@ -30,9 +30,9 @@ for (const page of document.querySelectorAll('[data-amb="walks_page"]')) {
       for (const el of day.querySelectorAll("[data-day]")) el.hidden = el.dataset.day !== theme + "-" + pace;
       const conditions = {
         fair:["Allow time outside for the morning question.","上午在户外慢慢找答案。"],
-        rain:["In rain, skip the morning loop. Use the story pictures inside the hall.","下雨就省去上午的往返，在厅内看故事图片。"],
-        heat:["In heat, skip the morning loop. Stay indoors until lunch and bring water.","天热就省去上午的往返，午饭前留在室内，带好水。"],
-        cold:["In cold, skip the morning loop. Warm up inside the hall until lunch.","天冷就省去上午的往返，在厅里暖和到午饭时间。"]
+        rain:["In rain, spend the morning inside the places below.","下雨天，上午就待在下面的室内地点。"],
+        heat:["In heat, spend the morning inside the places below, and bring water.","天热，上午就待在下面的室内地点，带好水。"],
+        cold:["In cold, spend the morning inside the places below.","天冷，上午就待在下面的室内地点。"]
       };
       const kids = party === "kids" && weather === "fair" ? (zh ? "让孩子在厅外找金蚂蚱。" : " With kids, hunt for the gold grasshopper outside the hall.") : "";
       const daylight = zh ? "全天行程只安排在白天。" : "Full-day plans are daytime only. ";
