@@ -25,6 +25,9 @@ function forms(word) {
 // A question that opens at its own answer. Its search words are subjects, not names for it.
 const asked = row => row.kind === "idea" && row.url?.includes("#");
 
+// A theme page or a guide touches on nearly everything, so its text answers only when no story does.
+const broad = row => ["idea", "guide"].includes(row.kind) && row.body && !asked(row);
+
 export function prepare(rows, more = "") {
   const today = new Date().toLocaleDateString("sv-SE", {timeZone: "America/New_York"});
   const same = new Map();
@@ -46,7 +49,7 @@ export function prepare(rows, more = "") {
       aliases.push(...people);
       if (han.test(row.title) && row.teaser && !han.test(row.teaser)) aliases.push(row.teaser);
     }
-    const fields = [row.title, [...meta, ...aliases].join(" "), (row.teaser || "") + " " + (row.line || ""), row.body || ""].map(tokens);
+    const fields = [row.title, [...meta, ...aliases].join(" "), (row.teaser || "") + " " + (row.line || ""), !broad(row) && row.body || ""].map(tokens);
     const weights = new Map();
     fields.forEach((words, i) => {
       for (const word of words) {
@@ -64,7 +67,7 @@ export function prepare(rows, more = "") {
         vocabulary.add(base);
       }
     });
-    return {row, fold, titles, same, labels: [row.title, ...(asked(row) ? [] : aliases)].map(normalize), subjects: asked(row) ? aliases.map(normalize) : [], fields,
+    return {row, fold, titles, same, gaps: rows[0].gaps, labels: [row.title, ...(asked(row) ? [] : aliases)].map(normalize), subjects: asked(row) ? aliases.map(normalize) : [], fields,
       vocabulary, frequency, weights};
   });
 }
@@ -113,15 +116,25 @@ function ideas(terms, same) {
 }
 
 const fillerZH = /波士顿|为什么|怎么玩|有没有|有什么|什么|怎么|哪里|哪儿|为何|时候|好玩|安排|适合|最好|的好?地方|在哪|去哪|多久|逛|喜欢|那[个条座]|这[个条座]|可以|能不能|参观|攻略|路线|一个|景点|想|有|的|从|和/g;
-const filler = /^(a|an|the|is|are|did|do|does|was|were|in|at|to|on|by|of|and|for|can|i|you|get|what|whats|where|when|how|why|who|with|from|see|so|much|real)$/;
+const filler = /^(a|an|the|is|are|did|do|does|was|were|in|at|to|on|by|of|and|for|can|i|you|get|what|whats|where|when|how|why|who|with|from|see|so|much|real|really|actually|ever|should|would|could|will|its|that|which|if|or|be|been|have|has|had|any|anyone|anything|anywhere|some|somewhere|we|us|out|they|like|come|came)$/;
 // Words about a visit or a kind of answer. They help to rank, but a page
 // that never says "tickets" can still be the answer to "tickets Gardner".
-const soft = /^(boston|tickets?|prices?|costs?|fees?|admission|entry|hours?|open|opening|clos(?:e|ed|ing)|times?|visit(?:ing|ors?)?|tours?|things?|places?|best|great|good|histor(?:y|ic)|facts?|near(?:by)?|take|go|use|find|show|there|this|my|me|about|today|cheap|downtown|city)$/;
+const soft = /^(boston|tickets?|prices?|costs?|fees?|admission|entry|hours?|open|opening|clos(?:e|ed|ing)|times?|visit(?:ing|ors?)?|tours?|things?|places?|best|great|good|histor(?:y|ic)|facts?|near(?:by)?|take|go|use|find|show|there|this|my|me|about|today|cheap|downtown|city|eat|ate|food|lunch|dinner)$/;
 const softZH = /门票|票价|多少钱|价格|价钱|收费|(?:开放|营业)?时间|几点[开关]?[门放]?|怎么[走去玩坐]|如何|可以|能不能|能|参观|进去|历史|故事|介绍|附近|地方|哪[里儿]|市中心|波士顿|[从到看吗的在有去坐]/g;
 // One page answers these wherever the reader is standing.
 const answers = [
   [/^(?:toilets?|restrooms?|bathrooms?|washrooms?|wc)$/, /厕所|洗手间|卫生间|公厕/, "guides/accessible-walks.html"],
   [/^(?:rents?|housing|apartments?)$/, /房[价租]|租房|买房/, "lenses/money.html#why-why-is-boston-rent-so-high-and-what-does-a-household-pay"],
+];
+// What people ask before a trip, in whatever words, has one page that answers it.
+const plans = [
+  [/\b(?:subway|metro|train|bus|t|mbta)\b.*\b(?:costs?|prices?|fares?|pay|tickets?)\b|\b(?:costs?|prices?|fares?|pay|tickets?)\b.*\b(?:subway|metro|train|bus|mbta)\b|(?:地铁|公交).*(?:票|多少钱|付)/, "getting-around.html#paying"],
+  [/\b(?:rain|rains|rainy|raining)\b(?!.*\bgraduation)|下雨|雨天/, "guides/rainy-day.html#answer"],
+  [/\b(?:do|things|go)\b.*\b(?:night|evening|dark)\b|晚上.*(?:玩|去哪|做什么|好去处)/, "guides/night-walk.html"],
+  [/\b(?:sit|sitting)\b|长椅|歇脚|坐一坐|坐坐/, "before-you-come.html#restrooms-seats"],
+  [/\bharvard\b.*\bdowntown\b|\bdowntown\b.*\bharvard\b|哈佛.*市中心|市中心.*哈佛/, "getting-around.html#harvard-square"],
+  [/老人|老年人|长辈|爸妈|走不动|\b(?:elderly|seniors?|grandparents|parents)\b/, "guides/accessible-walks.html"],
+  [/\b(?:best|good) (?:time|month|season|weather)\b|\b(?:foliage|fall colou?rs)\b|几月|什么季节|枫叶|红叶/, "before-you-come.html#seasons"],
 ];
 const expand = {st:"street", ave:"avenue", rd:"road", sq:"square"};
 
@@ -186,6 +199,8 @@ export function rank(index, query, near = []) {
   }
   for (const [word, group] of same) if (/^[a-z]+ /.test(word) && ` ${phrase} `.includes(` ${word} `))
     phrase = ` ${phrase} `.replace(` ${word} `, ` ${group[0]} `).trim();
+  // "Paul Revere's house" is the Paul Revere House.
+  const said = [phrase, phrase.replace(/\b([a-z]{3,})s\b/g, "$1")];
   const joined = phrase.replaceAll(" ", "");
   const raw = [...new Set(tokens(han.test(joined) && titles.has(joined) ? joined : phrase))];
   if (!raw.length) return [];
@@ -210,10 +225,12 @@ export function rank(index, query, near = []) {
   });
   const chinese = han.test(phrase);
   const answer = answers.find(([en, zh]) => zh.test(phrase) || terms.some(t => en.test(t)));
+  const plan = chinese || question || terms.length > 1 ? plans.find(([re]) => re.test(phrase))?.[1] : "";
+  const lead = answer ? answer[2] : plan;
   const needed = terms.filter(t => !soft.test(t) && !answer?.[0].test(t));
   const must = needed.length ? needed : terms;
   const numbers = terms.filter(t => /^\d+$/.test(t));
-  const named = name => name.length >= 2 && ` ${phrase} `.includes(` ${name.replace(/^the /, "")} `);
+  const named = name => name.length >= 2 && said.some(q => ` ${q} `.includes(` ${name.replace(/^the /, "")} `));
   const weak = chinese ? !grams(phrase).some(g => frequency.get(g) === 1) : must.length > 1;
   const hits = [], extra = [];
   for (const doc of index) {
@@ -244,7 +261,7 @@ export function rank(index, query, near = []) {
       if (field === 1 && ["guide","door"].includes(doc.row.kind)) score += 2;
       if (doc.fields[field].includes(term)) score++;
     }
-    if (answer && doc.row.url === answer[2]) score += 99;
+    if (lead && doc.row.url === lead) score += 99;
     if (!score) {
       if (name && numbers.every(n => doc.weights.has(n)) &&
           (doc.labels[0].length > 2 || terms.every(t => t.length > 1))) extra.push(doc);
@@ -271,6 +288,10 @@ export function rank(index, query, near = []) {
   const full = hits.length;
   if (!chinese && must.length >= 3 || !hits.length)
     addRelated(index, hits, must, chinese, near, question, numbers, joined);
+  if (!hits.length && must.length < 3) for (const {row, fields} of index) if (broad(row)) {
+    const words = fields.flat().concat(tokens(row.body));
+    if (must.every(t => matches(words, t, false))) hits.push({score: 1, worst: 3, row});
+  }
   hits.sort((a,b) => b.score - a.score);
   // A page whose name is in the query leads, unless a question matches every word of it.
   hits.splice(hits.length > 2 && !(full && hits[0].worst < 3 && asked(hits[0].row)) ? 0 : 1, 0, ...extra);
@@ -294,6 +315,12 @@ export function groupResults(hits) {
     groups.get(key).push(hit);
   }
   return groups;
+}
+
+// A question this site leaves out gets an honest line first, our nearest page, and who does answer it.
+export function uncovered(index, query) {
+  const q = normalize(query);
+  return q && index[0]?.gaps?.find(gap => new RegExp(gap.find, "u").test(q));
 }
 
 const indexes = new Map();
@@ -348,20 +375,28 @@ export function passage(row, query, text, index) {
     }
     return {score, fresh};
   };
+  // A guide's mistake, put right in the next breath, is never shown without the correction.
+  const parts = (text || "").split(/(?<=[.!?][”"’]?)\s+|(?<=[。！？][”’]?)(?![”’])|\n+/u).filter(Boolean);
+  const label = /^(?:Nora|Dan|诺拉|丹)[:：]\s*/;
+  const answered = /^(?:Nora|Dan|诺拉|丹)[:：]\s*(?:No\b|Not\b|Nope|Actually|Except|Wrong|Never|(?:He|She|It|They|That)(?: probably| almost certainly)? (?:didn|wasn|isn|weren|never|did not|was not)|不|没|其实|错|才不|并不|他没|她没)/;
   let line = row.line || row.teaser, best = count(line || ""), deep = false;
   if (row.kind === "person" && !row.line && han.test(row.title) && !han.test(line)) line = "";
-  if (!asked(row)) for (const said of (text || "").split(/(?<=[.!?][”"’]?)\s+|(?<=[。！？][”’]?)(?![”’])|\n+/u)) {
+  let next = "";
+  if (!asked(row)) for (const [i, said] of parts.entries()) {
     const now = count(said);
     if (now.score > best.score + .01) {
       best = now;
       line = said.trim();
+      const right = label.test(parts[i + 1]) && (answered.test(parts[i + 1]) ? 1 : /^(?:By (?:later|most) accounts|后来的说法)/.test(parts[i + 2]) ? 2 : 0);
+      next = right ? parts[i + right].trim() : "";
       deep = true;
     }
   }
-  const words = line?.replace(/^(?:Nora|Dan|诺拉|丹)[:：]\s*/, "");
+  const plain = text => text?.replace(label, "");
+  const words = plain(line);
   const url = deep && best.fresh && !row.url.includes("#")
     ? row.url + "#:~:text=" + encodeURIComponent(words).replace(/-/g, "%2D") : row.url;
-  return {line: words, url};
+  return {line: words && words + (next && " " + plain(next)), url};
 }
 
 export function sentence(text, query) {
@@ -428,6 +463,21 @@ function showGroup(root, ui, key, rows, query, src, index) {
   return section;
 }
 
+function showGap(root, gap) {
+  const section = element("section");
+  section.className = "amb-search-gap";
+  const link = element("a", gap.see);
+  link.href = root + gap.page;
+  section.append(element("p", gap.line), link);
+  if (gap.official) {
+    const other = element("a", gap.name + " ↗");
+    other.href = gap.official;
+    other.rel = "noopener";
+    section.append(other);
+  }
+  return section;
+}
+
 function init(box) {
   const {src, root, ui: labels} = box.dataset;
   if (!/^(?:\.\.?\/)*assets\/data\/search\.(?:en|zh-Hans|zh)\.json$/.test(src)) return;
@@ -468,7 +518,10 @@ function init(box) {
     const waiting = titlesOnly && empty && auto;
     const suggestion = empty && !waiting && (near[0]?.row || nearestDoors(index, field.value)[0]);
     const groups = suggestion ? new Map([["near", [suggestion]]]) : groupResults(hits);
-    results.replaceChildren(...Array.from(groups, ([key, rows]) => showGroup(root, ui, key, rows, field.value, src, index)));
+    const gap = uncovered(index, field.value);
+    if (gap && empty) groups.clear();
+    results.replaceChildren(...(gap ? [showGap(root, gap)] : []),
+      ...Array.from(groups, ([key, rows]) => showGroup(root, ui, key, rows, field.value, src, index)));
     if (titlesOnly && field.value.trim()) {
       if (waiting) {
         timer = setTimeout(fullText, 180);
@@ -481,8 +534,8 @@ function init(box) {
     }
     results.scrollTop = 0;
     if (browse) browse.hidden = hits.length > 0 || empty;
-    status.classList.toggle("amb-search-sr", !!hits.length);
-    status.textContent = hits[0]?.title || (waiting ? ui.loading : empty ? ui.empty : "");
+    status.classList.toggle("amb-search-sr", !!hits.length || !!gap);
+    status.textContent = gap?.line || hits[0]?.title || (waiting ? ui.loading : empty ? ui.empty : "");
   }
 
   async function open() {

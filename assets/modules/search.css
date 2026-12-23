@@ -81,3 +81,7 @@
   [data-amb="search"] { position: static; }
   .amb-search-panel { right: var(--space); width: calc(100vw - 2 * var(--space)); }
 }
+
+.amb-search-gap { border-left: 3px solid var(--harbor); padding-left: calc(1.5 * var(--space)); margin-bottom: var(--space); }
+.amb-search-gap p { margin: 0; }
+[data-amb="search"] .amb-search-panel .amb-search-gap a[href] { padding: var(--space) 0; display: inline-block; margin-right: calc(2 * var(--space)); text-decoration: underline; }
