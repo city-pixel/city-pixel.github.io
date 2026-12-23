@@ -78,6 +78,7 @@
 .pp-intro figure { max-width: 18rem; margin-top: 1.5rem; }
 .pp-intro img { height: 12rem; object-position: left; }
 .pp-intro .cr { margin-inline: 0; }
+.pp-intro .src { font-size: .8125rem; margin-top: .5rem; }
 @media (min-width: 48rem) {
   .pp-intro { display: flex; justify-content: space-between; gap: 3rem; }
   .pp-intro figure { flex: 0 0 15rem; margin: 0; }

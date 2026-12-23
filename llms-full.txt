@@ -814,7 +814,7 @@
 - [Club Passim: visiting and its stories · Ambler](https://amblerguide.com/places/hs-36) (en) — The number 47 came from Mount Auburn Street. Joyce Kalina and Paula Kelly opened a jazz club at number 47 there in 1958 and called it Club 47. When the landlady had enough of the crowds, the club moved to the basement under that Club Passim sign. The city agreed to give it the number that matched its name, the only address on Palmer Street.
 - [Wadsworth House: visiting and its stories · Ambler](https://amblerguide.com/places/hs-37) (en) — The yellow Wadsworth House was a crowded headquarters. Washington shared it with another general and Harvard’s president kept a room. Nobody recorded why Washington left. One guess is that the fields and orchards at his new place up Brattle Street reminded him of Mount Vernon. The paneled rooms he gave up are offices now. This is where Harvard plans graduation.
 - [Harvard Yard gates: visiting and its stories · Ambler](https://amblerguide.com/places/hs-38) (en) — Look up at the open mouth of the boar on McKean Gate. The Porcellian Club paid for the gate to honor its founder, Joseph McKean. One version of the club’s story has him bringing a roast pig to a meeting. The club’s own door is right across the avenue. By its old rule, a guest got one visit.
-- [Farkas Hall: visiting and its stories · Ambler](https://amblerguide.com/places/hs-39) (en) — Twenty-one juniors started the Hasty Pudding club in 1795 with a rule about food. Members took turns in alphabetical order bringing cornmeal mush to meetings. They lugged it across the Yard in a giant cast-iron pot. That’s why the stars who come to Farkas Hall on Holyoke Street go home with a pot.
+- [Farkas Hall: visiting and its stories · Ambler](https://amblerguide.com/places/hs-39) (en) — Twenty-one juniors started the Hasty Pudding club in 1795 with a rule about food. Members took turns in alphabetical order bringing cornmeal mush to meetings. They lugged it across the Yard in a giant cast-iron pot. These days the club’s theater group is at Farkas Hall on Holyoke Street, and the two stars it honors each year go home with a Pudding Pot.
 - [Winthrop House: visiting and its stories · Ambler](https://amblerguide.com/places/hs-40) (en) — Fifty dollars on eBay bought a portable Underwood for John F. Kennedy’s old room at Winthrop House. In 2011 a newspaper photo helped put the first-floor room back the way it looked when Kennedy was a senior. Visitors could sit at the keys and picture him writing the thesis that became Why England Slept.
 - [Weld Boathouse: visiting and its stories · Ambler](https://amblerguide.com/places/hs-41) (en) — George Walker Weld wanted rowers cut from Harvard’s crews to have a way to keep training. His first boathouse came with twenty-one new shells. Today Harvard’s women’s varsity crew rows from the sloping docks below Weld Boathouse. The red roof marks the halfway point for every crew racing in the Head of the Charles.
 - [Anderson Memorial Bridge: visiting and its stories · Ambler](https://amblerguide.com/places/hs-42) (en) — Cambridge did tear up the planks of the wooden bridge that stood here in 1775. According to old accounts, somebody stacked them neatly on the bank. Lord Percy’s reinforcements laid them back down and marched on. The arches you see now, trimmed in red brick, belong to the Anderson Memorial Bridge.
@@ -1268,6 +1268,8 @@
 - [About Ambler: who writes it and how it is checked · Ambler](https://amblerguide.com/about) (en) — Who writes the Ambler stories, how facts are checked, and what the site is not affiliated with.
 - [The Ambler app for iPhone · Ambler](https://amblerguide.com/app) (en) — What the Ambler app adds to the stories on this site: audio told where it happened, GPS, offline, walking guidance.
 - [Ask Boston · Ambler](https://amblerguide.com/ask) (en) — Questions visitors ask. Each one opens at its answer.
+- [Before you come · Ambler](https://amblerguide.com/before-you-come) (en) — When to come, what winter is like, what to book, and whether to add Salem or Plymouth.
+- [Boston and slavery · Ambler](https://amblerguide.com/boston-and-slavery) (en) — How it came, how Massachusetts ended it, and what Bostonians did next, told at places you can visit.
 - [Understand Boston first · Ambler](https://amblerguide.com/boston) (en) — Longfellow has Paul Revere reach Concord's bridge at two in the morning. At about that hour, he was a prisoner.
 - [Corrections · Ambler](https://amblerguide.com/corrections) (en) — Corrections to Ambler’s Boston stories.
 - [Picture credits (2 of 7) · Ambler](https://amblerguide.com/credits-2) (en) — Pictures on the Ambler website with maker, licence and source, page 2 of 7.
@@ -1469,10 +1471,13 @@
 - [Ways to walk The North End: Every Newcomer's First Boston · Ambler](https://amblerguide.com/tours/boston-north-end/ways) (en) — Puritans, Irish, Jews, Italians: read every wave in a few dozen blocks, and taste what's left
 - [Ways to walk Harvard Square · Ambler](https://amblerguide.com/tours/cambridge-harvard-deep/ways) (en) — Harvard's famous legends, checked on the spot, from the Square to the river. An independent walk, not affiliated with or endorsed by Harvard University.
 - [Boston walks and a plan for your visit · Ambler](https://amblerguide.com/walks/) (en) — Pick a walk or plan a short trip by time, weather and company.
+- [Water today · Ambler](https://amblerguide.com/water-today) (en) — Much of Boston used to be water. Where the new land is, where the sea still comes in, and where you can swim.
 - [Your street · Ambler](https://amblerguide.com/your-street/) (en) — Look up a Boston or Cambridge street and see where it lies against the old shoreline.
 - [关于本站 · Ambler](https://amblerguide.com/zh/about) (zh-Hans) — Ambler 网站：谁在写，怎么核对，与任何景点无隶属关系。
 - [手机语音导览（Ambler） · Ambler](https://amblerguide.com/zh/app) (zh-Hans) — 跟着丹和诺拉逛波士顿。走到一站就能听中文讲解，没信号也能用。
 - [问问波士顿 · Ambler](https://amblerguide.com/zh/ask) (zh-Hans) — 游客常问的问题。点开一个，直接看到答案。
+- [出发之前 · Ambler](https://amblerguide.com/zh/before-you-come) (zh-Hans) — 什么时候来，冬天什么样，哪些要提前订，要不要顺路去塞勒姆或普利茅斯。
+- [波士顿与奴隶制 · Ambler](https://amblerguide.com/zh/boston-and-slavery) (zh-Hans) — 它怎样来到波士顿，马萨诸塞怎样结束它，后来的波士顿人又做了什么。这些事，都有地方可以去看。
 - [先了解波士顿 · Ambler](https://amblerguide.com/zh/boston) (zh-Hans) — 朗费罗的诗说，保罗·里维尔凌晨两点赶到康科德的桥头。可那个时候，他已经被英军抓了。
 - [更正记录 · Ambler](https://amblerguide.com/zh/corrections) (zh-Hans) — 波士顿步行故事更正记录
 - [跟着这笔钱走 · 富兰克林留给波士顿的 200 年贷款基金 · Ambler](https://amblerguide.com/zh/follow-the-money) (zh-Hans) — 理发师借了 67 美元。泥瓦匠借了 266 美元。后来还钱的，多半是谁？
@@ -1667,4 +1672,5 @@
 - [北区：每个新来者落脚波士顿的第一站的几种走法 · Ambler](https://amblerguide.com/zh/tours/boston-north-end/ways) (zh-Hans) — 清教徒、爱尔兰人、犹太人、意大利人：在几十个街区里读懂每一波移民，再尝尝他们留下的味道
 - [哈佛广场的几种走法 · Ambler](https://amblerguide.com/zh/tours/cambridge-harvard-deep/ways) (zh-Hans) — 哈佛那些有名的传说，我们当场核一核，从广场一直走到河边。独立导览，与哈佛大学没有隶属关系，也未经其认可。
 - [波士顿散步路线与行程安排 · Ambler](https://amblerguide.com/zh/walks/) (zh-Hans) — 挑一条路线，按天气、时间和同行的人安排一趟散步。
+- [今天的水与岸 · Ambler](https://amblerguide.com/zh/water-today) (zh-Hans) — 波士顿有不少地方从前是水。哪里是填出来的，海水如今还会从哪里涌上来，哪里能游泳。
 - [你脚下的街道 · Ambler](https://amblerguide.com/zh/your-street/) (zh-Hans) — 查查波士顿或剑桥的一条街，看看它和老岸线的位置。
