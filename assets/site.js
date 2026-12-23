@@ -50,6 +50,11 @@
     parent.closest(".next-idea").hidden = true;
   }
 
+  if (location.hash === "#in-short") {        // a question that opens at the short answer
+    var short = document.getElementById("in-short");
+    if (short) { short.parentNode.open = true; short.parentNode.scrollIntoView(); }
+  }
+
   var deeper = document.querySelector("details#deeper");
   if (deeper) {
     function openPart() { if (location.hash === "#deeper") deeper.open = true; }
