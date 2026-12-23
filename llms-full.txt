@@ -1278,6 +1278,7 @@
 - [Picture credits (7 of 7) · Ambler](https://amblerguide.com/credits-7) (en) — Pictures on the Ambler website with maker, licence and source, page 7 of 7.
 - [Picture credits (1 of 7) · Ambler](https://amblerguide.com/credits) (en) — Pictures on the Ambler website with maker, licence and source, page 1 of 7.
 - [Follow the money · Benjamin Franklin’s 200-year loan fund · Ambler](https://amblerguide.com/follow-the-money) (en) — A hairdresser borrowed $67. A bricklayer borrowed $266. Who made most of the repayments?
+- [Getting here and around · Ambler](https://amblerguide.com/getting-around) (en) — From the airport to your first walk, and between the walks. Every fare and time shows the day we checked it.
 - [Boston visitor guides: walks, days, kids, winter · Ambler](https://amblerguide.com/guides/) (en) — Plans for a visit to Boston built from real walks, with checked visiting facts.
 - [Open in Boston on December 24, 25, 31 and January 1 · Ambler](https://amblerguide.com/guides/open-christmas-new-year) (en) — Holiday hours for Boston museums, the Freedom Trail and skating, checked on each place’s own site.
 - [Boston walking tours and stories · Ambler](https://amblerguide.com/) (en) — Boston walks in stories and pictures: The Freedom Trail, Beacon Hill and Back Bay, The North End, Fenway, Harvard Square, Lexington and Concord, Boston After Dark, Castle Island, The Emerald Necklace.
@@ -1475,6 +1476,7 @@
 - [先了解波士顿 · Ambler](https://amblerguide.com/zh/boston) (zh-Hans) — 朗费罗的诗说，保罗·里维尔凌晨两点赶到康科德的桥头。可那个时候，他已经被英军抓了。
 - [更正记录 · Ambler](https://amblerguide.com/zh/corrections) (zh-Hans) — 波士顿步行故事更正记录
 - [跟着这笔钱走 · 富兰克林留给波士顿的 200 年贷款基金 · Ambler](https://amblerguide.com/zh/follow-the-money) (zh-Hans) — 理发师借了 67 美元。泥瓦匠借了 266 美元。后来还钱的，多半是谁？
+- [怎么来，怎么走 · Ambler](https://amblerguide.com/zh/getting-around) (zh-Hans) — 从机场到第一条路线，再从一条路线到下一条。票价和时间都注明了核对日期。
 - [波士顿行程指南：一天、三天、雨天、带孩子 · Ambler](https://amblerguide.com/zh/guides/) (zh-Hans) — 按真实路线安排的波士顿行程，参观信息都核对过。
 - [波士顿圣诞节和元旦开放时间 · Ambler](https://amblerguide.com/zh/guides/open-christmas-new-year) (zh-Hans) — 12月25日，下面列出的博物馆、历史建筑和溜冰场都不开放。12月24日和31日很多地方提早关门，1月1日仍有几处开放。户外散步哪天都可以。
 - [波士顿步行故事 · Ambler](https://amblerguide.com/zh/) (zh-Hans) — 波士顿步行路线的全部故事和图片：自由之路、比肯山与后湾、北区、芬威、哈佛广场、列克星敦和康科德、波士顿夜话、城堡岛、翡翠项链。
