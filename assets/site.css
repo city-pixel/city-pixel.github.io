@@ -997,6 +997,7 @@ dfn.gl:hover::after, dfn.gl:focus::after, dfn.gl.open::after { display: block; o
 
 .checked-line { font: 500 13px/1.4 var(--sans); color: inherit; opacity: .85; margin: 10px 0 0; }
 .tour-plan { margin-top: 28px; margin-bottom: 0; }
+.walk-works { margin-top: 12px; }
 details.short-answer { max-width: 66ch; margin: 18px auto 0; }
 details.short-answer summary { cursor: pointer; font: 600 14px/1.4 var(--sans); color: var(--brick); list-style: none; }
 details.short-answer summary::-webkit-details-marker { display: none; }
