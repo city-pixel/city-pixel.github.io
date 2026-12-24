@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Poolside tic tac toe</title>
+<meta name="description" content="Play tic tac toe in a swimming pool: crossed oars against life rings, versus the computer or a friend."><meta name="robots" content="noindex"><link rel="canonical" href="https://amblerguide.com/t3/">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--pool:light-dark(#19b9cc,#07505f);--deep:light-dark(#0b9db4,#053f4d);--line:light-dark(#5fd6e0,#0d6373);--ink:light-dark(#032f3a,#eafcff);--deck:light-dark(#fff,#0a2a33);--red:#e8372c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color:var(--ink);font:600 16px/1.4 Nunito,system-ui,sans-serif;background:var(--pool);
+background-image:linear-gradient(var(--line) 2px,transparent 2px),linear-gradient(90deg,var(--line) 2px,transparent 2px);background-size:44px 44px;overflow-x:clip}
+main{max-width:500px;margin:auto;padding:20px 16px 28px;display:grid;gap:14px}
+h1{font:400 36px/1.05 "Lilita One",Nunito,sans-serif;margin:0;text-align:center}
+.row{display:flex;gap:10px}.row>*{flex:1}
+label{font-weight:800;font-size:14px}
+select,.act{font:800 16px Nunito,system-ui,sans-serif;width:100%;min-height:46px;border:0;border-radius:12px;padding:0 12px;background:var(--deck);color:var(--ink);cursor:pointer}
+.act.go{background:var(--red);color:#fff;background:#cf2a20}
+.act:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:4px solid #ffe14d;outline-offset:2px}
+#score{background:var(--deck);border-radius:16px;padding:8px;text-align:center}
+#score div{border-radius:10px;padding:4px;font-size:14px}
+#score b{display:block;font:400 30px/1.1 "Lilita One",Nunito,sans-serif}
+#score .on{background:var(--pool)}
+#status{margin:0;text-align:center;font:400 24px/1.2 "Lilita One",Nunito,sans-serif;min-height:29px}
+#pool{position:relative;aspect-ratio:1;border-radius:26px;background:var(--deep);border:12px solid var(--deck);box-shadow:0 10px 0 #0003}
+#pool>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#grid{position:absolute;inset:0;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr)}
+#grid button{border:0;background:none;padding:11%;cursor:pointer;border-radius:14px;-webkit-tap-highlight-color:transparent}
+#grid button[aria-disabled=true]{cursor:default}
+@media(hover:hover){#grid button:not([aria-disabled=true]):hover{background:#ffffff30}}
+#grid svg{display:block;width:100%;height:100%;overflow:visible}
+#grid .new svg{animation:plop .3s ease-out}
+#grid .win{background:#ffe14d}#grid .lose svg{opacity:.4}
+@keyframes plop{from{transform:scale(1.5);opacity:0}70%{transform:scale(.92)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body><main>
+<h1>Poolside tic tac toe</h1>
+<div><label for="mode">Opponent</label>
+<select id="mode"><option value="easy">Computer, easy</option><option value="medium" selected>Computer, medium</option><option value="hard">Computer, unbeatable</option><option value="two">A friend, same screen</option></select></div>
+<div id="score" class="row"><div id="px"><span></span><b></b></div><div id="pd"><span>Draws</span><b></b></div><div id="po"><span></span><b></b></div></div>
+<p id="status" role="status"></p>
+<div id="pool"><div id="grid" role="group" aria-label="Game board"></div>
+<svg viewBox="0 0 300 300" aria-hidden="true"><g fill="none" stroke-linecap="round"><path id="rope" d="M100 8V292M200 8V292M8 100H292M8 200H292" stroke="#fff" stroke-width="8"/><path d="M100 8V292M200 8V292M8 100H292M8 200H292" stroke="#e8372c" stroke-width="8" stroke-linecap="butt" stroke-dasharray="12 12"/></g></svg></div>
+<div class="row"><button class="act" id="undo">Undo</button><button class="act" id="reset">Reset score</button><button class="act go" id="next">New round</button></div>
+</main>
+<script>{
+const $=i=>document.getElementById(i),KEY='poolside-ttt';
+const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const oar=a=>`<g transform="rotate(${a} 50 50)"><rect x="46" y="20" width="8" height="82" rx="4" fill="#e9a94f"/><rect x="51" y="20" width="3" height="82" rx="1.5" fill="#b87525"/><path d="M50-6c13 0 14 12 12 26l-5 19H43l-5-19C36 6 37-6 50-6z" fill="#fff"/><path d="M38 14h24l-2 12H40z" fill="#e8372c"/><rect x="43" y="92" width="14" height="13" rx="5" fill="#032f3a"/></g>`;
+const ART={X:`<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="54" cy="58" rx="44" ry="40" fill="#0002"/>${oar(-45)}${oar(45)}</svg>`,
+O:`<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none"><circle cx="54" cy="57" r="35" stroke="#0003" stroke-width="24"/><circle cx="50" cy="50" r="35" stroke="#fff" stroke-width="24"/><circle cx="50" cy="50" r="35" stroke="#ff7a1a" stroke-width="24" pathLength="80" stroke-dasharray="10 10" stroke-dashoffset="5"/><circle cx="50" cy="50" r="26" stroke="#0002" stroke-width="5"/><circle cx="50" cy="50" r="48" stroke="#032f3a" stroke-width="2"/></g></svg>`};
+const fresh=()=>({X:0,O:0,D:0});
+let s={mode:'medium',first:'X',moves:[],scores:{}},timer;
+const other=p=>p==='X'?'O':'X';
+const board=()=>{const b=Array(9).fill('');let p=s.first;for(const m of s.moves){b[m]=p;p=other(p)}return b};
+const turn=()=>s.moves.length%2?other(s.first):s.first;
+const winLine=b=>LINES.find(([a,c,d])=>b[a]&&b[a]===b[c]&&b[a]===b[d]);
+const free=b=>b.flatMap((v,i)=>v?[]:[i]);
+const over=b=>!!winLine(b)||!free(b).length;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const cpu=()=>s.mode!=='two';
+// Minimax from O's side; depth makes it prefer quick wins and slow losses.
+function value(b,p,d){
+  const w=winLine(b);if(w)return b[w[0]]==='O'?10-d:d-10;
+  const f=free(b);if(!f.length)return 0;
+  const v=f.map(i=>{b[i]=p;const r=value(b,other(p),d+1);b[i]='';return r});
+  return p==='O'?Math.max(...v):Math.min(...v);
+}
+function choose(b,level){
+  const f=free(b);
+  if(level==='easy')return pick(f);
+  if(level==='medium'){ // takes wins and blocks, but does not see forks
+    for(const p of['O','X'])for(const i of f){b[i]=p;const w=winLine(b);b[i]='';if(w)return i}
+    return pick(f);
+  }
+  if(f.length===9)return pick([0,2,4,6,8]);
+  const v=f.map(i=>{b[i]='O';const r=value(b,'X',1);b[i]='';return r}),m=Math.max(...v);
+  return pick(f.filter((_,i)=>v[i]===m));
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}}
+function play(i){
+  let b=board();if(b[i]||over(b))return;
+  s.moves.push(i);b=board();
+  if(over(b)){const w=winLine(b),c=s.scores[s.mode]??=fresh();c[w?b[w[0]]:'D']++}
+  draw(i);queue();
+}
+function queue(){
+  clearTimeout(timer);
+  if(cpu()&&turn()==='O'&&!over(board()))timer=setTimeout(()=>play(choose(board(),s.mode)),550);
+}
+$('grid').innerHTML=Array(9).fill('<button type="button"></button>').join('');
+const cells=[...$('grid').children];
+function draw(last=-1){
+  const b=board(),w=winLine(b),end=over(b),t=turn(),c=s.scores[s.mode]||fresh(),wait=cpu()&&t==='O';
+  cells.forEach((e,i)=>{
+    if(e.dataset.v!==b[i]){e.innerHTML=ART[b[i]]||'';e.dataset.v=b[i]}
+    e.className=(i===last?'new ':'')+(w?(w.includes(i)?'win':'lose'):'');
+    e.setAttribute('aria-disabled',!!(b[i]||end||wait));
+    e.setAttribute('aria-label',`Row ${Math.floor(i/3)+1}, column ${i%3+1}, ${b[i]==='X'?'oars':b[i]==='O'?'ring':'empty'}`);
+  });
+  const names=cpu()?{X:'You (oars)',O:'Computer (rings)'}:{X:'Oars',O:'Rings'};
+  for(const[p,id]of[['X','px'],['O','po'],['D','pd']]){
+    if(names[p])$(id).children[0].textContent=names[p];
+    $(id).children[1].textContent=c[p];$(id).className=!end&&p===t?'on':'';
+  }
+  $('status').textContent=w?(cpu()?(b[w[0]]==='X'?'You win!':'Computer wins'):`${names[b[w[0]]]} win!`):end?"It's a draw":cpu()?(wait?'Computer is thinking':'Your turn'):`${names[t]} to play`;
+  $('undo').disabled=end||s.moves.length<(cpu()&&s.first==='O'?2:1);
+  $('mode').value=s.mode;save();
+}
+function round(first){s.first=first;s.moves=[];draw();queue()}
+cells.forEach((e,i)=>{
+  e.onclick=()=>{if(!(cpu()&&turn()==='O'))play(i)};
+  e.onkeydown=k=>{const r=Math.floor(i/3),c=i%3,n={ArrowLeft:c>0&&i-1,ArrowRight:c<2&&i+1,ArrowUp:r>0&&i-3,ArrowDown:r<2&&i+3}[k.key];if(n!==undefined){k.preventDefault();if(n!==false)cells[n].focus()}};
+});
+$('undo').onclick=()=>{s.moves.pop();if(cpu())while(s.moves.length&&turn()==='O')s.moves.pop();draw();queue()};
+$('next').onclick=()=>round(s.moves.length?other(s.first):s.first);
+$('reset').onclick=()=>{s.scores[s.mode]=fresh();draw()};
+$('mode').onchange=e=>{s.mode=e.target.value;round('X')};
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>s);
+function start(d){
+  if(!d?.moves)try{d=JSON.parse(localStorage.getItem(KEY))}catch{}
+  if(d&&Array.isArray(d.moves)&&d.scores)s={...s,...d};
+  draw();queue();
+}
+hot?.ready?hot.ready(start):start(hot?.data);
+}</script></body></html>
