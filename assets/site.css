@@ -1413,3 +1413,11 @@ body.story { padding-top: 0; }   /* the class also names a block with space abov
 .ga-walks b { white-space: nowrap; }
 .ga-walks small { display: block; font-size: 14px; color: var(--ink3); }
 .ga-walks small a { color: inherit; }
+/* R615: a real picture over the pages that were text alone, low enough to leave the first answer on a phone's first screen */
+.top-pic { margin-block: 20px 0; }
+.top-pic img { display: block; width: 100%; height: clamp(110px, 17svh, 170px); object-fit: cover; border-radius: 10px; background: var(--stone2); }
+.top-pic figcaption { font-size: 12px; margin-top: 4px; }
+.top-pic + .st25-head, .top-pic + .page-head { padding-top: 14px; }
+@media (min-width: 900px) { .top-pic img { height: min(34svh, 340px); } }
+@media (max-width: 640px) { .top-pic { margin-top: 8px; } .top-pic + .st25-head .lede { margin-top: 8px; } .top-pic ~ .ga:not(.ga ~ .ga), .top-pic ~ .ask-group:not(.ask-group ~ .ask-group) { margin-top: 18px; } }
+@media (max-width: 640px) and (max-height: 700px) { .top-pic img { height: 92px; } .guide .top-pic { display: none; } }

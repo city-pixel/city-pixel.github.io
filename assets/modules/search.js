@@ -22,13 +22,11 @@ function forms(word) {
   return [stem, stem + "e"];
 }
 
-// A question that opens at its own answer. Its search words are subjects, not names for it.
 const asked = row => row.kind === "idea" && row.url?.includes("#");
 
-// A theme page or a guide touches on nearly everything, so its text answers only when no story does.
 const broad = row => ["idea", "guide"].includes(row.kind) && row.body && !asked(row);
 
-export function prepare(rows, more = "") {
+export function prepare(rows, more = "", lines) {
   const today = new Date().toLocaleDateString("sv-SE", {timeZone: "America/New_York"});
   const same = new Map();
   for (const group of rows[0]?.words || []) for (const word of group) same.set(word.replace("~", ""), group);
@@ -38,6 +36,10 @@ export function prepare(rows, more = "") {
     const en = han.test(row.title) ? row.people?.[0] || row.teaser : row.title;
     names.set(en, [row.title, ...(row.aliases || [])]);
   }
+  const visit = {spots: [], async open() {
+    if (lines && !visit.spots.length) visit.spots = (await lines().catch(() => [])).map(([names, title, url, area, lines]) =>
+      ({names: [...new Set(names.map(normalize))], title, url, area, lines}));
+  }};
   return rows.map(row => {
     if (row.expires && today >= row.expires) row = {...row, teaser: ""};
     const people = row.people || [];
@@ -67,7 +69,7 @@ export function prepare(rows, more = "") {
         vocabulary.add(base);
       }
     });
-    return {row, fold, titles, same, gaps: rows[0].gaps, labels: [row.title, ...(asked(row) ? [] : aliases)].map(normalize), subjects: asked(row) ? aliases.map(normalize) : [], fields,
+    return {row, fold, titles, same, visit, gaps: rows[0].gaps, labels: [row.title, ...(asked(row) ? [] : aliases)].map(normalize), subjects: asked(row) ? aliases.map(normalize) : [], fields,
       vocabulary, frequency, weights};
   });
 }
@@ -82,8 +84,18 @@ function grams(word) {
   const chars = [...word];
   return chars.slice(1).map((c, i) => chars[i] + c);
 }
-// A visitor's word and the words this site uses for the same thing. One Chinese
-// character is enough to recognize a question, but not a page.
+const cut = globalThis.Intl?.Segmenter && new Intl.Segmenter("zh", {granularity: "word"});
+function parts(text) {
+  const words = [];
+  let run = "";                 // a foreign name comes back one character at a time
+  for (const {segment} of cut ? cut.segment(text) : []) {
+    if (segment.length < 2) { run += segment; continue; }
+    words.push(run, segment);
+    run = "";
+  }
+  const kept = [...words, run].filter(w => w.length > 1);
+  return kept.length ? kept : [text];
+}
 function meanings(term, same) {
   const base = [term, ...forms(term)];
   const group = base.map(word => same.get(word)).find(Boolean) || [];
@@ -97,8 +109,7 @@ function weigh(weights, words) {
   }));
 }
 
-// The ideas in a query: Latin words, and in Chinese known words first, then character pairs.
-function ideas(terms, same) {
+function ideas(terms, same, neat = false) {
   const found = new Map();
   for (let term of terms) {
     if (!han.test(term)) {
@@ -110,23 +121,19 @@ function ideas(terms, same) {
       found.set(same.get(word)[0], meanings(word, same));
       term = term.replace(word, " ");
     }
-    for (const gram of term.split(fillerZH).flatMap(t => t.split(" ")).flatMap(grams)) found.set(gram, [gram]);
+    for (const gram of term.split(fillerZH).flatMap(t => t.split(" ")).flatMap(t => neat ? parts(t) : t).flatMap(grams)) found.set(gram, [gram]);
   }
   return found;
 }
 
-const fillerZH = /波士顿|为什么|怎么玩|有没有|有什么|什么|怎么|哪里|哪儿|为何|时候|好玩|安排|适合|最好|的好?地方|在哪|去哪|多久|逛|喜欢|那[个条座]|这[个条座]|可以|能不能|参观|攻略|路线|一个|景点|想|有|的|从|和/g;
+const fillerZH = /哪一?年|多少|多[高深宽重远长大]|要不要|是不是|用不用|该不该|会不会|需要|波士顿|为什么|怎么玩|有没有|有什么|什么|怎么|哪里|哪儿|为何|时候|好玩|安排|适合|最好|的好?地方|在哪|去哪|多久|逛|喜欢|那[个条座]|这[个条座]|可以|能不能|参观|攻略|路线|一个|景点|想|有|的|从|和/g;
 const filler = /^(a|an|the|is|are|did|do|does|was|were|in|at|to|on|by|of|and|for|can|i|you|get|what|whats|where|when|how|why|who|with|from|see|so|much|real|really|actually|ever|should|would|could|will|its|that|which|if|or|be|been|have|has|had|any|anyone|anything|anywhere|some|somewhere|we|us|out|they|like|come|came)$/;
-// Words about a visit or a kind of answer. They help to rank, but a page
-// that never says "tickets" can still be the answer to "tickets Gardner".
 const soft = /^(boston|tickets?|prices?|costs?|fees?|admission|entry|hours?|open|opening|clos(?:e|ed|ing)|times?|visit(?:ing|ors?)?|tours?|things?|places?|best|great|good|histor(?:y|ic)|facts?|near(?:by)?|take|go|use|find|show|there|this|my|me|about|today|cheap|downtown|city|people|locals|whole|happen(?:ed)?|eat|ate|food|lunch|dinner)$/;
 const softZH = /门票|票价|多少钱|价格|价钱|收费|(?:开放|营业)?时间|几点[开关]?[门放]?|怎么[走去玩坐]|如何|可以|能不能|能|参观|进去|历史|故事|介绍|附近|地方|哪[里儿]|市中心|波士顿|[从到看吗的在有去坐]/g;
-// One page answers these wherever the reader is standing.
 const answers = [
-  [/^(?:toilets?|restrooms?|bathrooms?|washrooms?|wc)$/, /厕所|洗手间|卫生间|公厕/, "guides/accessible-walks.html"],
+  [/^(?:toilets?|restrooms?|bathrooms?|washrooms?|wc)$/, /厕所|洗手间|卫生间|公厕/, "before-you-come.html#restrooms-seats", "guides/accessible-walks.html"],
   [/^(?:rents?|housing|apartments?)$/, /房[价租]|租房|买房/, "lenses/money.html#why-why-is-boston-rent-so-high-and-what-does-a-household-pay"],
 ];
-// What people ask before a trip, in whatever words, has one page that answers it.
 const plans = [
   [/\b(?:subway|metro|train|bus|t|mbta)\b.*\b(?:costs?|prices?|fares?|pay|tickets?)\b|\b(?:costs?|prices?|fares?|pay|tickets?)\b.*\b(?:subway|metro|train|bus|mbta)\b|(?:地铁|公交).*(?:票|多少钱|付)/, "getting-around.html#paying"],
   [/\b(?:rain|rains|rainy|raining)\b(?!.*\bgraduation)|^(?!.*毕业).*(?:下雨|雨天)/, "guides/rainy-day.html#answer"],
@@ -153,15 +160,12 @@ function oneEdit(a, b) {
     a[i] === b[i+1] && a[i+1] === b[i] && a.slice(i+2) === b.slice(i+2);
 }
 
-// Famous places this site doesn't cover. Sharing a word with them isn't a match.
 const elsewhere = /塞勒姆|鳕鱼角|科德角|普利茅斯|纽约|机场|燕京/;
 
-function addRelated(index, hits, terms, chinese, near, question, numbers, joined) {
-  // One word the site never uses must not empty the whole search. Judge a
-  // question by the words we do know, as long as they are a fair share of it.
+function addRelated(index, hits, terms, chinese, near, question, numbers, joined, neat) {
   const {frequency, same} = index[0];
   const often = words => Math.max(...words.map(w => frequency.get(w) || 0));
-  const wanted = [...ideas(terms, same).values()];
+  const wanted = [...ideas(terms, same, neat).values()].filter(key => !neat || !loose.test(key[0]));
   const known = wanted.filter(often);
   const away = terms.join(" ").match(elsewhere)?.[0];
   const keys = chinese && !away && known.length * 3 >= wanted.length ? known : wanted;
@@ -178,7 +182,6 @@ function addRelated(index, hits, terms, chinese, near, question, numbers, joined
         score += weight * Math.log(1 + index.length / often(key));
       }
     }
-    // The question spells out this page's whole name.
     const whole = names => names.some(l => l.length > 2 && joined.includes(l));
     const called = chinese && score && whole(labels);
     if (chinese && score) score += called ? 20 : whole(subjects) ? 12 : 0;
@@ -204,12 +207,11 @@ export function rank(index, query, near = []) {
   }
   for (const [word, group] of same) if (/^[a-z]+ /.test(word) && ` ${phrase} `.includes(` ${word} `))
     phrase = ` ${phrase} `.replace(` ${word} `, ` ${group[0]} `).trim();
-  // "Paul Revere's house" is the Paul Revere House.
   const said = [phrase, phrase.replace(/\b([a-z]{3,})s\b/g, "$1")];
   const joined = phrase.replaceAll(" ", "");
   const raw = [...new Set(tokens(han.test(joined) && titles.has(joined) ? joined : phrase))];
   if (!raw.length) return [];
-  const question = /^(who|what|whats|where|when|how|why|can|did) |[吗哪谁怎何的]|几点|多久|什么/.test(phrase);
+  const question = /^(who|what|whats|where|when|how|why|can|did) |[吗哪谁怎何的]|几点|多[久少高深宽重远长大]|什么/.test(phrase);
   const main = raw.flatMap(t => {
     if (/^[a-z]{6,}$/.test(t) && !vocabulary.has(t)) {
       for (let i = 3; i <= t.length - 3; i++) {
@@ -233,6 +235,7 @@ export function rank(index, query, near = []) {
   const plan = plans.find(([re]) => (chinese || question || terms.length > 1 || re.source[0] === "^") && re.test(phrase))?.[1];
   const lead = answer ? answer[2] : plan;
   near.sure = !!lead && index.some(d => d.row.url === lead);
+  near.lead = lead;
   const needed = terms.filter(t => !soft.test(t) && !answer?.[0].test(t));
   const must = needed.length ? needed : terms;
   near.words = must;
@@ -268,7 +271,7 @@ export function rank(index, query, near = []) {
       if (field === 1 && ["guide","door"].includes(doc.row.kind)) score += 2;
       if (doc.fields[field].includes(term)) score++;
     }
-    if (lead && doc.row.url === lead) score += 99;
+    if (lead && doc.row.url === lead || answer?.[3] && doc.row.url === answer[3]) score += 99;
     if (!score) {
       if (name && numbers.every(n => doc.weights.has(n)) &&
           (doc.labels[0].length > 2 || terms.every(t => t.length > 1))) extra.push(doc);
@@ -284,7 +287,6 @@ export function rank(index, query, near = []) {
     else if (doc.labels[0].startsWith(phrase)) score += 5 * terms.length;
     hits.push({score, worst, row: doc.row});
   }
-  // A page whose whole name is in the query is judged by that name first.
   const called = index.some(d => d.row.kind === "story" && d.labels.some(l => l.length > 3 && joined.includes(l)));
   if (!hits.length && chinese && !called) {
     const rest = phrase.replace(softZH, " ").match(/\S{2,}/g)?.join(" ");
@@ -295,14 +297,13 @@ export function rank(index, query, near = []) {
   const full = hits.length;
   if (!chinese && must.length >= 3 || !hits.length)
     addRelated(index, hits, must, chinese, near, question, numbers, joined);
+  if (!hits.length && chinese && question) addRelated(index, hits, must, chinese, near, question, numbers, joined, true);
   if (!hits.length && must.length < 3) for (const {row, fields} of index) if (broad(row)) {
     const words = fields.flat().concat(tokens(row.body));
     if (must.every(t => matches(words, t, false))) hits.push({score: 1, worst: 3, row});
   }
   hits.sort((a,b) => b.score - a.score);
-  // A page whose name is in the query leads, unless a question matches every word of it.
   hits.splice(hits.length > 2 && !(full && hits[0].worst < 3 && asked(hits[0].row)) ? 0 : 1, 0, ...extra);
-  // A row marked `own` answers its own question and no other.
   const rows = hits.map(hit => hit.row).filter(row => !row.own || alike(index, row, phrase));
   const stories = rows.filter(row => row.kind === "story");
   const seen = new Set();
@@ -318,14 +319,13 @@ export function rank(index, query, near = []) {
 export function groupResults(hits) {
   const groups = new Map();
   for (const hit of hits) {
-    const key = {door: "doors", story: "stories", place: "places", idea: "ideas", guide: "ideas", person: "people"}[hit.kind];
+    const key = hit.best === "near" ? "near" : hit.best ? "best" : {door: "doors", visit: "visit", story: "stories", place: "places", idea: "ideas", guide: "ideas", person: "people"}[hit.kind];
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(hit);
   }
   return groups;
 }
 
-// How much of these words a page or a question holds, 0 to 1. Rare words count for more.
 const loose = /[是的了出来吗怎多少几在去看好不要会能到从谁哪什么呢吧给这那有没把被上下里个和为想做玩]/;
 function cover(index, words, weights) {
   const {frequency, same} = index[0];
@@ -339,10 +339,8 @@ function cover(index, words, weights) {
   }
   return {held: all ? held / all : 1, known};
 }
-// Does this title ask what the reader asks, in other words?
 const alike = (index, row, query) => cover(index, tokens(row.title),
   new Map(tokens(query).flatMap(t => han.test(t) ? grams(t) : [t, ...forms(t)]).map(w => [w, 4]))).held >= .7;
-// The best of the first three results.
 export function share(index, hits, words, query) {
   return Math.max(...[...groupResults(hits).values()].flat().slice(0, 3).map(row => {
     const {held, known} = cover(index, words, index.find(d => d.row === row).weights);
@@ -351,11 +349,166 @@ export function share(index, hits, words, query) {
 }
 const asking = /^(?:who|what|whats|where|when|how|why|can|could|did|is|are|do|does|which|was|were) |[吗哪谁怎何几多不]|什么/;
 
-// An honest line for what we leave out, an empty search or a weak match.
-export function uncovered(index, query, hits, {words, sure}) {
+export function uncovered(index, query, hits, {sure, strong = 1}) {
   const q = normalize(query), gaps = index[0]?.gaps;
   return q && (gaps?.find(gap => new RegExp(gap.find, "u").test(q)) ||
-    gaps?.find(gap => hits.length ? gap.weak && !sure && asking.test(q) && share(index, hits, words, q) < (han.test(q) ? .5 : .66) : gap.empty));
+    gaps?.find(gap => hits.length ? gap.weak && !sure && strong < (han.test(q) ? .62 : .71) : gap.empty));
+}
+
+const kinds = [
+  ["c", /\b(?:wheelchairs?|strollers?|accessible|accessibility|elevators?|step free)\b/, /轮椅|推车|婴儿车|无障碍|电梯/, ["access", "无障碍"]],
+  ["b", /\b(?:book|booking|reserve|reservations?|in advance)\b/, /预约|预订|预定|提前|订票/, ["booking", "预约"]],
+  ["a", /\b(?:how much|costs?|prices?|fees?|tickets?|admission|entry|free|pay|expensive|cheap)\b/, /多少钱|票价?|收费|免费|要钱|花钱|价格|贵不贵/, ["prices", "票价"]],
+  ["h", /\b(?:hours?|open|opens|opening|closes?|closed|closing|what time|when (?:do|does) .* run)\b/, /几点|[开关]门|开放|营业|[闭开]馆|关闭|开着|开吗|开不开|休息/, ["hours", "开放时间"]],
+  ["w", /\b(?:(?:get|go|getting|walk) (?:to|from|there)|reach|directions?|nearest|closest|(?:which|what) (?:line|station|stop|train|t|bus))\b/, /怎么[去走到坐]|怎样去|如何[去到]|哪一?站|地铁站|坐(?:什么|几号|哪)/, ["getting there", "怎么去"]],
+  ["i", /^where(?:s| is| are| exactly)\b|\b(?:address|located|location)\b/, /[在是]哪[里儿]?[呀啊呢]?$|地址|位置/, ["where it is", "在哪里"]],
+  ["v", /^(?:can|could|is|are|do|may) .*\b(?:inside|enter|visit|visitors|climb|tours?|go (?:in|into|up|on))\b|^(?!.*\b(?:harvard|walking)\b).+ tours?$/, /进去|能进|参观|爬|登顶|上去/, ["visiting", "参观"]],
+];
+const notVisit = /^(?:why|who|when (?:did|was|were))\b|\bhow (?:long|far|old|tall|high|deep|big|many|come)\b|为什么|为何|谁|多[久长远高大]|怎么(?:有|会|来)|哪年/;
+const beside = /^(?:(?:mon|tues|wednes|thurs|fri|satur|sun)days?|weekends?|weekdays?|holidays?|christmas|new|years?|eve|thanksgiving|winter|summer|spring|fall|january|february|march|april|may|june|july|august|september|october|november|december|early|late|mornings?|evenings?|nights?|now|all|day|kids?|child|children|students?|seniors?|adults?|famil(?:y|ies)|person|each|usually|still|need|needed|advance|ahead|just|buy|purchase|want|got|building|nearest|closest|station|stop|line|train|subway|bus|t|walk|reach|allowed|let|exactly|located|address|general|public|no|not|or|get|getting|way|look|inside|enter|climb|up|into|top|stairs|free|fenced|website|official|much|long)$/;
+const besideZH = /周[一二三四五六日末天]|星期.|礼拜.|圣诞节?|新年|元旦|感恩节|冬日|夏天|一般|大概|需要|现在|早上|上午|下午|晚上|小孩|孩子|儿童|学生|老人|成人|大人|最近|地铁|公交|博物馆|酒店|直接|自己|随便|里面|顶|要不要|是不是|用不用|必须|进|买|坐|车|要|票|门|开|关|去|走|到|从|能|可|以|吗|呢|啊|呀|的|了|在|是|有|我|你|们|想|请|问|个|里|上|得|不|都|还|会|该|该怎/g;
+
+function place(index, q) {
+  const words = q.split(" "), zh = han.test(q), joined = q.replaceAll(" ", "");
+  let best;
+  for (const spot of index[0].visit.spots) for (const name of spot.names) {
+    if (zh) {
+      if (name.length > 1 && joined.includes(name) && !(best?.size >= name.length)) best = {spot, size: name.length, rest: joined.replace(name, " ")};
+      continue;
+    }
+    const need = name.split(" ").filter(w => w !== "the"), size = need.join("").length;
+    for (let i = 0; i + need.length <= words.length; i++) {
+      let slips = 0;
+      if (!need.every((w, j) => {
+        const said = words[i + j];
+        if (w === said || forms(said).includes(w) || forms(w).includes(said)) return true;
+        return ++slips && w.length > 4 && said.length > 4 && oneEdit(w, said);
+      }) || best?.size >= size - slips * 2) continue;
+      best = {spot, size: size - slips * 2, rest: words.toSpliced ? words.toSpliced(i, need.length).join(" ") : [...words.slice(0, i), ...words.slice(i + need.length)].join(" ")};
+    }
+  }
+  return best;
+}
+
+function placed(index, query) {
+  const page = place(index, normalize(query))?.spot.url, id = page?.replace(/^.*\/|\.html$/g, "");
+  return page && (index.find(({row}) => row.kind === "story" && (row.place === id || row.url.endsWith(`/${id}.html`)))?.row.url || page);
+}
+
+export function visit(index, query) {
+  const q = normalize(query.replace(/./g, c => index[0].fold.get(c) || c)), zh = han.test(q);
+  if (notVisit.test(q)) return;
+  const found = place(index, q);
+  if (!found) return;
+  const kind = kinds.find(k => k[zh ? 2 : 1].test(zh ? found.rest + (/^\s*$/.test(found.rest) ? "" : "") : q));
+  if (!kind) return;
+  const rest = zh ? found.rest.replace(new RegExp(kind[2], "g"), "").replace(besideZH, "").replace(softZH, "").trim()
+    : found.rest.split(" ").filter(w => w && !filler.test(w) && !soft.test(w) && !beside.test(w) && !kind[1].test(w)).join(" ");
+  const {spot} = found, day = new Date().toLocaleDateString("sv-SE", {timeZone: "America/New_York"});
+  const extra = rest ? zh ? rest.match(/\S{2,}/g) || [] : rest.split(" ") : [];
+  const says = l => extra.filter(w => zh ? l[0].includes(w) : matches(tokens(l[0]), w, false)).length;
+  const all = Object.values(spot.lines).flat();
+  if (extra.some(w => /[wi]/.test(kind[0]) || !all.some(l => zh ? l[0].includes(w) : matches(tokens(l[0]), w, false)))) return;
+  const take = (key, n) => (spot.lines[key] || []).filter(l => day < l[2]).sort((a, b) => says(b) - says(a)).slice(0, n);
+  const lines = {a: () => take("a", 2), b: () => take("b", 2), c: () => take("c", 2), h: () => take("h", 3), w: () => take("w", 2),
+    i: () => take("w", 1), v: () => [...take("h", 2), ...take("a", 1), ...take("b", 1)]}[kind[0]]();
+  const end = zh ? "。" : ". ", stop = s => /[.!?。！？]$/.test(s) ? s + (zh ? "" : " ") : s + end;
+  let line = lines.map(l => stop(l[0])).join("");
+  if (kind[0] === "i" && spot.area) line = stop(spot.area) + line;
+  if (lines.length) line += (zh ? "核对于 " : "Checked ") + lines.map(l => l[1]).sort()[0];
+  return {line, row: {kind: "visit", title: spot.title + (zh ? "：" : ": ") + kind[3][+zh], teaser: line, line, url: spot.url + "#visiting"}, page: spot.url, asks: kind[zh ? 2 : 1],
+    named: title => spot.names.some(name => normalize(title).includes(name.replace(/^the /, "")))};
+}
+
+const year = /\b(?:1[5-9]|20)\d\d\b|[一二][〇零一二三四五六七八九]{3}年|\d{4} ?年/;
+const sized = "(?:\\d|\\b(?:two|three|four|five|six|seven|eight|nine|ten|dozen|hundred|thousand|million)\\b)";
+const evidence = [
+  [/^when (?:was|were|did)\b|\bhow old\b|\bwhat year\b|哪一?年|多少年|多老|什么时候(?:建|成立|开始|修|盖)/, year, /\b(?:open|built|found|began|begun|start|date|finish|complet|since|establish)|建|成立|创办|开张|落成|启用|开始/],
+  [/\bhow (?:tall|high)\b|多高/, /\b(?:feet|foot|stor(?:y|ies)|miles?|inch(?:es)?|floors?)\b|米|层/],
+  [/\bhow (?:deep|wide|heavy)\b|多[深宽重]/, /\b(?:deep|depth|wide|width|tons?|pounds?|weigh\w*)\b|[深宽重吨]/],
+  [/\bhow (?:long|far)\b|多[远长久]/, /\d.*\b(?:miles?|minutes?|hours?|days?|years?|feet|blocks?)\b|\b(?:an?|half|two|three|four|five|ten) (?:miles?|minutes?|hours?|days?|years?|blocks?)\b|公里|分钟|小时|[天年米]/],
+  [/\bhow many\b|多少(?!钱)|几[个层座人]/, /\d|\b(?:two|three|four|five|six|seven|eight|nine|ten|dozen|hundred|thousand|million)\b|[一二两三四五六七八九十百千万]/],
+  [/\bhow much (?:is|are|does|do|did|for|to)\b|\bcosts?\b|多少钱|票价/, /\$|\bfree\b|\bcents?\b|\bpounds\b|美元|美分|免费/],
+  [/^when (?:is|are|do|does|can|should)\b/, /\b(?:january|february|march|april|may|june|july|august|september|october|november|december|spring|summer|fall|winter|(?:mon|tues|wednes|thurs|fri|satur|sun)days?|daily|\d+ ?[ap]m|night|dawn|dusk|noon)\b/i, , year],
+  [/^how (?:do|can|to|would|should) .*\b(?:get|go)\b|怎么[去到走从]|怎么坐|如何去|从.+(?:去|到).+/, /\b(?:line|trains?|bus(?:es)?|stations?|stop|walk|ferry|boat|drive)\b|[站线路车船]|步行/i],
+  [/^who is the\b|[长统]是谁$/, /$^/],
+];
+const counted = q => q.match(/\bhow many (\w+)/)?.[1] || q.match(/(?:多少|几)[级个座层条位名家张块]?(?!钱|年)(\p{Script=Han}{1,2})/u)?.[1];
+const price = evidence.find(([asks]) => asks.test("how much is it"));
+const proof = query => evidence.find(([asks]) => asks.test(normalize(query)));
+const measure = /^(?:old|tall|high|deep|wide|big|many|heavy|far|long|fast|year|much|cost|costs)$/;
+const today = /^(?:(?:where|how|when|what) )?(?:can|could|may|do|should|is there|are there) (?:i|you|we|my|there|a|any)\b|^(?:where|how) to |哪[里儿]?(?:可以|能|有)|(?:可以|能).*吗|有.*吗|怎么[去打坐买]/;
+
+function strength(index, row, query, line, near, spot) {
+  const q = normalize(query), {frequency, same} = index[0], doc = index.find(d => d.row.url === row.url && d.row.title === row.title);
+  const name = tokens([row.title, ...(row.places || []).slice(0, 1), ...(row.aliases || [])].join(" ")), text = tokens(line || "");
+  const has = (words, key) => key.some(w => words.some(s => han.test(w) ? s.includes(w) : s === w || forms(s).includes(w)));
+  const whole = doc.labels.some(l => l.length > 2 && ` ${q} `.includes(han.test(l) ? l : ` ${l.replace(/^the /, "")} `));
+  const must = proof(query);
+  let all = 0, held = 0, known = true, named = true, absent = false;
+  for (const key of ideas(near.words, same, true).values()) {
+    if (measure.test(key[0]) || key[0] === "founded" && /\bhow old\b/.test(q) || /为什么|意思/.test(key[0]) || han.test(key[0]) && key[0].length === 2 && loose.test(key[0])) continue;
+    const rare = Math.log(1 + index.length / (Math.max(...key.map(w => frequency.get(w) || 0)) || 1));
+    const inName = has(name, key), inText = has(text, key), deep = weigh(doc.weights, key);
+    all += rare;
+    held += rare * (inText || inName && (whole || must !== evidence[0] && must !== price) ? 1 : deep ? .35 : 0);
+    known &&= inName || inText || deep > 0;
+    absent ||= !inName && !inText;
+    named &&= inName;
+  }
+  const own = /^(?:idea|guide)$/.test(row.kind);
+  if (own && alike(index, row, query) && (!must || proof(row.title) === must)) return known ? 1.1 : 1;
+  let mark = all ? held / all : 1;
+  if (!own && /\bwhat time\b|\b(?:is|are) .*\bopen\b|几点|[开关]门|开放吗|开吗/.test(q) && !/\d ?[ap]m\b|\bdaily\b|\d ?点|每天|闭馆/i.test(line || "")) mark *= .45;
+  if (must && !(must[1].test(line || "") && !must[3]?.test(line))) mark *= .45;
+  else if (!own && today.test(q) && !named) mark *= .6;
+  if (absent && /^(?:who|where|does|is there)\b/.test(q)) mark *= .8;
+  const noun = counted(q);
+  if (noun && !matches(text, noun)) mark *= .45;
+  if (spot && row.url !== spot && !own && !whole && evidence.indexOf(must) in [0, 1, 2]) mark *= .6;
+  return mark;
+}
+
+export async function answer(index, query, read = async row => row.body) {
+  const near = [];
+  let hits = rank(index, query, near);
+  if (!normalize(query)) return {hits, near};
+  const plain = normalize(query);
+  if (asking.test(plain) || kinds.some(k => k[1].test(plain) || k[2].test(plain))) await index[0].visit.open();
+  const place = visit(index, query);
+  const lead = hits.find(row => normalize(row.title) === normalize(query)) || near.sure && hits.find(row => row.url === near.lead);
+  const first = row => { hits = [{...row, best: true}, ...hits.filter(r => r !== row)]; };
+  if (lead) {
+    first(lead);
+    near.sure = true;
+  }
+  if (place) {
+    const own = !place.line && index.find(({row}) => asked(row) && row.url.startsWith(place.page + "#") && place.asks.test(normalize(row.title)))?.row;
+    if (own) first(own);
+    const told = own || hits[0] && asked(hits[0]) && (near.sure || alike(index, hits[0], query) && place.named(hits[0].title));
+    const page = index.find(d => d.row.url === place.page || d.row.place && place.page === "places/" + d.row.place + ".html")?.row;
+    if (place.line) {
+      const story = !hits.length && index.find(d => d.row.url === placed(index, query))?.row;
+      if (story) hits = [story];
+      hits.splice(told ? 1 : 0, 0, place.row);
+    }
+    else if (page && !told) hits = [page, ...hits.filter(r => r !== page)];
+    if (place.line || told) near.sure = true;
+    else near.strong = 0;
+  } else if (hits.length && !near.sure && asking.test(normalize(query))) {
+    const top = [...groupResults(hits).values()].flat().slice(0, 8);
+    const texts = await Promise.all(top.map(row => row.body || row.chunk != null ? Promise.resolve(read(row)).catch(() => "") : ""));
+    const spot = placed(index, query);
+    const marks = top.map((row, i) => strength(index, row, query, passage(row, query, texts[i], index).line, near, spot));
+    const who = /^who (?:is|was) |是谁$/.test(plain);
+    const order = marks.map((m, i) => m + (normalize(top[i].title) === normalize(query) ? 1 : top[i].url === spot || who && top[i].kind === "person" && plain.includes(normalize(top[i].title)) && top[i].teaser?.length > 20 ? .2 : 0)), best = order.indexOf(Math.max(...order));
+    near.strong = Math.max(marks[best], ...marks.slice(0, 2));
+    if (order[best] > order[0] + .1) {
+      if (uncovered(index, query, hits, near)) hits = [top[best], ...hits.filter(r => r !== top[best])];
+      else hits = [{...top[best], best: "near"}, ...hits.filter(r => r !== top[best])];
+    }
+  }
+  return {hits, near, gap: uncovered(index, query, hits, near)};
 }
 
 const indexes = new Map();
@@ -382,20 +535,20 @@ function load(src) {
 
 export async function loadIndex(src, titlesOnly = false) {
   const rows = await load(src);
-  if (titlesOnly) return prepare(rows);
+  const lines = rows[0]?.visit && (() => load(src.replace("/search.", "/visit.")));
+  if (titlesOnly) return prepare(rows, "", lines);
   const chunks = [...new Set(rows.map(row => row.chunk).filter(Number.isInteger))];
   const bodies = Object.assign({}, ...await Promise.all(chunks.map(i =>
     load(src.replace(/\.json$/, "." + i + ".json")))));
-  return prepare(rows.map(row => ({...row, body: bodies[row.url]})).concat(bodies.links || []), bodies.han);
+  return prepare(rows.map(row => ({...row, body: bodies[row.url]})).concat(bodies.links || []), bodies.han, lines);
 }
 
-// The line that answers, and an address that opens at it. A sentence deep in a
-// story gets a text fragment, which browsers that lack it ignore.
 export function passage(row, query, text, index) {
+  if (row.kind === "visit") return {line: row.line, url: row.url};
   const {fold, frequency, same} = index[0];
   const phrase = normalize(query.replace(/./g, c => fold.get(c) || c));
   const own = tokens(row.title + " " + (row.places || []).slice(0, 1));
-  const keys = [...ideas(tokens(phrase), same).values()];
+  const keys = [...ideas(tokens(phrase), same).values()], must = proof(query), noun = counted(phrase);
   const count = line => {
     const words = tokens(line);
     words.push(...words.flatMap(forms));
@@ -408,9 +561,10 @@ export function passage(row, query, text, index) {
       score += named || soft.test(key[0]) ? rare / 5 : rare;
       if (!named) fresh += rare;
     }
+    if (must && score && must[1].test(line) && (!noun || matches(words, noun))) score += must[2]?.test(line) ? 4 : 1.5;
+    if (/[?？]$/.test(line.trim())) score *= .6;
     return {score, fresh};
   };
-  // A guide's mistake, put right in the next breath, is never shown without the correction.
   const parts = (text || "").split(/(?<=[.!?][”"’]?)\s+|(?<=[。！？][”’]?)(?![”’])|\n+/u).filter(Boolean);
   const label = /^(?:Nora|Dan|诺拉|丹)[:：]\s*/;
   const answered = /^(?:Nora|Dan|诺拉|丹)[:：]\s*(?:No\b|Not\b|Nope|Actually|Except|Wrong|Never|(?:He|She|It|They|That)(?: probably| almost certainly)? (?:didn|wasn|isn|weren|never|did not|was not)|不|没|其实|错|才不|并不|他没|她没)/;
@@ -450,16 +604,17 @@ export function sentence(text, query) {
   return best;
 }
 
+export const sentences = row => row.url.match(/([\w.-]+)\.html(?:#([\w-]+))?$/)?.slice(1).filter(Boolean).join("--");
+
 function snippet(link, node, root, row, query, src, index) {
   const show = text => {
     const {line, url} = passage(row, query, text, index);
     node.textContent = line || node.textContent;
     link.href = root + url;
   };
-  const id = row.url.match(/([\w.-]+)\.html(?:#([\w-]+))?$/)?.slice(1).filter(Boolean).join("--");
-  if (!id || !row.body) return show("");
+  if (!row.body || !sentences(row)) return show("");
   if (!src.endsWith("search.en.json")) return show(row.body || "");
-  load(src.replace("search.en.json", "sentences/" + id + ".json")).then(show).catch(() => {});
+  load(src.replace("search.en.json", "sentences/" + sentences(row) + ".json")).then(show).catch(() => {});
 }
 
 function element(tag, text) {
@@ -535,9 +690,9 @@ function init(box) {
       pending = loadIndex(src);
       index = await pending;
       titlesOnly = false;
-      update();
+      await update();
     } catch {
-      update(false);
+      await update(false);
       status.classList.remove("amb-search-sr");
       status.textContent = ui.error;
     } finally {
@@ -545,15 +700,21 @@ function init(box) {
     }
   }
 
-  function update(auto = true) {
+  const read = row => src.endsWith("search.en.json") ? Promise.race([
+    load(src.replace("search.en.json", "sentences/" + sentences(row) + ".json")),
+    new Promise(done => setTimeout(done, 700, ""))]) : row.body;
+  let turn = 0;
+
+  async function update(auto = true) {
     clearTimeout(timer);
     if (!index) return;
-    const near = [], hits = rank(index, field.value, near);
+    const now = ++turn, {hits, near, gap: found} = await answer(index, field.value, read);
+    if (now !== turn) return;
     const empty = !hits.length && !!field.value.trim();
-    const waiting = titlesOnly && empty && auto;
+    const waiting = titlesOnly && auto && (empty || !!found?.weak);
     const suggestion = empty && !waiting && (near[0]?.row || nearestDoors(index, field.value)[0]);
     const groups = suggestion ? new Map([["near", [suggestion]]]) : groupResults(hits);
-    const gap = !waiting && uncovered(index, field.value, hits, near);
+    const gap = !waiting && found;
     if (gap && empty && !gap.empty) groups.clear();
     results.replaceChildren(...(gap ? [showGap(root, gap)] : []),
       ...Array.from(groups, ([key, rows]) => showGroup(root, ui, key, rows, field.value, src, index)));
@@ -584,7 +745,7 @@ function init(box) {
     status.textContent = ui.loading;
     try {
       index = await loadIndex(src, titlesOnly);
-      update();
+      await update();
     } catch {
       status.textContent = ui.error;
     }
@@ -594,7 +755,9 @@ function init(box) {
   if (box.open) open();
   field.addEventListener("input", event => {
     clearTimeout(timer);
-    if (!event?.isComposing) update();
+    if (event?.isComposing) return;
+    if (asking.test(normalize(field.value))) timer = setTimeout(update, 150);
+    else update();
   });
   field.addEventListener("compositionend", () => update());
   box.addEventListener("keydown", event => {

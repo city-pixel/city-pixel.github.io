@@ -55,6 +55,11 @@
     if (short) { short.parentNode.open = true; short.parentNode.scrollIntoView(); }
   }
 
+  if (location.hash === "#visiting") {        // hours and prices, from the search
+    var visit = document.querySelector("#visiting details");
+    if (visit) { visit.open = true; document.getElementById("visiting").scrollIntoView(); }
+  }
+
   var deeper = document.querySelector("details#deeper");
   if (deeper) {
     function openPart() { if (location.hash === "#deeper") deeper.open = true; }
