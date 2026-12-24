@@ -139,7 +139,8 @@ function browse(page, city) {
       const img = new Image();
       img.decoding = "async";
       img.alt = e.caption;
-      img.style.objectPosition = e.focus + "% 50%";
+      img.style.setProperty("--head", e.head || e.focus + "% 50%");
+      if (e.whole) img.dataset.whole = e.whole;
       img.sizes = "(min-width: 850px) 64vw, 100vw";
       const media = aroot + "media/";
       const large = media + "img/" + e.file;

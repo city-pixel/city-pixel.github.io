@@ -371,6 +371,8 @@ function planner(root, data) {
     image.alt = name;
     image.loading = "lazy";
     image.draggable = false;
+    if (place.head) image.style.setProperty("--head", place.head);
+    if (place.whole) image.dataset.whole = place.whole;
     image.dataset.credit = place.credit;
     image.src = root.dataset.assets + "media/thumb/" + place.file;
     photo.append(image);

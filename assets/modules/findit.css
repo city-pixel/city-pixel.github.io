@@ -12,7 +12,7 @@
 .findit-target, .findit-frame { position: relative; }
 .findit-frame { overflow: hidden; aspect-ratio: 4 / 3; background: var(--paper); }
 .findit-frame img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.findit-frame[data-fit="cover"] img { object-fit: cover; }
+.findit-frame[data-fit="cover"] img { object-fit: cover; object-position: var(--head, 50% 50%); }
 .findit figcaption, .findit .cr {
   color: var(--ink);
   font: 13px/1.5 var(--sans);

@@ -16,7 +16,7 @@ body.mappage.cm-active { height: 100vh; height: 100dvh; overflow: hidden; oversc
 .cm-map canvas { position: absolute; inset: 0; transform-origin: 0 0; }
 .cm-pins { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .cm-pin { position: absolute; left: 0; top: 0; padding: 0; border: 3px solid #fff; border-radius: 13px; background: var(--stone2); box-shadow: 0 1px 2px rgba(20,25,28,.25), 0 5px 14px rgba(20,25,28,.2); cursor: pointer; pointer-events: auto; animation: cm-in .28s both; touch-action: none; }
-.cm-pin img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 10px; pointer-events: none; }
+.cm-pin img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--head, 50% 50%); border-radius: 10px; pointer-events: none; }
 .cm-pin .half { position: absolute; inset: 0; } .cm-pin .b { clip-path: polygon(100% 0, 100% 100%, 0 100%); }
 .cm-pin:hover { z-index: 2; box-shadow: 0 0 0 2px var(--brick), 0 8px 20px rgba(20,25,28,.3); }
 .cm-pin.sel { z-index: 3; border-color: var(--brick); }
@@ -62,9 +62,9 @@ body.mappage.cm-active { height: 100vh; height: 100dvh; overflow: hidden; oversc
 .cm-share { width: 44px; height: 44px; border: 0; background: none; padding: 0; display: grid; place-items: center; cursor: pointer; flex: none; } .cm-pickd .cm-share { margin-top: -10px; display: none; } .cm-cardtop .cm-x { margin-left: -8px; }
 .cm-cardtop { display: flex; align-items: center; gap: 6px; min-height: 46px; } .cm-where { font-size: 14px; color: var(--ink2); flex: 1; } .cm-cardtop .cm-x { margin-right: -12px; }
 .cm-step { display: flex; align-items: center; font-size: 13px; color: var(--ink2); font-variant-numeric: tabular-nums; white-space: nowrap; } .cm-step button { width: 40px; height: 44px; border: 0; background: none; font-size: 20px; line-height: 1; cursor: pointer; } .cm-step button:disabled { opacity: .3; cursor: default; }
-.cm-fig { margin: 0; } .cm-fig > img, .cm-wipe { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 12px; background: var(--stone2); } .cm-fig.fit > img { object-fit: contain; }
+.cm-fig { margin: 0; } .cm-fig > img, .cm-wipe { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; object-position: var(--head, 50% 50%); border-radius: 12px; background: var(--stone2); } .cm-fig.fit > img { object-fit: contain; object-position: 50% 50%; }
 .cm-fig figcaption { font-size: 12.5px; line-height: 1.35; color: var(--ink3); margin-top: 5px; } .cm-fig.fit figcaption { font-size: 14px; } .cm-fig .cr { font-size: 12px; overflow-wrap: anywhere; }
-.cm-wipe { position: relative; overflow: hidden; touch-action: pan-y; } .cm-wipe img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .cm-wipe img + img { clip-path: inset(0 calc(100% - var(--at)) 0 0); }
+.cm-wipe { position: relative; overflow: hidden; touch-action: pan-y; } .cm-wipe img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--head, 50% 50%); } .cm-wipe img + img { clip-path: inset(0 calc(100% - var(--at)) 0 0); }
 .cm-wipe i { position: absolute; top: 0; bottom: 0; left: var(--at); width: 3px; translate: -50% 0; background: #fff; } .cm-wipe i::after { content: "↔"; position: absolute; top: 50%; left: 50%; translate: -50% -50%; width: 36px; height: 36px; border-radius: 50%; background: #fff; color: var(--ink); font: 700 17px/36px var(--sans); text-align: center; box-shadow: 0 1px 6px rgba(0,0,0,.35); }
 .cm-wipe b { position: absolute; bottom: 8px; padding: 2px 8px; border-radius: 6px; background: rgba(29,35,39,.82); color: #fff; font: 650 12.5px/1.4 var(--sans); } .cm-wipe .l { left: 8px; } .cm-wipe .r { right: 8px; }
 .cm-wipe input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; } .cm-wipe:focus-within { outline: 3px solid #f0a33a; outline-offset: 2px; }

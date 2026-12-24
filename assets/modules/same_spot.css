@@ -34,11 +34,18 @@ article:focus, #spots:focus { outline: none }
    phones and keep it intact on wider screens. Separate angles never overlap. */
 .ready:not(.full) .wipe .frame { margin-inline: auto; max-width: 75vh; max-width: 75svh }
 .ready:not(.full) .wipe img {
-  position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 75vh; width: 75svh; object-fit: cover;
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 75vh; width: 75svh; object-fit: cover; object-position: var(--head, 50% 50%);
 }
 .ready:not(.full) .wipe .pane { position: absolute; inset: 0; width: 100% }
 .ready:not(.full) .wipe .pane:first-child {
   z-index: 1; clip-path: inset(0 calc(100% - var(--cut)) 0 0);
+}
+/* R635: a statue whose head is at the very top of the picture starts below the years. */
+.wipe.tall-head .frame { top: calc(max(26px, env(safe-area-inset-top)) + clamp(1.5rem, 6.4vw, 3.5rem)) }
+.wipe.tall-head .years { padding-bottom: 1rem }
+@media (orientation: landscape) {
+  .side.tall-head .frame { top: calc(max(26px, env(safe-area-inset-top)) + clamp(1.5rem, 6.4vw, 3.5rem)) }
+  .side.tall-head .years { padding-bottom: 1rem }
 }
 .seam { display: none }
 .ready .seam {
@@ -108,7 +115,7 @@ footer > a { font: 700 1.5rem var(--serif) }
   .side { --foot: 158px }
   .side .pane, .side .pane + .pane { width: 100%; height: 50% }
   .side .pane + .pane { border-top: 2px solid var(--paper) }
-  .ready:not(.full) .side img { object-fit: cover; object-position: 50% 28% }
+  .ready:not(.full) .side img { object-fit: cover; object-position: var(--head, 50% 28%)}
   .ready .side .frame { cursor: auto }
   .side .seam, .side .frame input { display: none }
   .side .years { position: absolute; inset: 0 0 var(--foot); display: block; padding: 0; background: none }

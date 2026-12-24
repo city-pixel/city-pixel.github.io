@@ -69,6 +69,8 @@ function show(screen, pic, prefix) {
   const image = new Image();
   image.alt = pic.caption;
   image.dataset.fit = pic.fit;
+  if (pic.head) image.style.setProperty("--head", pic.head);
+  if (pic.whole) image.dataset.whole = pic.whole;
   const figure = document.createElement("figure");
   const caption = document.createElement("figcaption");
   caption.tabIndex = 0; // a long caption scrolls; keyboard readers can reach it

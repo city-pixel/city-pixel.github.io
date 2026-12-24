@@ -70,7 +70,7 @@
 /* R615: the title stands on a picture, so the answer keeps its place on the first screen */
 .ys-head.pic { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: min(26svh, 210px); padding: 10px 16px; margin: 0 0 28px; color: #fff; background: #1d2326; border-radius: 10px; }
 .ys-head.pic .behind { position: absolute; inset: 0; margin: 0; }
-.ys-head.pic .behind img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 10px; background: var(--stone2); }
+.ys-head.pic .behind img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--head, 50% 50%); border-radius: 10px; background: var(--stone2); }
 .ys-head.pic .behind::before { content: ""; position: absolute; inset: 0; border-radius: 10px; background: linear-gradient(90deg, rgba(10,14,16,.86) 0%, rgba(10,14,16,.62) 60%, rgba(10,14,16,.3) 100%); }
 .ys-head.pic .behind figcaption { position: absolute; top: 100%; left: 0; font-size: 12px; margin-top: 3px; color: var(--ink3); background: var(--paper); }
 .ys-head.pic h1, .ys-head.pic .ys-lede { position: relative; margin-block: 0 4px; color: #fff; }

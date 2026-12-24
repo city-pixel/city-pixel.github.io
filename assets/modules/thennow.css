@@ -37,9 +37,9 @@
   position: absolute;
   inset: 0;
   height: 100%;
-  object-fit: cover;
+  object-fit: cover; object-position: var(--head, 50% 50%);
 }
-.thennow [data-fit="contain"] img { object-fit: contain; }
+.thennow [data-fit="contain"] img { object-fit: contain; object-position: 50% 50%; }
 .thennow figure:first-child .tnw-image { z-index: 1; clip-path: inset(0 50% 0 0); }
 .thennow .tnw-image b {
   display: block;

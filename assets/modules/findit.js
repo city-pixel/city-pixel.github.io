@@ -1,10 +1,10 @@
 // CSS object-fit, with object-position expressed as fractions of leftover space.
 // In cover mode the offsets can be negative.
-export function imageRect(width, height, naturalWidth, naturalHeight, fit, x = 0.5) {
+export function imageRect(width, height, naturalWidth, naturalHeight, fit, x = 0.5, y = 0.5) {
   if (![width, height, naturalWidth, naturalHeight].every(n => Number.isFinite(n) && n > 0)) return null;
   const scale = (fit === "cover" ? Math.max : Math.min)(width / naturalWidth, height / naturalHeight);
   const w = naturalWidth * scale, h = naturalHeight * scale;
-  return { left: (width - w) * x, top: (height - h) / 2, width: w, height: h };
+  return { left: (width - w) * x, top: (height - h) * y, width: w, height: h };
 }
 
 export function project(rect, [x, y]) {
@@ -41,8 +41,9 @@ export function enhance(root) {
   const focus = frame.dataset.focus?.split(",").map(Number);
   const fit = frame.dataset.fit;
   // Keep the subject in the crop, including on narrow phones.
-  const anchor = fit === "cover" && focus ? focus[0] : 0.5;
-  img.style.objectPosition = (100 * anchor) + "% 50%";
+  const head = fit === "cover" && img.style.getPropertyValue?.("--head");      // a person in it: heads.py placed the crop
+  const [anchor, level] = head ? head.split(" ").map(v => parseFloat(v) / 100) : [fit === "cover" && focus ? focus[0] : 0.5, 0.5];
+  if (!head) img.style.objectPosition = (100 * anchor) + "% 50%";
 
   function marker(name) {
     const el = document.createElement("span");
@@ -59,7 +60,7 @@ export function enhance(root) {
     shown = details ? details.open : true;
     button.setAttribute("aria-expanded", String(shown));
     const box = img.getBoundingClientRect();
-    const rect = imageRect(box.width, box.height, img.naturalWidth, img.naturalHeight, fit, anchor);
+    const rect = imageRect(box.width, box.height, img.naturalWidth, img.naturalHeight, fit, anchor, level);
     if (!shown) tap = null;
     if (event?.type === "click") {
       const x = event.clientX - box.left, y = event.clientY - box.top;

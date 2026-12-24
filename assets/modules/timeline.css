@@ -105,11 +105,11 @@
   width: 100%;
   aspect-ratio: 4 / 3;
   max-height: 52vh;
-  object-fit: contain;
+  object-fit: contain; object-position: 50% 50%;
 }
-.tl img[data-kind="photo"] { object-fit: cover; }
+.tl img[data-kind="photo"] { object-fit: cover; object-position: var(--head, 50% 50%); }
 .tl-panel > figure { max-width: 42rem; margin: 0 auto; }
-.tl-panel > figure img { object-fit: contain; }
+.tl-panel > figure img { object-fit: contain; object-position: 50% 50%; }
 .tl figcaption { margin-top: var(--space, 8px); font-size: 13px; }
 .tl .credit { display: block; font: inherit; color: var(--harbor); }
 .tl-answer { margin-top: calc(3 * var(--space, 8px)); }
@@ -122,7 +122,7 @@
   .tl-nav { margin-top: calc(2 * var(--space, 8px)); }
   .tl-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .tl-grid > :only-child { grid-column: 1 / -1; }
-  .tl-grid > :only-child img { object-fit: contain; }
+  .tl-grid > :only-child img { object-fit: contain; object-position: 50% 50%; }
 }
 
 /* R328: one horizontal scrubber at every width; on a phone it sticks under the top bar so the year stays in reach */

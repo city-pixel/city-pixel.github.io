@@ -478,6 +478,9 @@ class CityMap {
   }
   picture(img, file, large = false) {
     if (!file) return;
+    const head = large && this.d.heads?.[file];
+    img.style.setProperty("--head", head?.head || "");
+    if (head?.whole) img.dataset.whole = head.whole; else delete img.dataset.whole;
     if (this.D.privateView) {
       // No network fallback. Use the local square even on a private place card.
       img.dataset.local = file;

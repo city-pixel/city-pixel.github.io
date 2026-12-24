@@ -10,7 +10,7 @@
 .fm .fm-open {max-width: 68rem; color: var(--paper); background: var(--harbor); padding: 0}
 .fm-open div {padding: 1.7rem var(--gut)}
 .fm-open figure {position: relative}
-.fm-open img {width: 100%; height: min(35svh, 24rem); object-fit: cover; object-position: 50% 12%}
+.fm-open img {width: 100%; height: min(35svh, 24rem); object-fit: cover; object-position: var(--head, 50% 12%)}
 .fm-open figcaption {position: absolute; bottom: 0; right: 0; padding: .15em .6em; background: var(--harbor)}
 .fm .fm-open .cr {font: .78rem var(--sans); color: var(--paper)}
 .fm-label, .fm-share, .fm summary {font: 650 .95rem/1.45 var(--sans)}

@@ -196,6 +196,8 @@ function refreshWild(el, stops, visits) {
   image.dataset.credit = next.credit;
   image.alt = next.title;
   image.removeAttribute("srcset");
+  image.style.setProperty("--head", next.head || "");
+  image.dataset.whole = next.whole || "";
   image.src = src.split("assets/")[0] + next.thumb;
 }
 

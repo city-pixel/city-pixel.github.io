@@ -39,7 +39,7 @@
 }
 .tp-view { grid-area: view; position: relative; height: var(--frame); background: var(--ink) }
 .tp-view a, .tp-view img { display: block; height: 100%; width: 100% }
-.tp-view img { object-fit: cover; color: var(--paper) }
+.tp-view img { object-fit: cover; object-position: var(--head, 50% 50%); color: var(--paper) }
 .tp-view a:focus-visible { outline-offset: -5px }
 .tp-stamp {
   position: absolute;
@@ -241,7 +241,7 @@
 .tp .thennow .tnw-frame, .tp-side .tnw-frame { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .75rem }
 .tp .tp-pair figure { margin: 0 }
 .tp .thennow :is(.tnw-track,.tnw-image) { grid-area: 1/1/2/3; max-height: none; aspect-ratio: 3/4 }
-.tp .thennow .tnw-image img { object-fit: cover }
+.tp .thennow .tnw-image img { object-fit: cover; object-position: var(--head, 50% 50%) }
 .tp .tp-side img { width: 100%; height: auto; max-height: 64svh; object-fit: contain }
 .tp-side .tnw-image { background: none }
 .tp .tp-pair figcaption { margin: 0; font: .8rem/1.45 var(--sans) }
@@ -341,3 +341,6 @@
   text-decoration: none;
 }
 .tp .tp-spots:hover { background: var(--brick) }
+
+/* R635: heads.py */
+.tp-view img:is([data-whole*="r1"], [data-whole~="r8"]) { object-fit: contain; object-position: 50% 50% }

@@ -7,7 +7,7 @@
 .pp :focus-visible { outline: 3px solid var(--harbor); outline-offset: 4px; }
 .pp figure { margin: 0; }
 .pp img { width: 100%; height: min(40vh, 24rem); object-fit: contain; }
-.pp .pp-cover img { object-fit: cover; }
+.pp .pp-cover img { object-fit: cover; object-position: var(--head, 50% 50%); }
 .pp .cr { display: block; margin-top: var(--space); font: .8125rem/1.45 var(--sans); }
 .pp .cr a { color: var(--harbor); }
 .pp .pp-hero img { height: 51vh; }
@@ -154,3 +154,7 @@
   .pp-life { padding-block: 1.5rem; }
   .pp-life img, .pp-hero img { max-height: 32svh; }
 }
+
+/* R635: a head too large for the frame's shape (data-whole, heads.py): the whole picture */
+.pp .pp-cover img:is([data-whole~="r8"], [data-whole~="r15"], [data-whole~="r16"], [data-whole~="r20"]) { object-fit: contain; object-position: 50% 50%; }
+.pp .pp-hero .pp-cover img:is([data-whole~="r24"], [data-whole~="r30"]) { object-fit: contain; object-position: 50% 50%; }

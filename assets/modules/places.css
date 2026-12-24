@@ -10,7 +10,7 @@
 .pl a:hover b, .pl a:hover .pl-ask, .pl :is(summary, button):hover, .pl-az a:hover,
 .pl-jump a:hover { text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
 .pl .cr { display: block; font: 400 .75rem/1.35 var(--sans); letter-spacing: 0; color: var(--harbor); }
-.pl :is(picture, img) { display: block; height: 100%; width: 100%; max-height: none; object-fit: cover; }
+.pl :is(picture, img) { display: block; height: 100%; width: 100%; max-height: none; object-fit: cover; object-position: var(--head, 50% 50%); }
 .pl picture, .pl noscript img { position: absolute; inset: 0; }
 .pl-cover { color: var(--paper); background: var(--ink); font-size: clamp(2.6rem, 6.8vw, 7rem); }
 .pl-cover a {

@@ -115,6 +115,8 @@ function figure(picture, root, aroot, placeLink = "") {
   image.src = aroot + picture.thumb;
   image.alt = picture.caption;
   image.dataset.kind = picture.kind;
+  if (picture.head) image.style.setProperty("--head", picture.head);
+  if (picture.whole) image.dataset.whole = picture.whole;
   const caption = element("figcaption");
   if (picture.href) {
     const story = link("", root + picture.href);
