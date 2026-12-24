@@ -165,6 +165,16 @@ export function parse(text) {
   return key ? {num:num + (half ? " 1/2" : ""), key, town} : null;
 }
 
+// Rough centers, only to order choices.
+const hoods = {
+  brighton:[42.35,-71.15], charlestown:[42.38,-71.06], dorchester:[42.3,-71.06], "east boston":[42.38,-71.04],
+  "hyde park":[42.26,-71.12], "jamaica plain":[42.31,-71.11], roxbury:[42.33,-71.09], "south boston":[42.34,-71.04], "west roxbury":[42.28,-71.16]
+};
+export function neighborhood(text) {
+  const name = Object.keys(hoods).find(k=>text.toLowerCase().includes(", "+k));
+  return name ? xy(...hoods[name]) : null;
+}
+
 // Offer corrections, never run a different street without a tap.
 function edits(a,b) {
   let row = Array.from({length:b.length+1},(_,j)=>j);
@@ -327,7 +337,8 @@ function locator(row, crossings, used) {
 }
 
 export function matchAddress(query, [name,crossings,rows]) {
-  const {num,town} = query;
+  const {num,town,home} = query;
+  const far = o=>home && distance(o.point,home)>3000;
   const options = [];
   const wanted = parseInt(num) || 1;
   const delta = r=>Math.min(...r[0].split("-").map(n=>Math.abs(parseInt(n)-wanted)));
@@ -371,12 +382,12 @@ export function matchAddress(query, [name,crossings,rows]) {
     options.push({point:[x,y], error:25, town:city, address, alternative:true, source:"cross", offset:Infinity});
   }
   if (!options.length) return null;
-  options.sort((a,b)=>Number(a.alternative)-Number(b.alternative) || a.offset-b.offset || Math.hypot(...a.point)-Math.hypot(...b.point) || a.town-b.town);
+  options.sort((a,b)=>far(a)-far(b) || Number(a.alternative)-Number(b.alternative) || a.offset-b.offset || Math.hypot(...a.point)-Math.hypot(...b.point) || a.town-b.town);
   // Keep both cities in the first few buttons even on long streets.
   const other = options.findIndex(o=>o.town!==options[0].town);
   if (other>=2) options.splice(1,0,...options.splice(other,1));
   // Answer at once when only one stretch can hold this number. The rest stay one tap away.
-  const possible = options.filter(o=>!o.beyond && o.source!=="cross");
+  const possible = options.filter(o=>!o.beyond && o.source!=="cross" && !far(o));
   const named = town !== null || new Set(rows.map(r=>r[1])).size < 2; // both cities have the street
   if (num && named && possible.length===1 && !possible[0].alternative)
     return {...possible[0], others:options.filter(o=>o!==possible[0])};
@@ -587,6 +598,7 @@ export function mount(section) {
       return;
     }
     if (correction) q.key = correction;
+    q.home = neighborhood(value);
     status.textContent = t("Checking the map…","正在查地图…");
     try {
       if (!directory) {

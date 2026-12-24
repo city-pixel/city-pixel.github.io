@@ -133,8 +133,9 @@ const plans = [
   [/\b(?:do|things|go)\b.*\b(?:night|evening|dark)\b|晚上.*(?:玩|去哪|做什么|好去处)/, "guides/night-walk.html"],
   [/\b(?:sit|sitting)\b|长椅|歇脚|坐一坐|坐坐/, "before-you-come.html#restrooms-seats"],
   [/\bharvard\b.*\bdowntown\b|\bdowntown\b.*\bharvard\b|哈佛.*市中心|市中心.*哈佛/, "getting-around.html#harvard-square"],
-  [/老人|老年人|长辈|爸妈|走不动|\b(?:elderly|seniors?|grandparents|parents)\b/, "guides/accessible-walks.html"],
-  [/\b(?:best|good) (?:time|month|season|weather)\b|\b(?:foliage|fall colou?rs)\b|几月|什么季节|枫叶|红叶/, "before-you-come.html#seasons"],
+  [/老人|老年人|长辈|爸妈|走不动|婴儿车|\b(?:strollers?|elderly|seniors?|grandparents|parents)\b/, "guides/accessible-walks.html"],
+  [/\b(?:foliage|fall colou?rs|fall leaves|leaves (?:turn|change))\b|枫叶|红叶|赏枫/, "before-you-come.html#leaves"],
+  [/\b(?:best|good) (?:time|month|season|weather)\b|几月|什么季节/, "before-you-come.html#seasons"],
 ];
 const expand = {st:"street", ave:"avenue", rd:"road", sq:"square"};
 
@@ -317,10 +318,10 @@ export function groupResults(hits) {
   return groups;
 }
 
-// A question this site leaves out gets an honest line first, our nearest page, and who does answer it.
-export function uncovered(index, query) {
-  const q = normalize(query);
-  return q && index[0]?.gaps?.find(gap => new RegExp(gap.find, "u").test(q));
+// An honest line for what we leave out, and for an empty search: our nearest page, and who does answer.
+export function uncovered(index, query, empty) {
+  const q = normalize(query), gaps = index[0]?.gaps;
+  return q && gaps?.find(gap => new RegExp(gap.find, "u").test(q) || empty && gap.empty);
 }
 
 const indexes = new Map();
@@ -518,8 +519,8 @@ function init(box) {
     const waiting = titlesOnly && empty && auto;
     const suggestion = empty && !waiting && (near[0]?.row || nearestDoors(index, field.value)[0]);
     const groups = suggestion ? new Map([["near", [suggestion]]]) : groupResults(hits);
-    const gap = uncovered(index, field.value);
-    if (gap && empty) groups.clear();
+    const gap = uncovered(index, field.value, empty && !waiting);
+    if (gap && empty && !gap.empty) groups.clear();
     results.replaceChildren(...(gap ? [showGap(root, gap)] : []),
       ...Array.from(groups, ([key, rows]) => showGroup(root, ui, key, rows, field.value, src, index)));
     if (titlesOnly && field.value.trim()) {
@@ -534,8 +535,9 @@ function init(box) {
     }
     results.scrollTop = 0;
     if (browse) browse.hidden = hits.length > 0 || empty;
-    status.classList.toggle("amb-search-sr", !!hits.length || !!gap);
-    status.textContent = gap?.line || hits[0]?.title || (waiting ? ui.loading : empty ? ui.empty : "");
+    const said = gap && !gap.empty;
+    status.classList.toggle("amb-search-sr", !!hits.length || said);
+    status.textContent = said ? gap.line : hits[0]?.title || (waiting ? ui.loading : empty ? ui.empty : "");
   }
 
   async function open() {
