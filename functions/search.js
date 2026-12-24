@@ -13,11 +13,11 @@ export async function searchPage(params, read) {
   const chunks = new Set(rows.map(r => r.chunk).filter(Number.isInteger));
   const bodies = Object.assign({}, ...await Promise.all([...chunks].map(i => read(file + "." + i))));
   const index = prepare(rows.map(row => ({...row, body:bodies[row.url]})), bodies.han);
-  const hits = query ? rank(index, query) : [];
+  const asked = [], hits = query ? rank(index, query, asked) : [];
   const home = zh ? "zh/" : "./";
   const label = zh ? "搜索" : "Search";
   const links = hits.map(r => `<li><a href="${home}${escape(r.url)}">${escape(r.title)}</a></li>`).join("");
-  const gap = query && uncovered(index, query, !hits.length);
+  const gap = query && uncovered(index, query, hits, asked);
   const honest = gap ? `<p>${escape(gap.line)} <a href="${home}${escape(gap.page)}">${escape(gap.see)}</a>${gap.official ?
     ` · <a href="${escape(gap.official)}">${escape(gap.name)}</a>` : ""}</p>` : "";
   const empty = zh ? "没有找到，请换个词。" : "No results. Try another name or keyword.";
