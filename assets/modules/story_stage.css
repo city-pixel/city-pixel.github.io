@@ -186,3 +186,7 @@
 @media (max-width: 1000px) {
   [data-amb="story_stage"] img:is([data-whole~="r20"], [data-whole~="r24"]) { object-fit: contain; object-position: 50% 50%; }
 }
+/* Before the script lays the pictures out, or without it, a wide window shows each in a flat strip: a person whole. */
+@media (min-width: 641px) {
+  [data-amb="story_stage"]:not(.ss-ready) img[style*="--head"] { object-fit: contain; object-position: 50% 50%; }
+}
