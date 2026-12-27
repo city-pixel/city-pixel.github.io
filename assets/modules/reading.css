@@ -64,6 +64,7 @@
   .hero.stop-hero.rd-hero.rd-hero { min-height: 0; background: none; }
   .hero.stop-hero.rd-hero.rd-hero .hero-in { padding: 0; }
   .hero.stop-hero.rd-hero h1 { color: var(--ink); text-shadow: none; font-size: 26pt; }
+  .hero.stop-hero.rd-hero .kicker, .hero.stop-hero.rd-hero .kicker a { color: var(--ink2); }
   .reading { max-width: none; padding-inline: 0; }
   .reading .rd-pic { break-inside: avoid; }
   .reading .rd-pic img { max-height: 7cm; }

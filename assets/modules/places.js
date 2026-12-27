@@ -65,7 +65,7 @@ function init(page) {
 
   const places = [...page.querySelectorAll("[data-place]")].map(node => {
     const d = node.dataset;
-    return {node, id:d.place, home:node.parentNode, kind:d.kind, wishes:d.wishes.split(" "), ends:JSON.parse(d.wishEnds || "{}"), lat:+d.lat, lon:+d.lon};
+    return {node, id:d.place, home:node.parentNode, kind:d.kind, wishes:(d.wishes || "").split(" "), ends:JSON.parse(d.wishEnds || "{}"), lat:+d.lat, lon:+d.lon};
   });
   const areas = find(".pl-areas");
   const results = find(".pl-results");
