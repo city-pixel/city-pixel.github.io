@@ -133,7 +133,7 @@ function init(article) {
       spoken = paragraph;
       paragraph.setAttribute("aria-current", "true");
     }
-    if (following || !paragraph.getClientRects().length) return;
+    if (following || !paragraph.getClientRects().length || !beingRead()) return;
     const top = phone.matches ? rail.getBoundingClientRect().bottom + 24 : 96;
     const delta = followDistance(paragraph.getBoundingClientRect(), top, innerHeight - 24,
                                  performance.now() - lastScroll);
@@ -142,6 +142,15 @@ function init(article) {
       following = setTimeout(stopFollowing, 1000);
       window.scrollBy({ top: delta, behavior: motion(reduce.matches).scroll });
     }
+  }
+
+  // Under an article (reading.py) the dialogue is folded, and Listen sits at the top of the page. The page
+  // follows the voices only while the dialogue is open and on the screen, never away from the article.
+  function beingRead() {
+    if (!article.closest("details")) return true;
+    if (article.closest("details:not([open])")) return false;
+    const box = article.getBoundingClientRect();
+    return box.top < innerHeight * .75 && box.bottom > innerHeight * .25;
   }
 
   function stopFollowing() {
@@ -179,6 +188,7 @@ function init(article) {
       scheduleRead();
     });
   }
+  article.closest("details")?.addEventListener("toggle", () => { captionFocus(); scheduleRead(); if (audio) sync(); });
   phone.addEventListener("change", layout);
   layout();
   const applyMotion = () => article.classList.toggle("ss-fade", motion(reduce.matches).fade);

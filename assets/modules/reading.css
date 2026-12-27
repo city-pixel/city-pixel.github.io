@@ -1,0 +1,71 @@
+/* R641: a story to read, answer first. The article, the quizzes above it and the folded dialogue under it. */
+.reading { max-width: 44rem; margin: 0 auto; padding: 18px var(--gut) 8px; overflow-wrap: anywhere; }
+.reading h2 { margin: 0 0 18px; font: 650 clamp(29px, 3vw, 38px)/1.16 var(--serif); letter-spacing: -.01em; text-wrap: balance; }
+.reading p { margin: 0 0 1.15em; font: 19px/1.62 var(--serif); color: var(--ink); }
+.reading .rd-answer { margin: 0 0 1.35em; padding-left: 18px; border-left: 4px solid var(--brick); font-size: 22px; line-height: 1.46; }
+/* The whole picture, never cropped, so no head is cut off. */
+.reading .rd-pic { margin: 0 0 30px; }
+.reading .rd-pic .ph { background: none; }
+.reading .rd-pic img { display: block; width: auto; height: auto; max-width: 100%; max-height: min(70vh, 640px); margin: 0 auto; object-fit: contain; }
+.reading .rd-pic img[width] { aspect-ratio: auto; }
+.reading .rd-pic figcaption { margin-top: 10px; }
+.reading:lang(zh-Hans) p { font: 18px/1.85 var(--sans); }
+.reading:lang(zh-Hans) .rd-answer { font-size: 21px; line-height: 1.65; }
+.reading:lang(zh-Hans) h2 { font-family: var(--sans); line-height: 1.3; text-wrap: wrap; }
+.reading h2 span { display: inline-block; }
+
+/* A lower picture, so the question and its answer are on the first screen. A picture with a face keeps its own frame (R635). */
+.hero.stop-hero.rd-hero:not(.face) { min-height: min(40svh, 420px); }
+.hero.rd-hero:not(.face) .hero-bg { object-position: 50% 24%; }     /* a wide, low frame keeps the roof, not the lawn */
+@media (min-width: 641px) {
+  .hero.stop-hero.rd-hero.face { min-height: min(40svh, 420px); }
+  .hero.stop-hero.rd-hero.face .hero-bg:is([data-whole~="r13"], [data-whole~="r15"], [data-whole~="r16"], [data-whole~="r20"]) { object-fit: contain; object-position: 50% 50%; animation: none; }
+}
+.stop-hero .amb-listen { margin: 20px 0 0; text-decoration: none; min-height: 48px; }
+.stop-hero .rd-time { margin-left: 14px; font: 600 14px/1 var(--sans); color: #fff; font-variant-numeric: tabular-nums; }
+.amb-listen:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+.story:has(> .reading) { margin-top: 0; padding-top: 0; }
+.story > .rd-guess, .story > .save-place { max-width: 44rem; }
+.rd-guess > summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; list-style: none; font: 650 16px/1.4 var(--sans); color: var(--harbor); text-decoration: underline; text-underline-offset: .2em; }
+.rd-guess > summary::-webkit-details-marker { display: none; }
+.rd-guess > summary:focus-visible, .rd-voices > summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.rd-guess .guess { margin: 12px 0 28px; padding-inline: 0; }
+
+.rd-voices { margin-block: 32px; border-block: 1px solid var(--line); }
+.rd-voices > summary { display: flex; align-items: center; gap: 14px; min-height: 72px; max-width: 44rem; cursor: pointer; list-style: none; }
+.rd-voices > summary::-webkit-details-marker { display: none; }
+.rd-voices > summary::before { content: "+"; flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--brick); color: var(--brick); font: 500 20px/1 var(--sans); }
+.rd-voices[open] > summary::before { content: "−"; }
+.rd-voices > summary h2 { margin: 0; font: 600 21px/1.35 var(--serif); color: var(--ink); }
+
+/* Before its own script frames them (or without one), the dialogue shows whole pictures too. */
+.rd-voices [data-amb="story_stage"]:not(.ss-ready) img { object-fit: contain; }
+
+/* Pause stays in reach while the sound plays and its button is off the screen. */
+.rd-mini { position: fixed; z-index: 40; right: 16px; bottom: max(16px, env(safe-area-inset-bottom, 0px)); margin: 0; text-decoration: none; box-shadow: 0 6px 20px rgba(20, 25, 28, .3); }
+.rd-mini[hidden] { display: none; }
+
+@media (max-width: 640px) {
+  .hero.stop-hero.rd-hero:not(.face) { min-height: min(30svh, 260px); }
+  .hero.stop-hero.rd-hero:not(.face) .hero-in { padding: 24px 0 18px; }
+  .hero.stop-hero.rd-hero.face .hero-bg { max-height: 24svh; }
+  .hero.stop-hero.rd-hero h1 { font-size: clamp(28px, 8vw, 36px); }
+  .stop-hero .amb-listen { margin-top: 14px; }
+  .reading { padding-top: 8px; }
+  .reading h2 { font-size: 26px; margin-bottom: 14px; }
+  .reading:lang(zh-Hans) h2 { font-size: 24px; }
+  .reading .rd-answer { font-size: 20px; line-height: 1.42; padding-left: 16px; }
+  .reading:lang(zh-Hans) .rd-answer { font-size: 19px; line-height: 1.6; }
+}
+@media print {
+  .deeper:not([open]), .stop .amb-listen, .stop .rd-time, .rd-mini, .rd-guess, .rd-voices:not([open]) { display: none !important; }
+  .rd-hero .hero-bg, .rd-hero .hero-shade, .rd-hero + .hero-cr { display: none; }
+  .hero.stop-hero.rd-hero.rd-hero { min-height: 0; background: none; }
+  .hero.stop-hero.rd-hero.rd-hero .hero-in { padding: 0; }
+  .hero.stop-hero.rd-hero h1 { color: var(--ink); text-shadow: none; font-size: 26pt; }
+  .reading { max-width: none; padding-inline: 0; }
+  .reading .rd-pic { break-inside: avoid; }
+  .reading .rd-pic img { max-height: 7cm; }
+  .reading h2, .reading .rd-answer { break-after: avoid; }
+}
