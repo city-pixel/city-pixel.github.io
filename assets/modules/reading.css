@@ -27,6 +27,7 @@
 
 .story:has(> .reading) { margin-top: 0; padding-top: 0; }
 .story > .rd-guess, .story > .save-place { max-width: 44rem; }
+.story > .rd-guess { margin-top: 24px; }
 .rd-guess > summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; list-style: none; font: 650 16px/1.4 var(--sans); color: var(--harbor); text-decoration: underline; text-underline-offset: .2em; }
 .rd-guess > summary::-webkit-details-marker { display: none; }
 .rd-guess > summary:focus-visible, .rd-voices > summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
