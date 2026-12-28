@@ -25,7 +25,7 @@
     var words = new Intl.Segmenter("zh", { granularity: "word" }), len = function (s) { return s.replace(/[^\p{L}\p{N}]/gu, "").length; };
     var TAIL = /^[的了着过吗呢吧得地们里上下年月日]$/, PLACE = /^(街|山|湾|港|教堂|广场|公园|大学|医院|市场|图书馆)$/;
     // words the browser's dictionary cuts in two
-    var KEEP = /戛然而止|工程师|理发师|本垒打|里维尔|英国兵|低矮型|偷走了|上哪儿|女儿房子/g;
+    var KEEP = /戛然而止|工程师|理发师|本垒打|里维尔|英国兵|低矮型|偷走了|上哪儿|女儿房子|新来者/g;
     var chunks = window.flChunks = function (text, narrow) {
       // glue: the last piece wants the next word (it is a single character, a dot of a name or an opening quote)
       var out = [], glue = false, soft = false;
@@ -60,7 +60,7 @@
       e.classList.add("fl-worded");
       e.flWords = e.textContent;
     };
-    document.querySelectorAll("main :is(h1, h2, h3, h4), main summary, .fl-to a, .fl-sub, .hm-line b, .fl-landing, .fl-stop b, .fl-sitter figcaption").forEach(window.flMark);
+    document.querySelectorAll("main :is(h1, h2, h3, h4), main summary, .fl-to a, .fl-sub, .fl-then, .hm-line b, .fl-landing, .fl-stop b, .fl-sitter figcaption").forEach(window.flMark);
     // the opening cards change their words later
     var front = document.querySelector(".hm-front");
     if (front) new MutationObserver(function () { front.querySelectorAll(".hm-line b").forEach(window.flMark); }).observe(front, { childList: true, subtree: true, characterData: true });

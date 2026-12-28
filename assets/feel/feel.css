@@ -208,3 +208,9 @@ body:not(.fl-js) .fl-work:not(.fl-live) .fl-stage:not([data-mode]):empty { backg
 @media (min-width: 721px) { .fl-beside { grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: center; } .fl .fl-beside .rd-pic img { width: 100%; height: auto; } }
 /* Chinese headings break only between words (feel.js marks the places) */
 .fl .fl-worded { word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance !important; }
+/* small things of the site's own that show on these pages: the walk's name over its links stood against the edge, and a map
+   of one walk had an empty label */
+.fl .walk-tag:has(+ .wrap) { max-width: 1240px; margin-inline: auto; padding-inline: var(--gut); }
+.fl .map-legend:empty { display: none; }
+/* the first "says Dan" leads to who Dan is */
+.fl .reading .fl-who { color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; }

@@ -1,0 +1,54 @@
+/* Hands-on works 3, 4 and 5. Loaded after feel.css, only on a page that has one of them. */
+.fw .fl-stage { background: #EFE7D6; -webkit-user-select: none; user-select: none; contain: paint; }
+.fw .fl-stage:not([data-mode]) { max-width: calc(1.5 * min(66vh, 100svh - 320px)); }
+.fw-world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.fw-l { position: absolute; pointer-events: none; }
+.fw-l > svg { display: block; overflow: visible; }
+.fw-clip { overflow: hidden; }
+.fw-move { will-change: transform, opacity; }
+/* a printed label: a slip of paper with ink on it. --u is one screen pixel in the drawing's units */
+.fw-tag { position: absolute; width: max-content; padding: calc(2px * var(--u)) calc(7px * var(--u)) calc(3px * var(--u)); background: #FBF7EC; color: var(--ink); font: 600 calc(15px * var(--u))/1.25 var(--serif); white-space: nowrap; pointer-events: none; box-shadow: 0 0 0 calc(1px * var(--u)) rgba(42,38,34,.55); }
+.fw-tag.mid { transform: translate(-50%, -50%); } .fw-tag.right { transform: translate(-100%, -50%); } .fw-tag.left { transform: translate(0, -50%); }
+.fw-tag.two { white-space: normal; text-wrap: balance; }
+:lang(zh-Hans) .fw-tag { font-family: var(--sans); font-size: calc(14px * var(--u)); }
+.fw-grab { position: absolute; border-radius: 50%; touch-action: none; cursor: grab; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.fw .fl-go { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+.fw .fl-act { min-height: 100px; }
+/* the line before and the landing line share one place, so nothing jumps and nothing is blank */
+.fw-say { display: grid; align-items: center; }
+.fw-say > * { grid-area: 1 / 1; }
+.fl .reading .fw-lead, .fw .fw-lead { margin: 0; font: 400 var(--lead, 19px)/1.4 var(--serif); color: var(--ink); transition: opacity .25s linear; }
+:lang(zh-Hans) .fw .fw-lead { font-family: var(--sans); font-size: 18px; }
+.fw .fw-lead.off { opacity: 0; visibility: hidden; }
+.fw .fl-landing { overflow-wrap: normal; }
+.fw noscript .fw-stills img { width: 100%; height: auto; display: block; }
+.fw .fw-list { margin: 16px 0; padding: 0; list-style: none; font-size: 17px; line-height: 1.6; }
+.fw .fw-old { margin: 0 0 14px; background: var(--stone2); padding: 12px; }
+.fw .fw-old img { display: block; width: 100%; height: auto; }
+.fw .fw-old figcaption { margin-top: 10px; font-size: 15px; line-height: 1.45; }
+.fw .fw-old .cr { display: block; font-size: 13px; color: var(--ink2); }
+@media (scripting: none) { .fw .fl-stage, .fw .fl-credit { display: none; } }
+/* work 4: held down, the button stays down */
+.fw .fl-go.held { transform: scale(.975); }
+/* work 5: the seven cloths are the seven buttons */
+.fw-day { position: absolute; padding: 0; border: 0; background: none; color: var(--ink); font: 650 calc(17px * var(--u))/1 var(--serif); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.fw-day > span { position: absolute; left: 0; right: 0; top: calc(9px * var(--u)); text-align: center; pointer-events: none; }
+:lang(zh-Hans) .fw-day { font-family: var(--sans); font-size: calc(16px * var(--u)); }
+.fw-day[aria-disabled=true] { cursor: default; }
+.fl .fw-day:focus-visible { outline: calc(3px * var(--u)) solid var(--ink); outline-offset: calc(2px * var(--u)); }
+.fw-day:hover:not([aria-disabled=true]) > span { text-decoration: underline var(--brick) calc(2px * var(--u)); text-underline-offset: calc(4px * var(--u)); }
+.fw-answer { font-size: calc(19px * var(--u)); padding: calc(7px * var(--u)) calc(14px * var(--u)); }
+:lang(zh-Hans) .fw-answer { font-size: calc(17px * var(--u)); }
+@media (max-width: 720px) {
+  .fw .fl-stage:not([data-mode]) { max-width: calc(.8 * min(66vh, 100svh - 320px)); }
+  .fw .fl-act { min-height: 0; gap: 12px; }
+  .fw .fl-act .fw-say { order: 0; min-height: 86px; }
+  .fw[data-work="4"] .fl-act .fw-say { min-height: 58px; }
+  .fw[data-work="5"] .fl-act .fw-say { min-height: 80px; }
+  .fw { --lead: 21px; }
+  .fw .fl-act .fl-landing.on { order: 0; }
+  .fw .fl-landing { font-size: 22px; }
+  .fw-tag { font-size: calc(14px * var(--u)); }
+  .fw-answer { font-size: calc(17px * var(--u)); width: max-content; max-width: calc(390px * var(--u)); white-space: normal; text-align: center; line-height: 1.2; text-wrap: balance; }
+}
+@media print { .fw .fl-stage { display: none; } }
