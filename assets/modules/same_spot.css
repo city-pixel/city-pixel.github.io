@@ -70,9 +70,9 @@ article:focus, #spots:focus { outline: none }
   grid-row: 3; padding-bottom: max(14px,env(safe-area-inset-bottom)); touch-action: pan-y pinch-zoom;
   background: linear-gradient(transparent, var(--ink) 45%); padding-top: 42px;
 }
-h1 { margin: 0 auto 15px; max-width: 24em; text-align: center; text-wrap: balance;
+h1, h2#change { margin: 0 auto 15px; max-width: 24em; text-align: center; text-wrap: balance;
   font: 600 clamp(1.45rem, 6.6vw, 2.55rem)/1.12 var(--serif); letter-spacing: -.025em; text-shadow: 0 1px 5px var(--ink) }
-:lang(zh-Hans) h1 { font-size: clamp(1.32rem, 5.6vw, 2rem); line-height: 1.35 }
+:lang(zh-Hans) :is(h1, h2#change) { font-size: clamp(1.32rem, 5.6vw, 2rem); line-height: 1.35 }
 .controls { max-width: 520px; margin: auto; display: flex; align-items: center; justify-content: space-between; gap: 3px }
 .controls a, .share { display: grid; place-items: center; min-width: 44px; color: inherit; text-decoration: none; font: 1.7rem/1 var(--sans) }
 .controls a:hover, .share:hover { background: var(--harbor); border-radius: 12px }
@@ -127,7 +127,7 @@ footer > a { font: 700 1.5rem var(--serif) }
 @media (orientation: landscape) and (max-height: 540px) {
   .years { font-size: 1.5rem; padding-top: 12px }
   .rail { padding-top: 16px; padding-bottom: max(6px,env(safe-area-inset-bottom)) }
-  h1, :lang(zh-Hans) h1 { margin-bottom: 5px; font-size: 1.25rem }
+  h1, h2#change, :lang(zh-Hans) :is(h1, h2#change) { margin-bottom: 5px; font-size: 1.25rem }
 }
 @media (prefers-reduced-motion: no-preference) {
   .controls a, .share { transition: background-color .15s }

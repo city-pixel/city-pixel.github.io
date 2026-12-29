@@ -1,4 +1,4 @@
-/* Hands-on works 3, 4 and 5. Loaded after feel.css, only on a page that has one of them. */
+/* Hands-on works 3 to 7. Loaded after feel.css, only on a page that has one of them. */
 .fw .fl-stage { background: #EFE7D6; -webkit-user-select: none; user-select: none; contain: paint; }
 .fw .fl-stage:not([data-mode]) { max-width: calc(1.5 * min(66vh, 100svh - 320px)); }
 .fw-world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
@@ -39,7 +39,50 @@
 .fw-day:hover:not([aria-disabled=true]) > span { text-decoration: underline var(--brick) calc(2px * var(--u)); text-underline-offset: calc(4px * var(--u)); }
 .fw-answer { font-size: calc(19px * var(--u)); padding: calc(7px * var(--u)) calc(14px * var(--u)); }
 :lang(zh-Hans) .fw-answer { font-size: calc(17px * var(--u)); }
+/* for listeners only */
+.fw-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.fw-next { display: flex; flex-wrap: wrap; gap: 0 24px; margin: 8px 0 0; }
+.fl .fw .fw-next a { display: flex; width: fit-content; align-items: center; min-height: 44px; color: var(--brick); font: 650 17px/1.3 var(--sans); }
+.fl-stage:not(.fw-open) ~ .fl-act:not([hidden]) ~ .fw-next { visibility: hidden; }
+/* work 6: two photographs, whole */
+.fw[data-work="6"] .fl-stage { aspect-ratio: 3 / 4; max-height: none; width: min(100%, .75 * max(420px, min(74vh, 100svh - 200px))); max-width: none; touch-action: pan-y pinch-zoom; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.fw[data-work="6"] .fl-stage.fw-open { cursor: auto; }
+.fw-pair, .fw-photo { position: absolute; inset: 0; }
+.fw-photo > img, .fw-photo > svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; pointer-events: none; }
+.fw-now { will-change: clip-path; }
+.fw-bare .fw-line { visibility: hidden; }
+.fw-year { right: 10px; bottom: 10px; --u: 1; }
+.fw-marks { position: absolute; left: 10px; bottom: 10px; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px 0 10px; background: #FBF7EC; color: var(--ink); font: 600 14px/1.2 var(--sans); box-shadow: 0 0 0 1px rgba(42,38,34,.55); cursor: pointer; }
+.fw-marks input { width: 20px; height: 20px; margin: 0; accent-color: var(--brick); }
+.fw .fw-asked { font: 600 17px/1.5 var(--sans); }
+@media (min-width: 721px) {
+  .fw[data-work="6"] { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr auto; column-gap: 32px; }
+  .fw[data-work="6"] > :is(h1, h2, h3), .fw[data-work="6"] > .fl-fold, .fw[data-work="6"] > noscript { grid-column: 1 / -1; }
+  .fw[data-work="6"] > .fl-stage { grid-column: 1; grid-row: 2 / 5; justify-self: end; }
+  .fw[data-work="6"] > .fl-act { grid-column: 2; grid-row: 2; display: block; margin: 0; min-height: 250px; }
+  .fw[data-work="6"] > .fl-act[hidden] { display: none; }
+  .fw[data-work="6"] .fw-say { margin-top: 22px; align-items: start; }
+  .fw[data-work="6"] > .fw-next { grid-column: 2; grid-row: 3; display: block; }
+  .fw[data-work="6"] > .fl-credit { grid-column: 2; grid-row: 4; align-self: end; margin: 0; }
+}
+/* work 7: the sheet, and a line to write on */
+.fw-text { position: absolute; font-family: var(--serif); font-weight: 400; line-height: 1.3; color: var(--ink); text-wrap: balance; pointer-events: none; }
+.fw-text.strong { font-weight: 650; }
+:lang(zh-Hans) .fw-text { font-family: var(--sans); }
+.fw-sheet { transform-origin: 50% 50%; }
+.fw-write { position: absolute; box-sizing: border-box; border: 2px dashed var(--brick); background: rgba(156,61,42,.05); pointer-events: auto; touch-action: none; cursor: crosshair; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.fl .fw :is(h1, h2) { font: 650 clamp(24px, 2.6vw, 32px)/1.2 var(--serif); margin: 0 0 16px; color: var(--ink); text-align: start; max-width: none; letter-spacing: normal; text-shadow: none; }
+:lang(zh-Hans) .fl .fw :is(h1, h2) { font-family: var(--sans); }
+/* a work on a page that isn't a story */
+.fw-spot { --ink2: #545a5e; --line: #e4ded3; --stone2: #e9e3d8; --gut: max(20px, 4vw); --top: 0px; padding-bottom: 28px !important; }
+.fw-here > .fl-work, .fm .fw-here > .fl-work { width: 100%; max-width: none; margin: 24px 0 28px; padding: 0; border: 0; }
+.fw-here { box-sizing: border-box; max-width: 1000px; margin: 0 auto; padding: 8px var(--gut) 0; position: relative; }
+.fw-here .fl-credit { font: 13px/1.4 var(--sans); color: var(--ink2); margin: 10px 0 0; max-width: none; }
 @media (max-width: 720px) {
+  .fw[data-work="6"] { display: flex; flex-direction: column; }
+  .fw[data-work="6"] > .fl-credit { order: 1; } .fw[data-work="6"] > .fl-fold { order: 2; margin-top: 14px; }      /* the line first, then who took the pictures */
+  .fw[data-work="6"] .fl-act .fw-say { min-height: 86px; }
+  .fw[data-work="7"] .fl-act .fw-say { min-height: 92px; }
   .fw .fl-stage:not([data-mode]) { max-width: calc(.8 * min(66vh, 100svh - 320px)); }
   .fw .fl-act { min-height: 0; gap: 12px; }
   .fw .fl-act .fw-say { order: 0; min-height: 86px; }

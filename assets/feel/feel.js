@@ -25,7 +25,7 @@
     var words = new Intl.Segmenter("zh", { granularity: "word" }), len = function (s) { return s.replace(/[^\p{L}\p{N}]/gu, "").length; };
     var TAIL = /^[的了着过吗呢吧得地们里上下年月日]$/, PLACE = /^(街|山|湾|港|教堂|广场|公园|大学|医院|市场|图书馆)$/;
     // words the browser's dictionary cuts in two
-    var KEEP = /戛然而止|工程师|理发师|本垒打|里维尔|英国兵|低矮型|偷走了|上哪儿|女儿房子|新来者/g;
+    var KEEP = /戛然而止|工程师|理发师|本垒打|里维尔|英国兵|低矮型|偷走了|上哪儿|女儿房子|新来者|担保人|一个人|如今卷饼店的租金/g;
     var chunks = window.flChunks = function (text, narrow) {
       // glue: the last piece wants the next word (it is a single character, a dot of a name or an opening quote)
       var out = [], glue = false, soft = false;

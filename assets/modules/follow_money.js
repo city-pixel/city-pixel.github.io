@@ -2,16 +2,17 @@
 for (const story of document.querySelectorAll('[data-amb="follow_money"]')) {
   const options = story.querySelector(".fm-options");
   const answer = story.querySelector("#repayments");
-  const choices = options.querySelectorAll("[aria-pressed]");
-  for (const button of options.querySelectorAll("button")) {
+  const choices = options?.querySelectorAll("[aria-pressed]") ?? [];
+  for (const button of options?.querySelectorAll("button") ?? []) {
     button.addEventListener("click", () => {
       for (const choice of choices) choice.setAttribute("aria-pressed", String(button === choice));
       answer.hidden = false;
       answer.querySelector("h2").focus();
     });
   }
-  if (!location.hash || location.hash === "#guess") answer.hidden = true;
-  options.hidden = false;
+  // without the question (its place is taken by the signature, Tools/web/feel.py) nothing waits to be revealed
+  if (options && (!location.hash || location.hash === "#guess")) answer.hidden = true;
+  if (options) options.hidden = false;
   window.addEventListener("hashchange", () => {
     if (location.hash === "#repayments") {
       answer.hidden = false;

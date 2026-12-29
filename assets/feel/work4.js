@@ -80,6 +80,7 @@
     function land() {
       var was = show, line = document.createElement("span");
       show = null; done = true; scene.end(); if (was) was.stop();
+      if (status.dataset.first) { var f = document.createElement("span"); f.className = "fw-sr"; f.textContent = status.dataset.first + " "; status.appendChild(f); }
       line.textContent = status.dataset.line; status.appendChild(line);
       if (status.dataset.says) { var s = document.createElement("span"); s.className = "fl-says"; s.textContent = status.dataset.says; status.appendChild(document.createTextNode(" ")); status.appendChild(s); }
       if (window.flMark) window.flMark(status);

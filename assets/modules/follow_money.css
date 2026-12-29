@@ -1,5 +1,6 @@
 .fm {font: 1.18rem/1.45 var(--serif); overflow-wrap: anywhere; font-variant-numeric: tabular-nums}
 .fm section, .fm-open {max-width: 39rem; margin: auto; padding: 1.6rem var(--gut); border-bottom: 1px solid var(--gold)}
+.fm .fm-file {max-width: 39rem; margin: auto; padding: 1.6rem var(--gut) 0}
 .fm p {margin: 0 0 .7em}
 .fm p:last-child {margin: 0}
 .fm h1, .fm h2 {text-wrap: balance; line-height: 1.12}
@@ -44,6 +45,7 @@
 .fm-map {width: 100%; display: block; color: var(--harbor); fill: currentColor}
 .fm-map text {font: bold 80px var(--sans); fill: var(--paper)}
 .fm-path {stroke: var(--brick); fill: none; stroke-width: 16; stroke-linejoin: round}
+.fm .fm-after {font: .97rem/1.45 var(--sans); margin: 1rem 0 0; padding-top: 1rem; border-top: 1px solid var(--gold)}
 .fm ol li::marker {color: var(--harbor); font-weight: 700}
 @media (max-height: 730px) and (max-width: 47.99rem) {
   .fm {font-size: 1.07rem; line-height: 1.38}
