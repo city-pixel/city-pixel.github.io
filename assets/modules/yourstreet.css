@@ -75,3 +75,9 @@
 .ys-head.pic .behind figcaption { position: absolute; top: 100%; left: 0; font-size: 12px; margin-top: 3px; color: var(--ink3); background: var(--paper); }
 .ys-head.pic h1, .ys-head.pic .ys-lede { position: relative; margin-block: 0 4px; color: #fff; }
 @media (max-width: 640px) { .ys-head.pic { min-height: 0; margin: -14px 0 24px; } }
+.ys-rubs { margin: 1rem 0; }
+.ys-rubs p { font: 600 1.05rem/1.4 var(--sans); margin: 0 0 .5rem; }
+.ys-rubs div { display: flex; flex-wrap: wrap; gap: .6rem; }
+.ys-rubs button { min-height: 52px; text-align: left; }
+.ys-rubs small { display: block; font-weight: 400; font-size: .88rem; }
+.ys-page { display: block; padding: .7rem .9rem; border: 1px solid var(--harbor); border-radius: 2px; font-weight: 600; }

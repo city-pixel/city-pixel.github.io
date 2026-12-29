@@ -12,7 +12,7 @@ const aliases = {
 const chineseStreets = {
   海港大道:"seaport blvd", 橡子街:"acorn st", 阿加西路:"agassiz rd", 阿灵顿街:"arlington st",
   阿什街:"ash st", 大西洋大道:"atlantic ave", 鲍德温巷:"baldwin pl",
-  炮台街:"battery st", 比奇街:"beach st", 比肯街:"beacon st",
+  炮台街:"battery st", 比奇街:"beach st", 运河街:"canal st", 比肯街:"beacon st",
   贝德福德街:"bedford st", 伯克莱街:"berkeley st", 布莱克斯通街:"blackstone st",
   弓街:"bow st", 鲍登街:"bowdoin st", 博伊尔斯顿街:"boylston st",
   布拉特尔广场:"brattle sq", 布拉特尔街:"brattle st", 百老汇街:"broadway",
@@ -21,7 +21,7 @@ const chineseStreets = {
   切尔西街:"chelsea st", 栗树街:"chestnut st", 教堂街:"church st",
   市政厅大道:"city hall ave", 克拉伦登街:"clarendon st", 克拉克街:"clark st",
   哥伦比亚路:"columbia rd", 商业街:"commercial st", 联邦大道:"commonwealth ave",
-  国会街:"congress st", 法院街:"court st", 十字街:"cross st",
+  国会街:"congress st", 法院街:"court st", 克罗斯街:"cross st",
   达特茅斯街:"dartmouth st", 戴街:"day st", 邓斯特街:"dunster st",
   东百老汇街:"e broadway", 榆树山大道:"elm hill ave", 埃文斯路:"evans way",
   埃弗里特街:"everett st", 埃克塞特街:"exeter st", 费尔菲尔德街:"fairfield st",
@@ -76,7 +76,7 @@ const streetVariants = {
   哈弗广场:"哈佛广场", 百老汇:"百老汇街", 剑桥大街:"剑桥街",
   特里蒙特街:"特雷蒙特街", 特里蒙街:"特雷蒙特街", 大西洋大街:"大西洋大道",
   夏利臣街:"哈里森大道", 哈里逊大道:"哈里森大道", 哈里森街:"哈里森大道", 必珠街:"比奇街", 哈德森街:"哈德逊街",
-  艾塞克斯街:"埃塞克斯街", 尼尔兰街:"尼兰街"
+  艾塞克斯街:"埃塞克斯街", 尼尔兰街:"尼兰街", 十字街:"克罗斯街"
 };
 const forms = {
   頓:"顿", 劍:"剑", 橋:"桥", 號:"号", 單:"单", 樓:"楼", 層:"层", 薩:"萨", 諸:"诸",
@@ -106,9 +106,22 @@ function imperial(metres) {
   return miles+(miles===1 ? " mile" : " miles");
 }
 
-export function parse(text) {
+// A neighborhood may come first ("多切斯特 42 Bowdoin St"). It goes where a postal address has it. 多切斯特大道 is a street and stays.
+const hanHoods = Object.fromEntries("多切斯特=dorchester 罗克斯伯里=roxbury 西罗克斯伯里=west_roxbury 牙买加平原=jamaica_plain 海德公园=hyde_park 马塔潘=mattapan 罗斯林代尔=roslindale 奥尔斯顿=allston 布莱顿=brighton 查尔斯敦=charlestown 查尔斯镇=charlestown 东波士顿=east_boston 南波士顿=south_boston 北端=north_end 南端=south_end 后湾=back_bay 比肯山=beacon_hill 芬威=fenway"
+  .split(" ").map(p=>p.replace(/_/g," ").split("=")));
+const hanHood = new RegExp("^(?:波士顿市?[ ,]*)?("+Object.keys(hanHoods).join("|")+")区?[ ,]*(?!大道|大街|街|路|广场|公园|球场|[ ,]*$)(?=.*\\d)","u");
+const hoodFirst = /^(allston|brighton|charlestown|dorchester|east boston|fenway|hyde park|jamaica plain|mattapan|roslindale|west roxbury|roxbury|mission hill|south end|north end|south boston|back bay|beacon hill)[ ,]+(?=\d)/;
+export function tidy(text) {
   let s = text.replace(/½/g," 1/2").normalize("NFKC").trim().toLowerCase().replace(/\./g,"")
-    .replace(/\p{Script=Han}/gu, c=>forms[c] || c)
+    .replace(/\p{Script=Han}/gu, c=>forms[c] || c);
+  s = s.replace(new RegExp("[ ,]+("+Object.keys(hanHoods).join("|")+")区?$","u"),(_,name)=>", "+hanHoods[name]);
+  const first = s.match(hanHood) || s.match(hoodFirst);
+  if (!first) return s;
+  return s.slice(first[0].length).replace(/[ ,]+(?:(?:boston|波士顿)(?:[ ,]+(?:ma|massachusetts))?)?$/u,"")+", "+(hanHoods[first[1]] || first[1]);
+}
+
+export function parse(text) {
+  let s = tidy(text)
     .replace(/^(?:美国[ ,]*)?(?:(?:麻省|麻州|[马麻]萨诸塞州)[ ,]*)?(?=(?:波士顿|剑桥)(?!街|大街))/, "")
     .replace(/([一-鿿])\s+(?=[一-鿿])/gu,"$1")
     .replace(/#/g," #")
@@ -167,11 +180,11 @@ export function parse(text) {
 
 // Rough centers, only to order choices.
 const hoods = {
-  brighton:[42.35,-71.15], charlestown:[42.38,-71.06], dorchester:[42.3,-71.06], "east boston":[42.38,-71.04],
+  allston:[42.355,-71.13], mattapan:[42.277,-71.093], roslindale:[42.287,-71.127], brighton:[42.35,-71.15], charlestown:[42.38,-71.06], dorchester:[42.3,-71.06], "east boston":[42.38,-71.04],
   "hyde park":[42.26,-71.12], "jamaica plain":[42.31,-71.11], roxbury:[42.33,-71.09], "south boston":[42.34,-71.04], "west roxbury":[42.28,-71.16]
 };
 export function neighborhood(text) {
-  const name = Object.keys(hoods).find(k=>text.toLowerCase().includes(", "+k));
+  const name = Object.keys(hoods).find(k=>tidy(text).includes(", "+k));
   return name ? xy(...hoods[name]) : null;
 }
 
@@ -270,6 +283,10 @@ export function survey(info, point) {
   return within("made") ? "filled" : within("old") ? "land" : null;
 }
 
+export function shoreGap(info, point) {
+  return Math.min(gap(point,info.shore,true), gap(point,info.pond), ...(info.old ? rings(info,"old").map(r=>gap(point,r)) : []));
+}
+
 export function classify(info, point, error=0) {
   const area = reading(info, point, error);
   if (area !== "unknown" || !(error <= 150)) return area;
@@ -325,8 +342,27 @@ function covers(number, typed) {
     && a%2===b%2 && Number(n)%2===a%2);
 }
 
+// What the city's tax roll says, in words no stronger than the roll (yourstreet_roll.py). From 1980 on its years stop
+// piling up on round numbers; before that about half of Boston's end in 0.
+export const SURE = 1980;
+export function rollLine(word, zh, kind=true) {
+  const [,year,type] = /^(\d{4})([abc]?)$/.exec(word) || [];
+  if (year) {
+    const family = kind && type ? zh ? "税册把它记作"+{a:"独户",b:"两户",c:"三户"}[type]+"住宅。" :
+      " It’s down as a "+{a:"one",b:"two",c:"three"}[type]+"-family house." : "";
+    return (year >= SURE ? zh ? "市政府的税册上，这栋楼写的是"+year+"年。" : "The city’s tax roll gives "+year+" as the year it was built." :
+      zh ? "市政府的税册上写着"+year+"年。老房子的年份常常是估的。" :
+        "The city’s tax roll says "+year+". For older buildings that’s often a guess.") + family;
+  }
+  return {
+    m:["The city’s tax roll lists more than one building or year here, so we can’t say which is yours.","市政府的税册上，这里不止一栋楼，或不止一个年份，说不准哪个才是你要找的。"],
+    x:["The city’s tax roll gives no year for this address.","市政府的税册上有这个地址，但没写年份。"],
+    e:["The city’s tax roll lists no building here.","市政府的税册上，这里没有登记房屋。"]
+  }[word]?.[+zh] || (zh ? "在市政府的税册上，没找到这个地址。" : "We couldn’t match this address to the city’s tax roll.");
+}
+
 function locator(row, crossings, used) {
-  if (row[6] && !used.has(row[6])) return row[6];
+  if (row[7] && !used.has(row[7])) return row[7];
   const point = position(row);
   let near = "", best = 300;
   for (const [name,x,y] of crossings) {
@@ -336,7 +372,21 @@ function locator(row, crossings, used) {
   return near;
 }
 
-export function matchAddress(query, [name,crossings,rows]) {
+// The neighborhood a lot is in, by the tax roll. Only Boston streets whose name turns up in several have one.
+const places = {o:["Boston","波士顿"],a:["Allston","奥尔斯顿"],b:["Brighton","布莱顿"],c:["Charlestown","查尔斯敦"],d:["Dorchester","多切斯特"],e:["East Boston","东波士顿"],
+  h:["Hyde Park","海德公园"],j:["Jamaica Plain","牙买加平原"],m:["Mattapan","马塔潘"],s:["Roslindale","罗斯林代尔"],r:["Roxbury","罗克斯伯里"],
+  u:["South Boston","南波士顿"],w:["West Roxbury","西罗克斯伯里"],n:["Chestnut Hill","栗树山"]};
+function neighborhoodOf(row, rows, letters) {
+  if (!letters || row[1]) return null;
+  let best = 500, letter = "";
+  for (let i=0;i<letters.length;i++) {
+    const d = rows[i][1] ? Infinity : separation(rows[i],row);
+    if (d < best) { best = d; letter = letters[i]; }
+  }
+  return places[letter] || null;
+}
+
+export function matchAddress(query, [name,crossings,rows,letters]) {
   const {num,town,home} = query;
   const far = o=>home && distance(o.point,home)>3000;
   const options = [];
@@ -363,14 +413,19 @@ export function matchAddress(query, [name,crossings,rows]) {
     const rank = r=>(r[5].startsWith("s") ? 0 : 4) + (r[0]===num ? 0 : 2) + Number(r[5]==="p");
     const picked = [];
     for (const row of hits.sort((a,b)=>rank(a)-rank(b))) {
-      if (picked.some(p=>separation(p,row)<=Math.min(150,Math.max(90,p[4]+row[4])))) continue;
+      const twin = picked.find(p=>separation(p,row)<=Math.min(150,Math.max(90,p[4]+row[4])));
+      if (twin) {     // the same number twice, side by side: two different years are no year
+        const o = options.find(o=>o.row===twin);
+        if (twin[0]===row[0] && row[6] && o.roll!==row[6]) o.roll = o.roll ? "m" : row[6];
+        continue;
+      }
       picked.push(row);
       const [number,city,x,y,error,source] = row;
       const range = number.includes("-") ? number.split("-").sort((a,b)=>parseInt(a)-parseInt(b)).join("-") : "";
       const address = (alternative ? range || number : num).toUpperCase()+" "+name+(city ? ", Cambridge" : ", Boston");
       const used = new Set(options.filter(o=>o.address===address).map(o=>o.near));
       options.push({point:[x,y], error, town:city, source, address, alternative, beyond, offset:delta(row),
-                    range, near:locator(row,crossings,used)});
+                    range, near:locator(row,crossings,used), roll:row[6] || "", row, hood:neighborhoodOf(row,rows,letters)});
     }
   }
   const towns = new Set(rows.map(r=>r[1]));
@@ -383,19 +438,58 @@ export function matchAddress(query, [name,crossings,rows]) {
   }
   if (!options.length) return null;
   options.sort((a,b)=>far(a)-far(b) || Number(a.alternative)-Number(b.alternative) || a.offset-b.offset || Math.hypot(...a.point)-Math.hypot(...b.point) || a.town-b.town);
+  // The number and street as typed come first. Anything else waits behind "Not this spot?", and only where it could be meant.
+  const exact = num ? options.filter(o=>!o.alternative && !far(o)) : [];
+  if (exact.length) {
+    const others = options.filter(o=>!exact.includes(o) && o.source!=="cross" && (!o.alternative || (!o.beyond && o.offset<=20)));
+    // Two cases are worth a question, the exact match first. No city was typed and the other city's street could hold the
+    // number too. Or the match is out in a neighborhood, while a street of that name in Boston itself could hold a number
+    // our list has missed: 72 Hancock Street is in our list in Dorchester only, and most who ask mean Beacon Hill.
+    const outside = o=>o.hood && o.hood !== places.o;
+    const across = options.filter(o=>o.alternative && o.source!=="cross" && (exact.some(e=>e.town===o.town) ?
+      !home && !o.town && o.hood === places.o && o.offset<=100 && exact.every(outside) : town === null && !o.beyond)).slice(0,1);
+    return exact.length+across.length === 1 ? {...exact[0], others} : {choices:[...exact,...across]};
+  }
+  // No such number: the closest on each stretch that could hold it. If none could, the two closest there are.
+  if (num && !crossingsOnly) {
+    const lots = options.filter(o=>o.source!=="cross").sort((a,b)=>a.offset-b.offset), near = lots.filter(o=>!o.beyond && o.offset<=200);
+    const keep = near.length ? near : lots.slice(0,2);
+    options.splice(0,options.length,...options.filter(o=>o.source==="cross" || keep.includes(o)));
+  }
   // Keep both cities in the first few buttons even on long streets.
   const other = options.findIndex(o=>o.town!==options[0].town);
   if (other>=2) options.splice(1,0,...options.splice(other,1));
-  // Answer at once when only one stretch can hold this number. The rest stay one tap away.
-  const possible = options.filter(o=>!o.beyond && o.source!=="cross" && !far(o));
-  const named = town !== null || new Set(rows.map(r=>r[1])).size < 2; // both cities have the street
-  if (num && named && possible.length===1 && !possible[0].alternative)
-    return {...possible[0], others:options.filter(o=>o!==possible[0])};
   return {choices:options};
 }
 
 export function nearest(stories, point) {
   return stories.map(r=>[distance(r,point),...r.slice(2)]).sort((a,b)=>a[0]-b[0]).slice(0,3);
+}
+
+// A place we have a page on, by one of its own names and nothing looser. A number in front ("1 Harvard Yard") is let go.
+const fold = s=>s.normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase().replace(/[\u4e00-\u9fff]/gu,c=>forms[c] || c)
+  .replace(/['’]s\b/g,"s").replace(/['’·•・.]/g,"").replace(/[^\p{L}\p{N}]+/gu," ").trim().replace(/^the /,"")
+  .replace(/\b([a-z]{4,})s\b/g,"$1").replace(/ ?([\u4e00-\u9fff]) ?/gu,"$1");
+export function namedPlaces(list, text) {
+  const whole = fold(text), city = whole.replace(/^(?:波士顿|剑桥)市?(?=.)/u,"").replace(/ (?:boston|cambridge)(?: (?:ma|massachusett))?$/,"");
+  const bare = city.replace(/^\d+[a-z]? /,"").replace(/\d+号$/u,"");
+  const known = list.map(([title,url,names,rank])=>[title,url,[title,...names].map(fold),rank]);
+  const match = [...new Set([whole,city,bare])].filter(Boolean);
+  // First a name exactly as typed, then a page whose own title opens with it: "Boston Common" is the Visitor Center's.
+  for (const same of [(n,asked)=>n === asked, (n,asked)=>asked.includes(" ") && n.startsWith(asked+" ")]) for (const asked of match) {
+    const hits = known.filter(([,,names])=>names.some(n=>same(n,asked)));
+    const best = Math.min(...hits.map(h=>h[3]));
+    if (hits.length) return hits.filter(h=>h[3] === best).slice(0,3).map(([title,url])=>({title,url}));
+  }
+  return [];
+}
+
+// Three streets where the rubbing map has something under it, nearest first, no street twice.
+export function rubs(list, point) {
+  const out = [];
+  for (const [d,address,name,zh] of list.map(r=>[distance(r,point),...r.slice(2)]).sort((a,b)=>a[0]-b[0]))
+    if (out.length < 3 && !out.some(o=>o.name===name)) out.push({d,address,name,zh});
+  return out;
 }
 
 export function shareLink(href, area, address, consent=false) {
@@ -436,7 +530,7 @@ export function mount(section) {
   const query = $("#ys-query"), status = $(".ys-status"), choices = $(".ys-choices");
   const result = $(".ys-result"), share = $(".ys-share"), consent = $("input[type=checkbox]");
   const copied = $(".ys-share small"), manual = $(".ys-share input[readonly]");
-  let ticket = 0, info, directory, current;
+  let ticket = 0, info, directory, current, names;
   const toggle = $(".ys-compare");
   function outline(enabled) {
     toggle.setAttribute("aria-pressed",String(enabled));
@@ -473,7 +567,10 @@ export function mount(section) {
     choices.replaceChildren();
     const reading = info.readings[area];
     current = {area, address:record?.alternative ? null : record?.address};
+    // Our own checked account of the place comes first, then the ground, then the roll. With an account, the roll is not quoted.
     const lines = [reading[3]];
+    let lead = overview || !record ? "" : record.source === "cross" ?
+      t("Add a house number and we can check the city’s tax roll.","加上门牌号，就能查市政府的税册。") : rollLine(record.roll,zh);
     const notes = [];
     $(".ys-proof").replaceChildren();
     if (reading[4] !== info.page) proof(reading[4], t("District history","地区史料"));
@@ -485,8 +582,9 @@ export function mount(section) {
         if (special[1] === reading[4]) {
           lines[0] = special[0];
         } else {
-          lines.push(special[0]);
+          lines.unshift(special[0]);
         }
+        lead = "";
         proof(special[1],t("Site history or record","地点资料"));
       }
       if (record.alternative && record.requested) {
@@ -509,14 +607,18 @@ export function mount(section) {
     if (side) lines.push(side === "filled" ?
       t("As drawn, the 1775 map puts it on land filled since.","照1775年的地图看，这里是后来填出来的地。") :
       t("As drawn, the 1775 map puts it on land.","照1775年的地图看，这里当年就是陆地。"));
-    if (["unknown","edge"].includes(area) && !overview) {
-      const d = Math.min(gap(point,info.shore,true),gap(point,info.pond));
-      const km = Math.max(.1,Math.round(d/100)/10);
-      lines.push(d < 100 ? t("The nearest shore we can trace on the 1775 town plan is within 330 feet.",
-                            "在1775年的老城地图上，离这里最近的一段已知岸线不到100米。") :
-        t("The nearest shore we can trace on the 1775 town plan is about "+imperial(d)+" away.",
-          "在1775年的老城地图上，离这里最近的一段已知岸线约有"+km+"公里远。"));
+    if (lead && record.source !== "cross") proof(info.rolls[record.town],t("City tax roll","市政府税册"));
+    if (area === "edge" && !overview) {
+      // Measured to the outlines that made the call. The one round Charlestown is not the old town's.
+      const d = shoreGap(info,point);
+      if (d <= 60+error) lines.push(d < 100 ? t("The nearest shore we can trace on the 1775 map is within 330 feet.",
+                            "在1775年的地图上，离这里最近的一段已知岸线不到100米。") :
+        t("The nearest shore we can trace on the 1775 map is about "+imperial(d)+" away.",
+          "在1775年的地图上，离这里最近的一段已知岸线约有"+Math.round(d/10)*10+"米远。"));
     }
+    // The roll closes the answer. It opens one only where the ground has nothing surer to say.
+    if (lead) lines[area === "unknown" || (area === "edge" && parseInt(record.roll) >= SURE) ? "unshift" : "push"](lead);
+    offerRubs(area === "unknown" && !overview ? point : null);
     $(".ys-kicker").textContent = special?.[2] || reading[2];
     $("#ys-heading").textContent = title;
     $(".ys-answer").textContent = lines.join(zh ? "" : " ");
@@ -540,8 +642,28 @@ export function mount(section) {
     consent.parentElement.hidden = !current.address;
     updateShare();
     result.hidden = false;
+    // The rubbing map (feel_files/work8.js), where the page has one, takes the spot and the focus.
+    // Where we don't know the ground there is nothing to rub, so the answer below is the whole answer.
+    const roll = !lead || record.source === "cross" ? lead : rollLine(record.roll,zh,false);
+    const told = {area, point, error, title, own:special?.[0] || "", roll, street:record?.street, lots:record?.lots, crossings:record?.crossings};
+    if (area !== "unknown" && section.dispatchEvent?.(new CustomEvent("ys:spot",{detail:told,cancelable:true})) === false) return;
     $("#ys-heading").focus({preventScroll:true});
     $(".ys-kicker").scrollIntoView?.({block:"start"});
+  }
+
+  function offerRubs(point) {
+    const box = $(".ys-rubs"), row = $(".ys-rubs div");
+    row.replaceChildren();
+    box.hidden = true;
+    if (!point || !section.ownerDocument?.querySelector('[data-work="8"]:not(.fw-lost)')) return;
+    for (const r of rubs(info.rubs,point)) {
+      const km = Math.max(.1,Math.round(r.d/100)/10), button = el("button",zh ? r.zh : r.name);
+      button.type = "button";
+      button.append(el("small",zh ? "约"+km+"公里外" : "about "+imperial(r.d)+" away"));
+      button.addEventListener("click",()=>{ query.value = zh ? "波士顿"+r.zh+r.address.split(" ")[0]+"号" : r.address; lookup(query.value); });
+      row.append(button);
+    }
+    box.hidden = false;
   }
 
   function updateShare() {
@@ -570,8 +692,28 @@ export function mount(section) {
   function fail(id) {
     if (id === ticket) status.textContent = t("Couldn’t load our map data. Please try again.","未能载入地图资料，请重试。");
   }
-  const missing = t("We couldn’t find that. Try 700 Boylston St, Boston.",
-                    "没查到这个地址。试试波士顿博伊尔斯顿街700号。");
+  const missing = t("We couldn’t find that. Try one of these.","没查到。可以试试下面这几个地址。");
+  const samples = zh ? ["波士顿运河街1号","波士顿北广场19号","剑桥河街113号"] : ["1 Canal St, Boston","19 North Sq, Boston","113 River St, Cambridge"];
+  function examples(message) {
+    offer(message,samples,a=>a,a=>{ query.value = a; lookup(a); });
+  }
+  // What was typed is no address we know. If it is the name of a place we have a page on, offer the page.
+  async function place(value, id) {
+    names = names || await get("names."+(zh ? "zh" : "en")).catch(()=>[]);
+    if (id !== ticket) return true;
+    const found = namedPlaces(names,value);
+    if (!found.length) return false;
+    status.textContent = t("We don’t have that as a street address, but we do have a page on it.","没有查到这个街道地址，不过我们有一页专门讲这里。");
+    choices.replaceChildren();
+    choices.append(...found.map(({title,url})=>{
+      const a = el("a",title);
+      a.href = root+url;
+      a.className = "ys-page";
+      return a;
+    }));
+    choices.children[0].focus();
+    return true;
+  }
   function offer(message, items, label, select) {
     status.textContent = message;
     choices.replaceChildren();
@@ -592,9 +734,10 @@ export function mount(section) {
     const id = reset();
     const q = parse(value);
     if (!q) {
-      status.textContent = /\p{Script=Han}/u.test(value) ?
+      if (await place(value,id)) return;
+      examples(/\p{Script=Han}/u.test(value) ?
         t("Please enter the street name in English, for example 137 Beacon St.",
-          "没认出这个地址。请只输入街名和门牌号，例如比肯街100号。") : missing;
+          "没认出这个地址。请只输入街名和门牌号，例如比肯街100号。") : missing);
       return;
     }
     if (correction) q.key = correction;
@@ -609,8 +752,9 @@ export function mount(section) {
       if (id !== ticket) return;
       const index = directory.get(q.key);
       if (index === undefined) {
+        if (await place(value,id)) return;
         const keys = suggestions(q.key,directory);
-        if (!keys.length) { status.textContent = missing; return; }
+        if (!keys.length) { examples(missing); return; }
         offer(t("Did you mean one of these streets?","你要找的是下面的街道吗？"),keys,
           k=>zh ? "（"+k+"）" : k.replace(/\b[a-z]/g,c=>c.toUpperCase()),k=>lookup(value,k));
         return;
@@ -619,28 +763,31 @@ export function mount(section) {
       if (id !== ticket) return;
       info = common;
       const result = matchAddress(q,block[q.key]);
-      if (!result) { status.textContent = missing; return; }
-      function label(r) {
+      if (!result) { if (!await place(value,id)) examples(missing); return; }
+      function label(r, offered=false) {
+        const hood = offered && r.hood;
         const closest = nearest(info.stories,r.point)[0];
         const near = r.near || (r.source!=="cross" && closest && closest[0]<800 ? closest[3] : "");
-        if (!zh) return r.address+(near ? " near "+near : "");
+        const address = hood ? r.address.replace(/, Boston$/,", "+hood[0]) : r.address;
+        if (!zh) return address+(near ? " near "+near : "");
         const town = r.town == null ? "" : r.town ? "剑桥" : "波士顿";
         const street = Object.keys(chineseStreets).find(k=>chineseStreets[k] === q.key);
         const house = r.address.match(/^([0-9A-Z-]+) /)?.[1];
-        const prefix = street && house && r.source !== "cross" ? town+street+house+"号" : "";
-        const hint = /[a-z]/i.test(near) ? "（"+near+"）" : near;
-        return prefix+"（"+r.address+"）"+(near ? "，靠近"+hint : "");
+        const prefix = street && house && r.source !== "cross" ? (hood ? hood[1] : town)+street+house+"号" : "";
+        const hint = /^[a-z0-9]/i.test(near) ? " "+near : near;
+        return prefix+"（"+address+"）"+(near ? "，靠近"+hint : "");
       }
-      function show(r) {
-        present(classify(info,r.point,r.error),label(r),r.point,r.error,{...r,requested:!!q.num});
+      function show(r, offered=false) {
+        present(classify(info,r.point,r.error),label(r,offered),r.point,r.error,{...r,requested:!!q.num,street:block[q.key][0],lots:block[q.key][2],crossings:block[q.key][1]});
       }
-      const optionLabel = r=>(q.num && r.alternative ? t("Other spot · ","其他地点 · ") : "")+label(r);
+      const optionLabel = r=>(q.num && r.alternative ? t("Other spot · ","其他地点 · ") : "")+label(r,true);
+      const pick = r=>show(r,true);
       if (!result.choices) {
         show(result);
         if (result.others.length) {
           const change = el("button",t("Not this spot? See others","不是这里？看其他地点"));
           change.type = "button";
-          change.addEventListener("click",()=>offer(t("Which spot do you mean?","你要找的是哪一处？"),result.others,optionLabel,show));
+          change.addEventListener("click",()=>offer(t("Which spot do you mean?","你要找的是哪一处？"),result.others,optionLabel,pick));
           choices.replaceChildren(change);
         }
         return;
@@ -650,7 +797,7 @@ export function mount(section) {
         t("We can’t confirm that house number. Try the closest number we have on each stretch or a crossing.",
           "没查到这个门牌号。可以看看各段路上号码最接近的地址，或选一个路口。") :
         t("Which spot do you mean?","你要找的是哪一处？");
-      offer(message,result.choices,optionLabel,show);
+      offer(message,result.choices,optionLabel,pick);
     } catch { fail(id); }
   }
   $(".ys-locate").addEventListener("click",()=>{
@@ -695,7 +842,7 @@ export function mount(section) {
       get(lang).then(common=>{
         if (id !== ticket) return;
         info = common;
-        if (!Object.hasOwn(info.readings,area)) { status.textContent = missing; return; }
+        if (!Object.hasOwn(info.readings,area)) { examples(missing); return; }
         present(area,t("An area story","片区故事"),info.readings[area].slice(0,2),0,null,true);
       }).catch(()=>fail(id));
     }
